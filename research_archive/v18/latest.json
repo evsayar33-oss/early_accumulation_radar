@@ -1,6 +1,6 @@
 {
   "schema": "EAR.adaptive.v18.1",
-  "asof": "2026-11-28T12:28:34.026000+00:00",
+  "asof": "2026-11-28T12:55:21.302000+00:00",
   "source": {
     "CRYPTO": {
       "universe_status": "CURRENT_MULTI_VENUE_DISCOVERY",
@@ -472,14 +472,10 @@
       "cohort": "VERIFIED_CRYPTO_UNDERLYING_V1",
       "selected": 32,
       "priority_selected": 0,
-      "new_panels": 31,
-      "settlement_requests": 63,
+      "new_panels": 32,
+      "settlement_requests": 0,
       "errors": {
-        "binance": "RuntimeError",
-        "BONKUSDT:okx": "RuntimeError",
-        "BRETTUSDT:okx": "RuntimeError",
-        "BREVUSDT:okx": "RuntimeError",
-        "BSBUSDT:okx": "RuntimeError"
+        "binance": "RuntimeError"
       }
     },
     "BIST": {
@@ -590,26 +586,26 @@
     "source_commit": "3d3fd44b28ecc4e91137ebb7dbd4c330194d965a"
   },
   "indicator_errors": {},
-  "historical_observations": 3641,
-  "first_seen_observations": 146,
+  "historical_observations": 4025,
+  "first_seen_observations": 178,
   "settlement_statuses": {
     "COMPLETE_MARK_ONLY": 63
   },
   "event_labels": {
-    "NONE": 3262,
-    "UP": 235,
-    "DOWN": 206,
-    "BOTH": 1
+    "NONE": 3638,
+    "UP": 237,
+    "DOWN": 211,
+    "BOTH": 2
   },
-  "new_observations": 826,
-  "new_settlements": 63,
+  "new_observations": 416,
+  "new_settlements": 0,
   "quarantined_legacy_mixed_underlying": {
     "observations": 416,
     "rules": 17,
     "locks": 0
   },
-  "unique_rules": 214,
-  "total_actual_tests": 240,
+  "unique_rules": 267,
+  "total_actual_tests": 300,
   "new_tests": 60,
   "test_lanes": {
     "exploit": 24,
@@ -618,9 +614,11 @@
     "missed": 8
   },
   "rule_statuses": {
-    "INSUFFICIENT_EVIDENCE": 57,
-    "FALSE_ALARMS": 113,
-    "MISSED_EVENTS": 44
+    "INSUFFICIENT_EVIDENCE": 75,
+    "FALSE_ALARMS": 138,
+    "MISSED_EVENTS": 51,
+    "COST_OR_CONTROL_FAILURE": 2,
+    "DISCOVERY_PROMISING": 1
   },
   "event_audits": [
     {
@@ -628,38 +626,18 @@
       "direction": "UP",
       "rule_id": "fb6d7f3f3dbb2b38c2645d05847476888e616340d3340fca0157924f19c533c0",
       "counts": {
-        "UNKNOWN": 877,
-        "FALSE_ALARM": 206,
+        "UNKNOWN": 1165,
+        "FALSE_ALARM": 266,
         "CORRECT": 2,
-        "LATE": 1,
-        "MISSED": 1
+        "MISSED": 2,
+        "LATE": 1
       },
       "examples": {
         "UNKNOWN": [
           {
-            "symbol": "BLENDUSDT",
+            "symbol": "ETHWUSDT",
             "anchor": "2026-11-27T16:00:00+00:00",
-            "id": "951568ac8984078292d898585d4ac8c07b202174b7d778485ffb60e80906bfdd"
-          },
-          {
-            "symbol": "BLESSUSDT",
-            "anchor": "2026-11-27T16:00:00+00:00",
-            "id": "a78beb10d6682e7b130df0c57fd133ca324440410c17f14a37589ed9d18f5a44"
-          },
-          {
-            "symbol": "CHZUSDT",
-            "anchor": "2026-11-27T16:00:00+00:00",
-            "id": "b9f627ae26f3140538a102a526edd3205f88dae520d05c211eb7f9e1bd2e0f6d"
-          },
-          {
-            "symbol": "COWUSDT",
-            "anchor": "2026-11-27T16:00:00+00:00",
-            "id": "c55352539db750665c045bc8acc2b06f64800ce664653849514091e89157106d"
-          },
-          {
-            "symbol": "BSBUSDT",
-            "anchor": "2026-11-27T16:00:00+00:00",
-            "id": "c7a407ebf4c300e51cc07e10b0caf3668b1c564647686b428ade229df118279c"
+            "id": "cb754ee41021c62be1295af5311cbe3664af630c3ad7abe047bc15a2f3b0faf3"
           },
           {
             "symbol": "CAPUSDT",
@@ -672,9 +650,24 @@
             "id": "d91d03e43564ade1f5ca63631edf6a8698468ec917fb97f1ee053d1cc67651d5"
           },
           {
+            "symbol": "DGAIUSDT",
+            "anchor": "2026-11-27T16:00:00+00:00",
+            "id": "d9e660236c19216c223a12a95d4439ebbf7582fd8f7befe2598c322c0b6aee25"
+          },
+          {
+            "symbol": "DOLOUSDT",
+            "anchor": "2026-11-27T16:00:00+00:00",
+            "id": "db9e4d8c82afe6a649d40517fa42da099b3fe0e82f5e9a5f9fd2dc932ab4608f"
+          },
+          {
             "symbol": "CRVUSDT",
             "anchor": "2026-11-27T16:00:00+00:00",
             "id": "de9bb15a9062ea85a911cb24177b8a3ddb6c671fec23210cf08a8ee04b1ecfa2"
+          },
+          {
+            "symbol": "ENSOUSDT",
+            "anchor": "2026-11-27T16:00:00+00:00",
+            "id": "e9c26289f0148d9e913f8d4a201289cfccdcd414a58427e295f6193c46ade9b0"
           },
           {
             "symbol": "CFXUSDT",
@@ -685,6 +678,11 @@
             "symbol": "CFGUSDT",
             "anchor": "2026-11-27T16:00:00+00:00",
             "id": "f42772a203efae86a529818fc97446c5d63a81bda11273398f697fbde74147a1"
+          },
+          {
+            "symbol": "DYDXUSDT",
+            "anchor": "2026-11-27T16:00:00+00:00",
+            "id": "f4f7bac30945f1e786363c10261ec956dece7f721a9b80dd3fcdb6a63b6fc198"
           }
         ],
         "FALSE_ALARM": [
@@ -751,18 +749,23 @@
             "id": "6c494cf8a888f45513c798488a82100ab909d7629c98c7911ea95fb5c80ace0d"
           }
         ],
+        "MISSED": [
+          {
+            "symbol": "EVAAUSDT",
+            "anchor": "2026-11-28T08:00:00+00:00",
+            "id": "2e8626e798979a5de6ffff4a4c3291b14bb3f781e732e5e1bb67fde846295bab"
+          },
+          {
+            "symbol": "ACEUSDT",
+            "anchor": "2026-11-27T19:00:00+00:00",
+            "id": "74d97bd89c336e5f60175a21cd3ec263647c8f50a0e1cab6fb43419958b9c04e"
+          }
+        ],
         "LATE": [
           {
             "symbol": "BTWUSDT",
             "anchor": "2026-11-28T08:00:00+00:00",
             "id": "5a5984047b0c71f012009f532c9f02a4a3a08a51275c138e9178210539cff5d9"
-          }
-        ],
-        "MISSED": [
-          {
-            "symbol": "ACEUSDT",
-            "anchor": "2026-11-27T19:00:00+00:00",
-            "id": "74d97bd89c336e5f60175a21cd3ec263647c8f50a0e1cab6fb43419958b9c04e"
           }
         ]
       }
@@ -772,41 +775,27 @@
       "direction": "DOWN",
       "rule_id": "11cac5f4cfb497db108dbd8686eb6f13bf76ee4c440af2aa34d76338efe1f450",
       "counts": {
-        "FALSE_ALARM": 128,
-        "MISSED": 7,
+        "FALSE_ALARM": 170,
+        "MISSED": 11,
+        "LATE": 1,
         "CORRECT": 1
       },
       "examples": {
         "FALSE_ALARM": [
           {
-            "symbol": "BLENDUSDT",
-            "anchor": "2026-11-27T16:00:00+00:00",
-            "id": "951568ac8984078292d898585d4ac8c07b202174b7d778485ffb60e80906bfdd"
-          },
-          {
-            "symbol": "BERAUSDT",
-            "anchor": "2026-11-27T16:00:00+00:00",
-            "id": "d890d8f384bea18e45bee65f743f411a3537efdd73ea740427c8ee5f16518b4a"
-          },
-          {
-            "symbol": "BTWUSDT",
-            "anchor": "2026-11-27T20:00:00+00:00",
-            "id": "e195e755ee257d29c804bdbdaa0223e006824c187924fe755e4a0e6932e28be8"
-          },
-          {
-            "symbol": "BROCCOLIUSDT",
-            "anchor": "2026-11-28T00:00:00+00:00",
-            "id": "2450d748ea28455bb256b94ff7bc5ff2aaa00900a042cf5f44e2a35d403b15c4"
-          },
-          {
-            "symbol": "CNPYUSDT",
-            "anchor": "2026-11-28T00:00:00+00:00",
-            "id": "2ef6eb964384e36fe3b6b68f63cb9be8be564d90eccae9db385f18845fed6da0"
-          },
-          {
             "symbol": "CCUSDT",
             "anchor": "2026-11-28T00:00:00+00:00",
             "id": "51ba1321a66cca0a3cf9c807259c9b0cf14b9bbb4e1fbd8deada815159abfeba"
+          },
+          {
+            "symbol": "DEXEUSDT",
+            "anchor": "2026-11-28T00:00:00+00:00",
+            "id": "61e4aeae9c61c7d5c05590c0ab0a83b44d5ab11f3d61e00a139fa190b6fe8fe6"
+          },
+          {
+            "symbol": "ENSUSDT",
+            "anchor": "2026-11-28T00:00:00+00:00",
+            "id": "68f0df4e5506e1317d4f52dd3b2a389642a9379d33145785c540ce13a683deb3"
           },
           {
             "symbol": "CFXUSDT",
@@ -819,9 +808,24 @@
             "id": "98a10f914b6f90375b11c35820fd14c10a627d0abfe1b648fa59dc413a8f3511"
           },
           {
+            "symbol": "EIGENUSDT",
+            "anchor": "2026-11-28T00:00:00+00:00",
+            "id": "aecfb08d47d8d69628ccfd040716f1ae16573f813de17f42e4a69496b61d1478"
+          },
+          {
+            "symbol": "EVAAUSDT",
+            "anchor": "2026-11-28T00:00:00+00:00",
+            "id": "c31424413592411241dd1ff2a47694484450e17a8f83d6a2bc6870cc661ef3c2"
+          },
+          {
             "symbol": "CFGUSDT",
             "anchor": "2026-11-28T08:00:00+00:00",
             "id": "0d335837390694ff27d3780aa36508e3ec8334bc2121ca11a6f3239ab68dd19b"
+          },
+          {
+            "symbol": "ELSAUSDT",
+            "anchor": "2026-11-28T08:00:00+00:00",
+            "id": "698440ebf903a3e3d5eb74fcc467eaf7f464b65aad43ae6a86de07e07927708c"
           },
           {
             "symbol": "AKEUSDT",
@@ -830,6 +834,11 @@
           }
         ],
         "MISSED": [
+          {
+            "symbol": "EVAAUSDT",
+            "anchor": "2026-11-26T12:00:00+00:00",
+            "id": "dd403e04c584dbb3bf867368e8e0af025506caaa4113f35ecaba62b9862ef645"
+          },
           {
             "symbol": "BLESSUSDT",
             "anchor": "2026-11-26T16:00:00+00:00",
@@ -841,6 +850,11 @@
             "id": "4392189dbf02c42302c9da742d2f065b6531eb77cddfd8c5ffc7b64f0ef94484"
           },
           {
+            "symbol": "EVAAUSDT",
+            "anchor": "2026-11-27T00:00:00+00:00",
+            "id": "b464b0634239ec3664f09549f326fdd33ce6b185adf0f83936ee1dbb1408ebf4"
+          },
+          {
             "symbol": "BLURUSDT",
             "anchor": "2026-11-27T08:00:00+00:00",
             "id": "196b562b77aca4b3008ba3c675ee1f04d77f30b545ba7809f83fd7e58aefd754"
@@ -849,6 +863,11 @@
             "symbol": "BLESSUSDT",
             "anchor": "2026-11-27T12:00:00+00:00",
             "id": "d2058ef974b0618aeff1393156a8e677b47a3201953ed521a18ee158cd222a7a"
+          },
+          {
+            "symbol": "EVAAUSDT",
+            "anchor": "2026-11-27T12:00:00+00:00",
+            "id": "fb51e3f4e6305c0307c5bd781e86d7a5d8191a1b400ed306d18dcfc381f397e2"
           },
           {
             "symbol": "BLURUSDT",
@@ -864,6 +883,13 @@
             "symbol": "BLURUSDT",
             "anchor": "2026-11-28T08:00:00+00:00",
             "id": "872d48af5dee4cfae18278905bab20dda8ced4ae4e7a5c08d829f3007fa6973c"
+          }
+        ],
+        "LATE": [
+          {
+            "symbol": "EVAAUSDT",
+            "anchor": "2026-11-26T16:00:00+00:00",
+            "id": "218933c114db74771ed40a108150ce15ce7173c1ae992cb51185f36e0f17dc61"
           }
         ],
         "CORRECT": [
@@ -961,77 +987,107 @@
     {
       "market": "BIST",
       "direction": "DOWN",
-      "rule_id": "335f8c41713388f10c9c3ec1dbdaa51c3a803b02c4ca4f2058fd29f2869a5c38",
+      "rule_id": "e5cd8681ce7da5376ff8bfd1442b803363c44b92880a958b51cf374fdb52c396",
       "counts": {
-        "UNKNOWN": 85,
-        "FALSE_ALARM": 327,
-        "LATE": 14,
-        "CORRECT": 9,
-        "MISSED": 35
+        "UNKNOWN": 229,
+        "FALSE_ALARM": 58,
+        "MISSED": 42,
+        "LATE": 4,
+        "CORRECT": 7
       },
       "examples": {
         "UNKNOWN": [
           {
-            "symbol": "AHSGY",
-            "anchor": "2024-11-30T00:00:00+00:00",
-            "id": "ab0f3f178e2c32516acaa7a78868af0e40ce2f65f8ada93226b93457508576ee"
+            "symbol": "EFOR",
+            "anchor": "2025-05-24T00:00:00+00:00",
+            "id": "541dd5f70a40c9e44053d8b9eae5e83fc768c3adef49ccbaa5acf27b1a77dfb7"
           },
           {
             "symbol": "EFOR",
-            "anchor": "2024-12-07T00:00:00+00:00",
-            "id": "70a54ead88e74313de8037079ef48df662bc1ed2014d9af33376a317f896452d"
+            "anchor": "2025-05-31T00:00:00+00:00",
+            "id": "0330cf80707a612d21f4b82d9c9b8add093396478ff20508bb2574c050af6f06"
           },
           {
             "symbol": "AHSGY",
-            "anchor": "2024-12-14T00:00:00+00:00",
-            "id": "e8311759b0c4b0c340298c7b75b7542fd02fe21aa5e819f87682f1fc860fe1eb"
+            "anchor": "2025-06-14T00:00:00+00:00",
+            "id": "88044e3bd8c5196313ab76e529ceebfd2896281f2d3cbe4fbe1e045e0293b066"
           },
           {
             "symbol": "EFOR",
-            "anchor": "2024-12-21T00:00:00+00:00",
-            "id": "6e5911213a6ded08e738ca2aff23422c6aaee59311fd996ee1654374a5758b58"
+            "anchor": "2025-06-21T00:00:00+00:00",
+            "id": "35c8059a58f8614bdccd7e420cb224da4db4a9797b4d980bf0127a24c95da124"
           },
           {
             "symbol": "AHSGY",
-            "anchor": "2024-12-28T00:00:00+00:00",
-            "id": "ce710b82396fc500beb6a1f74c8c9bf6af85952633b1f09a0d025b6328a1533b"
+            "anchor": "2025-06-28T00:00:00+00:00",
+            "id": "b68e2ece0ec0e4f2c7c54ea205f4f5a0a70ee72b0d35856e8567e212db7d89d5"
           },
           {
             "symbol": "EFOR",
-            "anchor": "2025-01-04T00:00:00+00:00",
-            "id": "0fda139d31c88557bfbe1a65c53bc31c33b71de615642fdb3440149aa18bb4a8"
+            "anchor": "2025-07-05T00:00:00+00:00",
+            "id": "1c410d252895ce2b4a744d9ad316b87f750ccfb5ec4ea409b605428350fa371c"
           },
           {
             "symbol": "AHSGY",
-            "anchor": "2025-01-11T00:00:00+00:00",
-            "id": "1b0a898be8c4a8e82a26f1339c26acbdc389212409b7748a5fd264ea33867daf"
+            "anchor": "2025-07-12T00:00:00+00:00",
+            "id": "da5ce4adbbe65425c89481ff3e0c610dc2cb970b51cdcd6f1b433eaff671c8f3"
           },
           {
             "symbol": "AHSGY",
-            "anchor": "2025-01-25T00:00:00+00:00",
-            "id": "b6ad3fd7840d79cff2dd6bfdf61dd1862d80423556a3e16baa865f1cea87ea51"
+            "anchor": "2025-07-26T00:00:00+00:00",
+            "id": "03eefc5a39b1704ecde25db6584190de21dcb3e641583a9142ef4d8cfe363e56"
           },
           {
             "symbol": "AHSGY",
-            "anchor": "2025-02-08T00:00:00+00:00",
-            "id": "7bea738e232ec9ca0bfe123a1ebac7c86746f37807ba9438d838976d5f316046"
+            "anchor": "2025-08-09T00:00:00+00:00",
+            "id": "0cf20826dcc4c48fbcbc4536f7707d3e4c2a5e2c60fb9fb2d2921b901ab07126"
           },
           {
             "symbol": "AHSGY",
-            "anchor": "2025-02-22T00:00:00+00:00",
-            "id": "787f00aeab93bf406b626432507e1c68763f8ef3d1f0350423f1bb703ee065ed"
+            "anchor": "2025-08-23T00:00:00+00:00",
+            "id": "ddaf4653a156e86cd8a554e75c2f45c9999fbc7d9b08551cfbdf0313c97adc2f"
           }
         ],
         "FALSE_ALARM": [
           {
-            "symbol": "RYSAS",
-            "anchor": "2026-09-05T00:00:00+00:00",
-            "id": "67f8098e33d20810bd4ec77d3076ed006f17c39d7ef808833d47affdae86fccf"
+            "symbol": "AZTEK",
+            "anchor": "2026-06-20T00:00:00+00:00",
+            "id": "a2609001b6a05fead97087ec79fe0f12cef5ec4f784c1a3b5533a398d0f69bfa"
           },
           {
-            "symbol": "TGSAS",
+            "symbol": "DGNMO",
+            "anchor": "2026-06-27T00:00:00+00:00",
+            "id": "2701e2b091a66a64819568b5f6e49acec19010284b8f7c1b04f34614aea4ea5f"
+          },
+          {
+            "symbol": "KNFRT",
+            "anchor": "2026-06-27T00:00:00+00:00",
+            "id": "5eb4b6a22e2bd991cd6d5c5720ba8e765c3144a6c63ff4838209ad57f2a1cbe1"
+          },
+          {
+            "symbol": "RYSAS",
+            "anchor": "2026-06-27T00:00:00+00:00",
+            "id": "9a51c6c8a418684648941d64880b0fc70e856cba6bef407439c99642d4ea5d30"
+          },
+          {
+            "symbol": "EFOR",
+            "anchor": "2026-07-04T00:00:00+00:00",
+            "id": "095f77735882f129c7d35d38c49170b34f01ec593543b499186cbeec7049b7ab"
+          },
+          {
+            "symbol": "EFOR",
+            "anchor": "2026-08-08T00:00:00+00:00",
+            "id": "7db088ff7c240d66e541055b826e961cec394f2154a7825d3c7d46362bc426a9"
+          },
+          {
+            "symbol": "INDES",
             "anchor": "2026-09-05T00:00:00+00:00",
-            "id": "bc2a254702ba349715d702e7773f5047db1266439cedd5ead06e97f65e737ebf"
+            "id": "a894f8c1f7f139eaa93ec6aa5a0b54cf2366689f36727b0604d401bb84fb0f61"
+          },
+          {
+            "symbol": "SANFM",
+            "anchor": "2026-09-05T00:00:00+00:00",
+            "id": "c942503d85392c721fa61e0654d5c79f4d56ae23ab37d366defcf2e09001f491"
           },
           {
             "symbol": "ARDYZ",
@@ -1039,146 +1095,12 @@
             "id": "f1630ed5531579f6559b9b7cf8670447f970a3b0fb25acd07a30c1dab7ef0f98"
           },
           {
-            "symbol": "RYSAS",
-            "anchor": "2026-10-10T00:00:00+00:00",
-            "id": "192f9ff6e9b4464c3842bbbaac9255aadc0d5643f42ace11ad3634891ee3c0ee"
-          },
-          {
-            "symbol": "KZBGY",
-            "anchor": "2026-11-14T00:00:00+00:00",
-            "id": "13bc8def9cc53ca6008d753372544f30de25e26cbc38cafb2f71f14e10595436"
-          },
-          {
-            "symbol": "DGNMO",
-            "anchor": "2026-11-14T00:00:00+00:00",
-            "id": "3a02d18097ce4c6e22043348fc8ca2546a5bacbe0d7642deeaffae411dde29ab"
-          },
-          {
-            "symbol": "RYSAS",
-            "anchor": "2026-11-14T00:00:00+00:00",
-            "id": "45669c01874647d6c65616bd9a2fdfe4be6c8842a01b1ec3876538a7dc139d30"
-          },
-          {
-            "symbol": "OZRDN",
-            "anchor": "2026-11-14T00:00:00+00:00",
-            "id": "58a0e9e12003737acf55ddaaeb57bf0b21aaa1124671b8c69a10a962b58d669c"
-          },
-          {
-            "symbol": "OZRDN",
-            "anchor": "2026-11-21T00:00:00+00:00",
-            "id": "0782c5d4936922084f7ff8c2b2de2eedf13fd08439563b98b5cba378773d04f6"
-          },
-          {
-            "symbol": "RYSAS",
-            "anchor": "2026-11-21T00:00:00+00:00",
-            "id": "8d33210836bae528c96b8d7e91a63057b9642fe5c353f2432d7875fe2f85c62a"
-          }
-        ],
-        "LATE": [
-          {
-            "symbol": "OZRDN",
-            "anchor": "2024-01-27T00:00:00+00:00",
-            "id": "891d9e926a812b6ea1eb6633955bf7044009cb8353a86de00cd55932b87f1c88"
-          },
-          {
-            "symbol": "PATEK",
-            "anchor": "2024-11-02T00:00:00+00:00",
-            "id": "19e84e1282d867c0b54a66f0aa71d71d5969807d9621a076f68ae93f4f95b5d1"
-          },
-          {
-            "symbol": "SANFM",
-            "anchor": "2024-12-21T00:00:00+00:00",
-            "id": "6341ccdad23fda5d93738d92b196aa2f9c1dc4dd8faeb1cf0986cf3bd4de7e65"
-          },
-          {
-            "symbol": "PATEK",
-            "anchor": "2025-03-15T00:00:00+00:00",
-            "id": "a1062865a52d9cf8e1fa8c1288e5358eb71d6e4a07b19cc5ecf72581bff34c47"
-          },
-          {
-            "symbol": "PATEK",
-            "anchor": "2025-08-16T00:00:00+00:00",
-            "id": "dbf08d117d4dec596945bb9bbe35754e38991aa2eccb4297c7b27304b3e8c8c3"
-          },
-          {
-            "symbol": "PATEK",
-            "anchor": "2025-10-11T00:00:00+00:00",
-            "id": "d9fee47c1a94cba8221bade6d7320ffb41bd4218513d02619de04a9b17bea168"
-          },
-          {
-            "symbol": "KZBGY",
-            "anchor": "2025-11-08T00:00:00+00:00",
-            "id": "7a961c54c2786ce709d7817b42929e8d29fd095c67d9f90b75a3d3647cfd6908"
-          },
-          {
-            "symbol": "AZTEK",
-            "anchor": "2025-11-29T00:00:00+00:00",
-            "id": "c872150cb924a78177a014e2215034586982a60d0e0e80ad3e858c239f8c8aa9"
-          },
-          {
-            "symbol": "RALYH",
-            "anchor": "2026-05-16T00:00:00+00:00",
-            "id": "57901229f486db423aced93001bfc53fc85789a3e516569581350e2737ea2872"
-          },
-          {
-            "symbol": "AHSGY",
-            "anchor": "2026-11-21T00:00:00+00:00",
-            "id": "9b5d8d01bbc63075cdeb2570af0db1becd331909d7130e0180537dbbbbcb0fdb"
-          }
-        ],
-        "CORRECT": [
-          {
-            "symbol": "KNFRT",
-            "anchor": "2022-11-05T00:00:00+00:00",
-            "id": "2aaa40cf4916893bf8321ac2bcc9b811703917f09e9be1848f738644ba6225d3"
-          },
-          {
-            "symbol": "RALYH",
-            "anchor": "2024-01-27T00:00:00+00:00",
-            "id": "06223db134368787f6b09945b1f3595cb9a5da5297ce2af7f5c1cbf0a27f78c8"
-          },
-          {
-            "symbol": "SANFM",
-            "anchor": "2024-03-02T00:00:00+00:00",
-            "id": "7c57e6e7247514e3cb0c7268744520484792f21399e874ccfaa898cc493abee5"
-          },
-          {
             "symbol": "MNDRS",
-            "anchor": "2024-06-22T00:00:00+00:00",
-            "id": "7576f636bb6aadfbb057b0830fbdba33392319b31862ac33426087caf81bf980"
-          },
-          {
-            "symbol": "RYSAS",
-            "anchor": "2025-01-25T00:00:00+00:00",
-            "id": "c5dd2060ad06130a944fd1faa3a02b6013c180fae013d3c30defe3a679c659d3"
-          },
-          {
-            "symbol": "EFOR",
-            "anchor": "2025-08-09T00:00:00+00:00",
-            "id": "128bac2dc616f1873694e9b2f4618a4c21d7b43533fb6e8203a2e8ca71378431"
-          },
-          {
-            "symbol": "KNFRT",
-            "anchor": "2025-10-04T00:00:00+00:00",
-            "id": "753f4184a2ee0679c963e00424de6ca6abd272f5ba0dcea08ece6f4844896f89"
-          },
-          {
-            "symbol": "ULUSE",
-            "anchor": "2026-06-27T00:00:00+00:00",
-            "id": "99e92be3f85d12bfad7aca99169017167d2a4a07be3fe93b6c5aacb2cfbbc6a5"
-          },
-          {
-            "symbol": "BRLSM",
             "anchor": "2026-09-05T00:00:00+00:00",
-            "id": "64a2f56b0d5cf7d3814dcec653b22ad7a6414deb786c58a881a340606c192934"
+            "id": "f4fe2cc55c4863816d472769ba3d005950f800d78ccd5fa5d66404ab3aae4332"
           }
         ],
         "MISSED": [
-          {
-            "symbol": "RALYH",
-            "anchor": "2026-10-10T00:00:00+00:00",
-            "id": "1d3330cf32848dca0f75807a284fafde992db433ba7b52bdf740ae0c0fd25893"
-          },
           {
             "symbol": "KNFRT",
             "anchor": "2026-10-10T00:00:00+00:00",
@@ -1220,9 +1142,73 @@
             "id": "ba7d5758cc4d442a0cad45835965d51fa284a878f1f6b14fda6de069bd946252"
           },
           {
+            "symbol": "AHSGY",
+            "anchor": "2026-11-21T00:00:00+00:00",
+            "id": "9b5d8d01bbc63075cdeb2570af0db1becd331909d7130e0180537dbbbbcb0fdb"
+          },
+          {
             "symbol": "RALYH",
             "anchor": "2026-11-21T00:00:00+00:00",
             "id": "9fbf19727fe53f267d7818ec0022cfb83f3f8bf67bb95d9e9508f0affabaf16f"
+          }
+        ],
+        "LATE": [
+          {
+            "symbol": "ARDYZ",
+            "anchor": "2023-10-14T00:00:00+00:00",
+            "id": "0df3ff15f264dd3e262ad1a4eb6e3a2085abb9647d8215c10457e81609c76aaa"
+          },
+          {
+            "symbol": "EFOR",
+            "anchor": "2025-12-27T00:00:00+00:00",
+            "id": "ce5f3ff4cde4bcc04ca066313dc6124031afcfd47a94bcdd985b38aab56e0cce"
+          },
+          {
+            "symbol": "RALYH",
+            "anchor": "2026-05-16T00:00:00+00:00",
+            "id": "57901229f486db423aced93001bfc53fc85789a3e516569581350e2737ea2872"
+          },
+          {
+            "symbol": "PATEK",
+            "anchor": "2026-09-19T00:00:00+00:00",
+            "id": "38898b8e60c1e3cf82db4d16f74f6f864295170b5b3fd703dd6f809be1c6d7f7"
+          }
+        ],
+        "CORRECT": [
+          {
+            "symbol": "DGNMO",
+            "anchor": "2023-10-14T00:00:00+00:00",
+            "id": "ad55f2cb05e6fa2488bdfa1e4388c333a11753fa922c9436d89fdef8daf8146b"
+          },
+          {
+            "symbol": "RALYH",
+            "anchor": "2024-01-27T00:00:00+00:00",
+            "id": "06223db134368787f6b09945b1f3595cb9a5da5297ce2af7f5c1cbf0a27f78c8"
+          },
+          {
+            "symbol": "KZBGY",
+            "anchor": "2024-05-18T00:00:00+00:00",
+            "id": "aa12d35884b2aa5b7c63bb987a2f06dd0af618f20c34eaf218090d23bbf614bf"
+          },
+          {
+            "symbol": "KNFRT",
+            "anchor": "2025-10-04T00:00:00+00:00",
+            "id": "753f4184a2ee0679c963e00424de6ca6abd272f5ba0dcea08ece6f4844896f89"
+          },
+          {
+            "symbol": "AHSGY",
+            "anchor": "2026-02-21T00:00:00+00:00",
+            "id": "d9bae2b8e4594a3ba459b2ec3ce464ab7d2cf95b0a0ba10b2d8f7125c7bf4b59"
+          },
+          {
+            "symbol": "ULUSE",
+            "anchor": "2026-06-27T00:00:00+00:00",
+            "id": "99e92be3f85d12bfad7aca99169017167d2a4a07be3fe93b6c5aacb2cfbbc6a5"
+          },
+          {
+            "symbol": "BRLSM",
+            "anchor": "2026-09-05T00:00:00+00:00",
+            "id": "64a2f56b0d5cf7d3814dcec653b22ad7a6414deb786c58a881a340606c192934"
           }
         ]
       }
@@ -1230,71 +1216,139 @@
     {
       "market": "US",
       "direction": "UP",
-      "rule_id": "96419b5a8c850be0d426ee728dfadba9fb1381483160d98f0cdc1659ff254b15",
+      "rule_id": "b0c3354df8674b74c58fd4f2f8bd78a8158ea550856bda931c7b34c881ec1a0a",
       "counts": {
-        "UNKNOWN": 22,
-        "MISSED": 102,
-        "FALSE_ALARM": 6,
-        "LATE": 2
+        "UNKNOWN": 604,
+        "FALSE_ALARM": 71,
+        "MISSED": 41,
+        "LATE": 7,
+        "CORRECT": 5
       },
       "examples": {
         "UNKNOWN": [
           {
-            "symbol": "AQB",
-            "anchor": "2022-02-26T00:00:00+00:00",
-            "id": "ebebd2052e8c024f61ee0253dd05a703f498f8d6cfc7ca5e230b9fc2e855877b"
+            "symbol": "BEAT",
+            "anchor": "2026-10-31T00:00:00+00:00",
+            "id": "0f3ba9356d8a47941c78d94ce37ce65f3f7b53579c3a080b0efff21f7482ca61"
           },
           {
-            "symbol": "AHT",
-            "anchor": "2022-02-26T00:00:00+00:00",
-            "id": "f9a59393e83147734a2a4c867338c5b28ae55088d4907352dbefdc73a287846c"
-          },
-          {
-            "symbol": "BOLT",
-            "anchor": "2022-02-26T00:00:00+00:00",
-            "id": "fc86a33fc2b966930dbe414ccf04a45f2369285091ed426b35153c8fe0b5fa02"
-          },
-          {
-            "symbol": "EUDA",
-            "anchor": "2022-03-12T00:00:00+00:00",
-            "id": "89cb4a96bb07de7d400fb30a1035f749e78f1059636e98dea746fc56a3fd0b63"
-          },
-          {
-            "symbol": "KSCP",
-            "anchor": "2022-04-30T00:00:00+00:00",
-            "id": "329f2d9445a2ab938a186b4b446eb0427a2fba811b21798e201b26f8bb77e5cf"
-          },
-          {
-            "symbol": "PLUT",
-            "anchor": "2025-05-03T00:00:00+00:00",
-            "id": "4ff6ab246cf438ee751003919a9d32d05ed46f3951874cdbcec72804159fd0c9"
-          },
-          {
-            "symbol": "MCRP",
-            "anchor": "2025-06-07T00:00:00+00:00",
-            "id": "941efaf0ed371a64d2c8f7e105ac54f6de6f7b4b07e9a9feae7a31186c7aaf72"
-          },
-          {
-            "symbol": "ENGS",
-            "anchor": "2025-06-28T00:00:00+00:00",
-            "id": "c2d33c2d12d9f4647d6612ad7a8c444c8fa7f508c91a80c25088c2fc76f72bf3"
+            "symbol": "SRXH",
+            "anchor": "2026-10-31T00:00:00+00:00",
+            "id": "61bc6619b8751df6dd81567c9ac3d117282383f1d297ffe6bc6260aa149094aa"
           },
           {
             "symbol": "ATHR",
-            "anchor": "2025-07-12T00:00:00+00:00",
-            "id": "6fbd8412ac73925fc35a22dbc8d78166a553c565fa66d88a37de0b027dfff670"
+            "anchor": "2026-10-31T00:00:00+00:00",
+            "id": "76cf2d436050f723647382ff37fcf94c21f8c98b53a272916e18fdb6bf781636"
           },
           {
-            "symbol": "ATHR",
-            "anchor": "2025-07-19T00:00:00+00:00",
-            "id": "19ecb264a369d21a986054b83a9100c799f10a6d6a6bbdb49547772b832ac8da"
+            "symbol": "RYET",
+            "anchor": "2026-10-31T00:00:00+00:00",
+            "id": "80000c08fe9b520828cc67f7d0cb77b456c1bfbdd5abc20dd1b21df26906009a"
+          },
+          {
+            "symbol": "SRXH",
+            "anchor": "2026-11-07T00:00:00+00:00",
+            "id": "14cab6a8030a10236e5e7f97dfe7660315d1e6dd2defbbce219412b6a1ac695a"
+          },
+          {
+            "symbol": "BEAT",
+            "anchor": "2026-11-07T00:00:00+00:00",
+            "id": "46ced6af3f33ba81f9cf48af1acf9909cc272bad3c6530a63cd367313819e256"
+          },
+          {
+            "symbol": "MIRA",
+            "anchor": "2026-11-07T00:00:00+00:00",
+            "id": "d840d14caeef727a6c6ea6222763d8539a282530fad54f30e155219f7ded3a62"
+          },
+          {
+            "symbol": "SRXH",
+            "anchor": "2026-11-14T00:00:00+00:00",
+            "id": "3bf6fe496ce7ae3f53761b7100135a432ce1db69c626a4700d4b6de72eb10f67"
+          },
+          {
+            "symbol": "MIRA",
+            "anchor": "2026-11-14T00:00:00+00:00",
+            "id": "64d2b85c6519d15e20fd7656d3d038cf492020bb7aeb00710e79ba6d3cdc51b8"
+          },
+          {
+            "symbol": "BEAT",
+            "anchor": "2026-11-14T00:00:00+00:00",
+            "id": "e7ca910bc10661e4663abd0fad57e1034ca757efd597d1e7f475052abe70295a"
+          }
+        ],
+        "FALSE_ALARM": [
+          {
+            "symbol": "GRNQ",
+            "anchor": "2026-01-10T00:00:00+00:00",
+            "id": "f2a39fad70d654c3eb5eb11a4f6dc4fb9e09e7ce6cc468d6866be06a140c01aa"
+          },
+          {
+            "symbol": "MOB",
+            "anchor": "2026-02-07T00:00:00+00:00",
+            "id": "0f710582f329babb0f1f546d87ad4690443beaca6687ba0916ff20921893948c"
+          },
+          {
+            "symbol": "SPRU",
+            "anchor": "2026-02-14T00:00:00+00:00",
+            "id": "c20a9590c10fd5d4755d50a6801e97b3ab065f5c6565a958cefbe66ed57f2dfa"
+          },
+          {
+            "symbol": "MOB",
+            "anchor": "2026-02-28T00:00:00+00:00",
+            "id": "8d958ff7d5d7a7fb14490b1453badaebbb033153797522593a9a85e9dc1a2573"
+          },
+          {
+            "symbol": "SPRU",
+            "anchor": "2026-03-21T00:00:00+00:00",
+            "id": "d0fa6d0df3d846f8a2437ecfcd493830ec6201cfbbd63e67c4f0c470b43e9cb7"
+          },
+          {
+            "symbol": "GRNQ",
+            "anchor": "2026-05-02T00:00:00+00:00",
+            "id": "4f20802a99067102046d9aa1acd3390310fa0a6744dbec36d6bb0d96cab0d3e8"
+          },
+          {
+            "symbol": "SPRU",
+            "anchor": "2026-05-02T00:00:00+00:00",
+            "id": "c697fe2d6c4d2a121022a8b91b341e02db654ecb330bc1398c6a930ebc26c831"
+          },
+          {
+            "symbol": "PIII",
+            "anchor": "2026-06-06T00:00:00+00:00",
+            "id": "929e3a59e5119ea95ffad382ab2f3f0060727d28c8404a6cc8c206dd6a32f82a"
+          },
+          {
+            "symbol": "PIII",
+            "anchor": "2026-07-25T00:00:00+00:00",
+            "id": "5178d5aef91cc5f655f45e1414440d65161faaca2848769f0d6d264abeba7889"
+          },
+          {
+            "symbol": "PIII",
+            "anchor": "2026-08-29T00:00:00+00:00",
+            "id": "1c7ce391f3ee805b26999cd4221349d2fd33215ab9516b65782c33206722bb2d"
           }
         ],
         "MISSED": [
           {
-            "symbol": "SRXH",
-            "anchor": "2026-08-08T00:00:00+00:00",
-            "id": "721530875e09cfb09e809636c6103b451d9c994de15f03d3e9529dc7dc92240e"
+            "symbol": "PIII",
+            "anchor": "2026-05-02T00:00:00+00:00",
+            "id": "cbf940735ff12747c7eb07e6ff850be898fd7a1d7aa1816c3e6e8605734f01dc"
+          },
+          {
+            "symbol": "TDTH",
+            "anchor": "2026-05-23T00:00:00+00:00",
+            "id": "ab5521638bac565e8531e39cc594104dd0c4bb92e33882c3235ad3572dc5909b"
+          },
+          {
+            "symbol": "TDTH",
+            "anchor": "2026-06-27T00:00:00+00:00",
+            "id": "792ff62ec673f283babc173bf12ee8b0d7b32f81cc18764b4912ea961bd4fa2d"
+          },
+          {
+            "symbol": "EUDA",
+            "anchor": "2026-07-25T00:00:00+00:00",
+            "id": "7eeb925698bd50370fb588d42a6f1fd6740c818365d9c2f61dd070aaedb4d8d0"
           },
           {
             "symbol": "MRKR",
@@ -1312,11 +1366,6 @@
             "id": "d58a648e11cd2d5f09103a767ed86518271a6c8db7c915b9261d461d2e7bb528"
           },
           {
-            "symbol": "BEAT",
-            "anchor": "2026-09-26T00:00:00+00:00",
-            "id": "a863e0559d6dd1dcae2f72ec161197b7cde6668c7dbb2e931a6affdaaee9406f"
-          },
-          {
             "symbol": "PLUT",
             "anchor": "2026-09-26T00:00:00+00:00",
             "id": "e11b9eadc082ca6dc83479d1dcc6e120a4c1ca433fdc2925bccf07b0c4340ebd"
@@ -1327,63 +1376,73 @@
             "id": "0839ea59efd40d1148db6b852d8f1040abd0c45a410e2515b3885031b80a3e07"
           },
           {
-            "symbol": "BEAT",
-            "anchor": "2026-10-24T00:00:00+00:00",
-            "id": "fd9d7655c59f02353bce0eb773ec4b2588fa1ae73257309a01ac3c0567b806a1"
-          },
-          {
-            "symbol": "SRXH",
-            "anchor": "2026-11-07T00:00:00+00:00",
-            "id": "14cab6a8030a10236e5e7f97dfe7660315d1e6dd2defbbce219412b6a1ac695a"
-          },
-          {
-            "symbol": "MIRA",
-            "anchor": "2026-11-07T00:00:00+00:00",
-            "id": "d840d14caeef727a6c6ea6222763d8539a282530fad54f30e155219f7ded3a62"
-          }
-        ],
-        "FALSE_ALARM": [
-          {
-            "symbol": "BSEM",
-            "anchor": "2025-03-15T00:00:00+00:00",
-            "id": "83789c6c5f373e4bb51ceaef343d0e93968daea29db99e0e1717e94e147edc34"
-          },
-          {
-            "symbol": "MOB",
-            "anchor": "2025-03-29T00:00:00+00:00",
-            "id": "987741a0ba82ae23c9e6a9fc47d763e2952b95d1dc531fb3328c79288f590dd0"
-          },
-          {
-            "symbol": "EUDA",
-            "anchor": "2026-02-14T00:00:00+00:00",
-            "id": "2d6b1624427a59e364956dbd2ef89a1dced8763c9edaf81da1375621f9f88843"
-          },
-          {
-            "symbol": "DYAI",
-            "anchor": "2026-07-25T00:00:00+00:00",
-            "id": "ed7c2bbf52d033a159a0a71d7d6b014f88627615f5b4b6f369fc8b5078f0f80b"
-          },
-          {
-            "symbol": "MCRP",
-            "anchor": "2026-08-29T00:00:00+00:00",
-            "id": "3f7e81d4e436a50dfc92e1625bb565b8fa7eafd7595ae49c0c544e345b8bc061"
-          },
-          {
-            "symbol": "ENGS",
-            "anchor": "2026-11-14T00:00:00+00:00",
-            "id": "979a0252f470c0cdec0638f25696597b7cd08964836634448b6c08ffb21137bc"
+            "symbol": "PLUT",
+            "anchor": "2026-10-17T00:00:00+00:00",
+            "id": "3846fa52b0135e94b868955dda70d5992f667bb80235cb5388b06fe4e82f51c6"
           }
         ],
         "LATE": [
           {
-            "symbol": "ENGS",
-            "anchor": "2025-11-08T00:00:00+00:00",
-            "id": "24975338d2d93c0f47e06ddb6b0d727334297a6ed23435dffea306c6c50e531b"
+            "symbol": "BSEM",
+            "anchor": "2023-12-09T00:00:00+00:00",
+            "id": "298ec608a4e2fbdce0585ca1ebbb4960b826705551f51e3b4d538a39a28e713c"
           },
           {
-            "symbol": "PLUT",
-            "anchor": "2026-10-17T00:00:00+00:00",
-            "id": "3846fa52b0135e94b868955dda70d5992f667bb80235cb5388b06fe4e82f51c6"
+            "symbol": "HTCO",
+            "anchor": "2024-11-30T00:00:00+00:00",
+            "id": "1c7378440a57e075c840de8c0940a5a231d017fcff6aeaef08a863d1a5136420"
+          },
+          {
+            "symbol": "HTCO",
+            "anchor": "2025-03-15T00:00:00+00:00",
+            "id": "b09acd47070ab84d3acf28613fb12004ce4a74b06b9fa43b4a2027bf1465e75c"
+          },
+          {
+            "symbol": "MOB",
+            "anchor": "2025-08-30T00:00:00+00:00",
+            "id": "0b4978fc491df7970cf2cc1ab77a76ae122fb908b76c17929b05e86cadbf2771"
+          },
+          {
+            "symbol": "AQB",
+            "anchor": "2025-09-27T00:00:00+00:00",
+            "id": "e0d032f8d36858e1eff624e0915f546d5a0f1b8ea04b926907f2d8a7fcc40411"
+          },
+          {
+            "symbol": "MOB",
+            "anchor": "2025-11-29T00:00:00+00:00",
+            "id": "508a41f9c937486a095838fdff4c22dcf82b31f8e5791e140b8ccb7e00292179"
+          },
+          {
+            "symbol": "MOB",
+            "anchor": "2026-01-17T00:00:00+00:00",
+            "id": "1a69068a643567c3b8e3126829a86962c57e53a304faa6b75fefd59247e80353"
+          }
+        ],
+        "CORRECT": [
+          {
+            "symbol": "BSEM",
+            "anchor": "2024-03-23T00:00:00+00:00",
+            "id": "23a94c6360e565eded969dfc8b848bb8cff2e939507c19131b92a6ccbd8f3464"
+          },
+          {
+            "symbol": "BSEM",
+            "anchor": "2024-10-26T00:00:00+00:00",
+            "id": "03d3c24d4fa8ea8a5c035159690a93cec6f0915d27d2f0aca855d87b6ff5c90e"
+          },
+          {
+            "symbol": "EUDA",
+            "anchor": "2024-12-07T00:00:00+00:00",
+            "id": "e673871529fffa7093db10d62245dda8b3cfd003338a53d356c046907dbeaaef"
+          },
+          {
+            "symbol": "MOB",
+            "anchor": "2025-09-20T00:00:00+00:00",
+            "id": "2440d8198141ef7c45de80dfc00a438810097f1623d3919732d1fc8c484c80e3"
+          },
+          {
+            "symbol": "GRNQ",
+            "anchor": "2026-03-21T00:00:00+00:00",
+            "id": "7b2ee92f4656db4cbf903d379f25b715aa27f09e58b3da63aa81f89cedc7e6be"
           }
         ]
       }
@@ -1391,71 +1450,76 @@
     {
       "market": "US",
       "direction": "DOWN",
-      "rule_id": "87a8ee1acc0142bd70466d6f2b64cbcf6951834914b878b5c72cc0f16481942e",
+      "rule_id": "fb092b491975d39cb0957f6d1186ce2d59b3794653a981ecdeb2cac88e6f703a",
       "counts": {
-        "UNKNOWN": 290,
-        "MISSED": 106,
-        "FALSE_ALARM": 11,
-        "LATE": 3
+        "UNKNOWN": 511,
+        "MISSED": 77,
+        "FALSE_ALARM": 1,
+        "LATE": 1
       },
       "examples": {
         "UNKNOWN": [
           {
-            "symbol": "SRXH",
-            "anchor": "2026-08-22T00:00:00+00:00",
-            "id": "34f1b061eda1c7c68b11ec57eee47bc1f8d8bc827593d3ee9d512fc9edf1ffc8"
+            "symbol": "BEAT",
+            "anchor": "2026-10-24T00:00:00+00:00",
+            "id": "fd9d7655c59f02353bce0eb773ec4b2588fa1ae73257309a01ac3c0567b806a1"
+          },
+          {
+            "symbol": "MIRA",
+            "anchor": "2026-10-31T00:00:00+00:00",
+            "id": "0495b490801d4fb02f7ba0680e7284e453cc103dafea8d25eb941e99bef660e9"
           },
           {
             "symbol": "BEAT",
-            "anchor": "2026-08-29T00:00:00+00:00",
-            "id": "209b258fd1ca1cc2d94e74d42422bffc78119f019bc01ba34a0b075e854dcd00"
+            "anchor": "2026-10-31T00:00:00+00:00",
+            "id": "0f3ba9356d8a47941c78d94ce37ce65f3f7b53579c3a080b0efff21f7482ca61"
           },
           {
             "symbol": "SRXH",
-            "anchor": "2026-08-29T00:00:00+00:00",
-            "id": "3de374173ec7e01fadc47ff908226c362e4f20fbe0975c63241ad286496b07cd"
+            "anchor": "2026-10-31T00:00:00+00:00",
+            "id": "61bc6619b8751df6dd81567c9ac3d117282383f1d297ffe6bc6260aa149094aa"
+          },
+          {
+            "symbol": "SRXH",
+            "anchor": "2026-11-07T00:00:00+00:00",
+            "id": "14cab6a8030a10236e5e7f97dfe7660315d1e6dd2defbbce219412b6a1ac695a"
           },
           {
             "symbol": "BEAT",
-            "anchor": "2026-09-05T00:00:00+00:00",
-            "id": "57804566abc13140fd546eb718607ac7e1a85f88db570a56cf9eca67d51f0d06"
+            "anchor": "2026-11-07T00:00:00+00:00",
+            "id": "46ced6af3f33ba81f9cf48af1acf9909cc272bad3c6530a63cd367313819e256"
+          },
+          {
+            "symbol": "MIRA",
+            "anchor": "2026-11-07T00:00:00+00:00",
+            "id": "d840d14caeef727a6c6ea6222763d8539a282530fad54f30e155219f7ded3a62"
           },
           {
             "symbol": "SRXH",
-            "anchor": "2026-09-05T00:00:00+00:00",
-            "id": "78c1c31dd89e5b995786229696f876983f46512d4031d3bdfbf728d971261943"
+            "anchor": "2026-11-14T00:00:00+00:00",
+            "id": "3bf6fe496ce7ae3f53761b7100135a432ce1db69c626a4700d4b6de72eb10f67"
           },
-          {
-            "symbol": "BEAT",
-            "anchor": "2026-09-19T00:00:00+00:00",
-            "id": "481382d83f086470d3ef9cef452ef9ff328a72b6649020e501eaf8f0d9135b3f"
-          },
-          {
-            "symbol": "SRXH",
-            "anchor": "2026-09-19T00:00:00+00:00",
-            "id": "a6e7063b17f15c22260efeb631b868217a3675f77c6186770771753b379b2f97"
-          },
-          {
-            "symbol": "BEAT",
-            "anchor": "2026-09-26T00:00:00+00:00",
-            "id": "a863e0559d6dd1dcae2f72ec161197b7cde6668c7dbb2e931a6affdaaee9406f"
-          },
-          {
-            "symbol": "SRXH",
-            "anchor": "2026-09-26T00:00:00+00:00",
-            "id": "f7e0751e6bfc34537d1fdfef3ad99bade18091f1a3402b053c3ea794d2f1f9a4"
-          },
-          {
-            "symbol": "SRXH",
-            "anchor": "2026-10-03T00:00:00+00:00",
-            "id": "6a97056fb71f21fcdb30dbd64a828cc07ffb8c793c0318dacc1d95129999bbf3"
-          }
-        ],
-        "MISSED": [
           {
             "symbol": "MIRA",
             "anchor": "2026-11-14T00:00:00+00:00",
             "id": "64d2b85c6519d15e20fd7656d3d038cf492020bb7aeb00710e79ba6d3cdc51b8"
+          },
+          {
+            "symbol": "BEAT",
+            "anchor": "2026-11-14T00:00:00+00:00",
+            "id": "e7ca910bc10661e4663abd0fad57e1034ca757efd597d1e7f475052abe70295a"
+          }
+        ],
+        "MISSED": [
+          {
+            "symbol": "PTN",
+            "anchor": "2026-11-14T00:00:00+00:00",
+            "id": "4b52c00bcf5c57fa4f6d362ea136fadd2d7444fbc0a72621dbcc6689af8f9910"
+          },
+          {
+            "symbol": "HTCO",
+            "anchor": "2026-11-14T00:00:00+00:00",
+            "id": "54594d9b591dd1b2bbc0cdde5880b46b44e83d0c931f2072dfa9166b8769f57a"
           },
           {
             "symbol": "AIRI",
@@ -1496,87 +1560,27 @@
             "symbol": "MCRP",
             "anchor": "2026-11-14T00:00:00+00:00",
             "id": "e6f400b21d8fb66761c63f90aa5ea328a37329785d29a74b005872145a0c004e"
-          },
-          {
-            "symbol": "BEAT",
-            "anchor": "2026-11-14T00:00:00+00:00",
-            "id": "e7ca910bc10661e4663abd0fad57e1034ca757efd597d1e7f475052abe70295a"
           }
         ],
         "FALSE_ALARM": [
           {
-            "symbol": "CABO",
-            "anchor": "2022-11-05T00:00:00+00:00",
-            "id": "446299eeb9901ef7a5c4470bcbcef316a2e65a84c43867550ce3b1dd2aa8a666"
-          },
-          {
-            "symbol": "EUDA",
-            "anchor": "2022-12-24T00:00:00+00:00",
-            "id": "4f170c2ec5b35dc7385cbf1920545296361360ce9e986e4199ad0913b13dd792"
-          },
-          {
-            "symbol": "HTCO",
-            "anchor": "2023-01-14T00:00:00+00:00",
-            "id": "93b4548466f55255b5c0f18b9fffe7e9b48569760d039e767fc50529e6d45f50"
-          },
-          {
-            "symbol": "EUDA",
-            "anchor": "2023-01-28T00:00:00+00:00",
-            "id": "6b453d0d14d036e1d9bff4613d0790f73164b71c814d2357b35073f6dcade0c0"
-          },
-          {
-            "symbol": "HTCO",
-            "anchor": "2023-03-25T00:00:00+00:00",
-            "id": "6604ca6f73da857ed306654f0f536c1033a124a8f4378788d238208378dc2533"
-          },
-          {
-            "symbol": "BSEM",
-            "anchor": "2023-07-15T00:00:00+00:00",
-            "id": "67222f24727a35fc1418612d0779ab35ee6305e388b1ba17e4ed78722d22b358"
-          },
-          {
-            "symbol": "CABO",
-            "anchor": "2025-05-03T00:00:00+00:00",
-            "id": "cb4c6f5a96f18bc6c5d716cb4609dff09d2023d96439a40468843f7eac8d4393"
-          },
-          {
-            "symbol": "CABO",
-            "anchor": "2025-06-07T00:00:00+00:00",
-            "id": "fb29f178722fc7732cc8d619fd591f598b372e59d9add61918fad1996056b0b3"
-          },
-          {
-            "symbol": "CABO",
-            "anchor": "2025-07-19T00:00:00+00:00",
-            "id": "031d9e1d122730fc522c349e63cec0fc57d955cb4e374c1da01ef17698a5c75e"
-          },
-          {
-            "symbol": "PLUT",
-            "anchor": "2026-09-26T00:00:00+00:00",
-            "id": "e11b9eadc082ca6dc83479d1dcc6e120a4c1ca433fdc2925bccf07b0c4340ebd"
+            "symbol": "RYET",
+            "anchor": "2026-10-03T00:00:00+00:00",
+            "id": "650e16d476817748c84196f7d4b9f6b41eef091e23ad501cbc9b45313f37a5ae"
           }
         ],
         "LATE": [
           {
-            "symbol": "EUDA",
-            "anchor": "2022-11-19T00:00:00+00:00",
-            "id": "7e28bcf68640af7067081c0da621f9be7d43238438bcbee811bebf951699ac94"
-          },
-          {
-            "symbol": "HTCO",
-            "anchor": "2022-12-10T00:00:00+00:00",
-            "id": "54b969023eb3dbb2fcc8c3eef6c796e22312b794bdec20084eac314606b6b354"
-          },
-          {
-            "symbol": "HTCO",
-            "anchor": "2023-02-18T00:00:00+00:00",
-            "id": "76f91dcc709557303c5615e98e0de71a387a788894292e91571b50c24774b9e3"
+            "symbol": "TDTH",
+            "anchor": "2026-10-10T00:00:00+00:00",
+            "id": "f3590821adf28d6a7cd91a35d569aa3a5f87c6bc26d1eb92d239a3a565939249"
           }
         ]
       }
     }
   ],
   "v8_recovery_total": {
-    "COMPLETE_MARK_ONLY": 64
+    "COMPLETE_MARK_ONLY": 80
   },
   "new_locks": [],
   "new_decisions": [],
