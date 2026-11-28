@@ -1,7 +1,7 @@
 {
-  "all_settlements": 16,
-  "all_signals": 38,
-  "asof_utc": "2026-11-27T13:11:14.036501+00:00",
+  "all_settlements": 20,
+  "all_signals": 41,
+  "asof_utc": "2026-11-28T12:27:39.931741+00:00",
   "by_family": [
     {
       "family": "baseline/pullback_rebound",
@@ -15,11 +15,11 @@
     {
       "family": "v4/overnight_gap_fade",
       "market": "BIST",
-      "mean_excess_pct": 7.30913,
-      "mean_net_pct": 1.78843,
+      "mean_excess_pct": -12.84067,
+      "mean_net_pct": -16.10957,
       "methodology_sha256": "3445f7e4f81e35df008258ef75d0b2dc1a2a847dd7166d415dbe3e8c3f5e0cbc",
-      "n": 1,
-      "symbols": 1
+      "n": 3,
+      "symbols": 3
     },
     {
       "family": "baseline/pullback_rebound",
@@ -87,27 +87,27 @@
     {
       "family": "v3/relative_strength_rotation",
       "market": "US",
-      "mean_excess_pct": -1.70663,
-      "mean_net_pct": -7.21669,
+      "mean_excess_pct": 5.53463,
+      "mean_net_pct": -0.04894,
       "methodology_sha256": "3445f7e4f81e35df008258ef75d0b2dc1a2a847dd7166d415dbe3e8c3f5e0cbc",
-      "n": 1,
+      "n": 2,
       "symbols": 1
     },
     {
       "family": "v4/overnight_gap_fade",
       "market": "US",
-      "mean_excess_pct": 12.20231,
-      "mean_net_pct": -3.04678,
+      "mean_excess_pct": 8.72647,
+      "mean_net_pct": -1.63013,
       "methodology_sha256": "3445f7e4f81e35df008258ef75d0b2dc1a2a847dd7166d415dbe3e8c3f5e0cbc",
-      "n": 1,
-      "symbols": 1
+      "n": 2,
+      "symbols": 2
     }
   ],
-  "current_source_csv_sha256": "6ab6d89086e95c161472ae316d5f9fa8a868d09e5896198945c4e59af285b8b2",
+  "current_source_csv_sha256": "e0810c8df325438578544e96da80c9cf33a77e11c030f569e20d31e7941d66c0",
   "historical_pit_verified": false,
   "methodology_sha256": "3445f7e4f81e35df008258ef75d0b2dc1a2a847dd7166d415dbe3e8c3f5e0cbc",
-  "new_settlements": 2,
-  "new_signals": 0,
+  "new_settlements": 4,
+  "new_signals": 3,
   "notes": "First-observed signals only; entry strictly AFTER observation UTC date. Survivorship and data-provider revisions unresolved.",
   "paper_approved": false,
   "profitable_strategy_confirmed": false,
@@ -116,6 +116,6 @@
   "schema": "EAR.prospective_research_ledger.v1",
   "trade_authorized": false,
   "unsettled_reasons": {
-    "AWAITING_FUTURE_CLOSED_BARS": 22
+    "AWAITING_FUTURE_CLOSED_BARS": 21
   }
 }
