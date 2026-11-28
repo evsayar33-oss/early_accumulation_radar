@@ -1,6 +1,6 @@
 {
   "schema": "EAR.adaptive.v18.1",
-  "asof": "2026-11-28T20:53:56.378000+00:00",
+  "asof": "2026-11-28T21:47:53.696000+00:00",
   "source": {
     "CRYPTO": {
       "universe_status": "CURRENT_MULTI_VENUE_DISCOVERY",
@@ -473,11 +473,9 @@
       "selected": 32,
       "priority_selected": 0,
       "new_panels": 32,
-      "settlement_requests": 64,
+      "settlement_requests": 31,
       "errors": {
-        "binance": "RuntimeError",
-        "KITEUSDT:okx": "RuntimeError",
-        "KMNOUSDT:okx": "RuntimeError"
+        "binance": "RuntimeError"
       }
     },
     "BIST": {
@@ -588,26 +586,26 @@
     "source_commit": "3d3fd44b28ecc4e91137ebb7dbd4c330194d965a"
   },
   "indicator_errors": {},
-  "historical_observations": 4793,
-  "first_seen_observations": 242,
+  "historical_observations": 5165,
+  "first_seen_observations": 273,
   "settlement_statuses": {
-    "COMPLETE_MARK_ONLY": 127
+    "COMPLETE_MARK_ONLY": 158
   },
   "event_labels": {
-    "NONE": 4457,
-    "UP": 248,
-    "DOWN": 213,
+    "NONE": 4850,
+    "UP": 252,
+    "DOWN": 219,
     "BOTH": 2
   },
-  "new_observations": 416,
-  "new_settlements": 64,
+  "new_observations": 403,
+  "new_settlements": 31,
   "quarantined_legacy_mixed_underlying": {
     "observations": 416,
     "rules": 15,
     "locks": 0
   },
-  "unique_rules": 374,
-  "total_actual_tests": 420,
+  "unique_rules": 427,
+  "total_actual_tests": 480,
   "new_tests": 60,
   "test_lanes": {
     "exploit": 24,
@@ -616,11 +614,11 @@
     "missed": 8
   },
   "rule_statuses": {
-    "INSUFFICIENT_EVIDENCE": 105,
-    "FALSE_ALARMS": 182,
-    "MISSED_EVENTS": 78,
-    "COST_OR_CONTROL_FAILURE": 3,
-    "DISCOVERY_PROMISING": 6
+    "INSUFFICIENT_EVIDENCE": 118,
+    "FALSE_ALARMS": 206,
+    "MISSED_EVENTS": 92,
+    "COST_OR_CONTROL_FAILURE": 4,
+    "DISCOVERY_PROMISING": 7
   },
   "event_audits": [
     {
@@ -628,8 +626,8 @@
       "direction": "UP",
       "rule_id": "391d10595398818754ffcc5d2d80bfcb397403d36f6bf0c3c0e958317ed71ca1",
       "counts": {
-        "FALSE_ALARM": 65,
-        "MISSED": 23,
+        "FALSE_ALARM": 72,
+        "MISSED": 27,
         "LATE": 2
       },
       "examples": {
@@ -687,11 +685,6 @@
         ],
         "MISSED": [
           {
-            "symbol": "BTWUSDT",
-            "anchor": "2026-11-27T12:00:00+00:00",
-            "id": "cf41558ed98f4d2df806559fc242c29d40b0926a377a61f27dad4ca8b2abff1a"
-          },
-          {
             "symbol": "IDOLUSDT",
             "anchor": "2026-11-27T16:00:00+00:00",
             "id": "5afc5e3207429a5e45f817f8d4fd3a4c0dd20bb41e2fa74a38ed28f0a3bea011"
@@ -700,6 +693,11 @@
             "symbol": "COOKIEUSDT",
             "anchor": "2026-11-27T16:00:00+00:00",
             "id": "69242c1a8d6ae01622a081f00c86a884f89530e16b2910f47fc032f156990065"
+          },
+          {
+            "symbol": "NESUSDT",
+            "anchor": "2026-11-27T20:00:00+00:00",
+            "id": "4605d6c835de093ed45883628acf32c862d8595f4a6fb618b02db3cc63a89574"
           },
           {
             "symbol": "CFGUSDT",
@@ -754,91 +752,98 @@
     {
       "market": "CRYPTO",
       "direction": "DOWN",
-      "rule_id": "11cac5f4cfb497db108dbd8686eb6f13bf76ee4c440af2aa34d76338efe1f450",
+      "rule_id": "43f0b4eaa4843d6b4622a0c8182dadb1a7ad13db5c507b4fe00163f4194e1aaa",
       "counts": {
-        "FALSE_ALARM": 254,
-        "MISSED": 11,
-        "CORRECT": 3,
-        "LATE": 1
+        "FALSE_ALARM": 145,
+        "LATE": 3,
+        "MISSED": 17,
+        "CORRECT": 1
       },
       "examples": {
         "FALSE_ALARM": [
           {
-            "symbol": "CFGUSDT",
+            "symbol": "MASKUSDT",
             "anchor": "2026-11-28T08:00:00+00:00",
-            "id": "0d335837390694ff27d3780aa36508e3ec8334bc2121ca11a6f3239ab68dd19b"
+            "id": "d860a2c8b770f19bbc781326019d61f3688e75ca38030c6e5847f9ccdfcd0e07"
+          },
+          {
+            "symbol": "KAIAUSDT",
+            "anchor": "2026-11-28T16:00:00+00:00",
+            "id": "010d8cd766b8168f1ae8a82b6f4442a2ecc18fb467733b2ee333c87fc55f895b"
+          },
+          {
+            "symbol": "MUBARAKUSDT",
+            "anchor": "2026-11-28T16:00:00+00:00",
+            "id": "0194daa5f1004c798b5476c3f3d6edd6a02c48ed527ead9b68fa4260b00f7a9f"
+          },
+          {
+            "symbol": "MANAUSDT",
+            "anchor": "2026-11-28T16:00:00+00:00",
+            "id": "12bf5844fa09a83d6bd56c80e892da8e64c8ab439a48c2cf1ce2b0377fba384f"
+          },
+          {
+            "symbol": "MEMEUSDT",
+            "anchor": "2026-11-28T16:00:00+00:00",
+            "id": "61f7a40da4c887d27c4102df76aed42584309fa897905f3c75b6c243d8117230"
+          },
+          {
+            "symbol": "COMPUSDT",
+            "anchor": "2026-11-28T12:15:00+00:00",
+            "id": "eba488787484f6abf157c9ff74f36dffc1b54530d25c7e33188adb40c3e384e9"
+          },
+          {
+            "symbol": "DYDXUSDT",
+            "anchor": "2026-11-28T12:45:00+00:00",
+            "id": "26d7ce06bbc56c0da4b465822ce282eef3db5f4d1580c71608324fc0348b355a"
           },
           {
             "symbol": "ELSAUSDT",
-            "anchor": "2026-11-28T08:00:00+00:00",
-            "id": "698440ebf903a3e3d5eb74fcc467eaf7f464b65aad43ae6a86de07e07927708c"
-          },
-          {
-            "symbol": "KAVAUSDT",
-            "anchor": "2026-11-28T08:00:00+00:00",
-            "id": "a26b9cd1343610cff84f2db4ce907c32ac0878082a73b80bb79c07b31dcadf93"
-          },
-          {
-            "symbol": "LQTYUSDT",
-            "anchor": "2026-11-28T16:00:00+00:00",
-            "id": "15d24faebf50f290316a35cd8ebedc99fd31bfa3d43323d4085a891dbec267ce"
-          },
-          {
-            "symbol": "LDOUSDT",
-            "anchor": "2026-11-28T16:00:00+00:00",
-            "id": "43ecd84b5322a73070951c0cf642710b46abe1e8362c8759180c762e3169da5b"
-          },
-          {
-            "symbol": "AKEUSDT",
-            "anchor": "2026-11-27T19:00:00+00:00",
-            "id": "05e00d6274cf9e085253bc677b4e3f3bcca0858ed2f6e6c7b6a9bc02fef49ca1"
-          },
-          {
-            "symbol": "BLESSUSDT",
-            "anchor": "2026-11-28T12:15:00+00:00",
-            "id": "0f601a74ff4abab79e32f42edb5d8d9a8acb2e4eda98c8cc11d127b0c089e15f"
-          },
-          {
-            "symbol": "CRVUSDT",
-            "anchor": "2026-11-28T12:15:00+00:00",
-            "id": "95d23c109cc8fe4319c19d89c2a44813e0726ce727db81d344ec296a821104b0"
-          },
-          {
-            "symbol": "CYBERUSDT",
             "anchor": "2026-11-28T12:45:00+00:00",
-            "id": "eaa8ab67be299acd30a72aa06bb37ef91c1cf009142a6ca1dff20afb4f9a983d"
+            "id": "e536456e12bd0aee0ef5d4cc570183a920ae749862886d3bcff25c2465703ce6"
           },
           {
-            "symbol": "EGLDUSDT",
+            "symbol": "ENJUSDT",
             "anchor": "2026-11-28T12:45:00+00:00",
-            "id": "11c0282a14543e4e84f96b93146183d5d3974e2c9edd70f222e734732fdf04e7"
+            "id": "0a47d33e65ec9826c2b7fb0a6a6cd9156ad439ec9ace508a9b4c3c9a2279b529"
+          },
+          {
+            "symbol": "FORMUSDT",
+            "anchor": "2026-11-28T13:00:00+00:00",
+            "id": "ea565bee5a71b7b60321d913cae584963aba860ffbe8d827e78660fc253a8db9"
+          }
+        ],
+        "LATE": [
+          {
+            "symbol": "ELSAUSDT",
+            "anchor": "2026-11-26T04:00:00+00:00",
+            "id": "fda936c376f14e25ce282b76a6eb454c326183c639cc76cb8dc8c2840e8165f3"
+          },
+          {
+            "symbol": "MMTUSDT",
+            "anchor": "2026-11-28T04:00:00+00:00",
+            "id": "0f1f884f884de6d803e1ab98793f2578f393379d53dfe2cbf4f2fa2845601670"
+          },
+          {
+            "symbol": "IDOLUSDT",
+            "anchor": "2026-11-28T13:00:00+00:00",
+            "id": "99cad15f4e9d1abd84709561972cc857195707224e8ca48cc43d917e82a6de6d"
           }
         ],
         "MISSED": [
           {
-            "symbol": "EVAAUSDT",
-            "anchor": "2026-11-26T12:00:00+00:00",
-            "id": "dd403e04c584dbb3bf867368e8e0af025506caaa4113f35ecaba62b9862ef645"
-          },
-          {
-            "symbol": "BLESSUSDT",
-            "anchor": "2026-11-26T16:00:00+00:00",
-            "id": "ebba031222509bf3b6304a0a2303aec478daf785ea25e438742bfc4939dc2d57"
-          },
-          {
             "symbol": "AKEUSDT",
-            "anchor": "2026-11-26T20:00:00+00:00",
-            "id": "4392189dbf02c42302c9da742d2f065b6531eb77cddfd8c5ffc7b64f0ef94484"
-          },
-          {
-            "symbol": "EVAAUSDT",
-            "anchor": "2026-11-27T00:00:00+00:00",
-            "id": "b464b0634239ec3664f09549f326fdd33ce6b185adf0f83936ee1dbb1408ebf4"
+            "anchor": "2026-11-27T04:00:00+00:00",
+            "id": "deea20130bd16da25c27feca695e55ea6ef59a3a124bca482e5700d0c13b95fd"
           },
           {
             "symbol": "BLURUSDT",
             "anchor": "2026-11-27T08:00:00+00:00",
             "id": "196b562b77aca4b3008ba3c675ee1f04d77f30b545ba7809f83fd7e58aefd754"
+          },
+          {
+            "symbol": "IDOLUSDT",
+            "anchor": "2026-11-27T08:00:00+00:00",
+            "id": "7204fc0278e3d82794861a4d0fed2c80b81137ee67cffbd5f9db0fd3ea1b5f23"
           },
           {
             "symbol": "BLESSUSDT",
@@ -856,6 +861,11 @@
             "id": "274676c04c0f16068d5b9584bf7a5d6602826af9449fe02c9dfd6f7086c91fdd"
           },
           {
+            "symbol": "MELANIAUSDT",
+            "anchor": "2026-11-28T04:00:00+00:00",
+            "id": "974fc42a5cc8e8ba12eda669b207a274069fc198a7860c30ab7635ef6a85bb37"
+          },
+          {
             "symbol": "BLESSUSDT",
             "anchor": "2026-11-28T08:00:00+00:00",
             "id": "33d47a94234114d311c8f1925ce5a138781ab3c646c6142b44336c2fa4134fc0"
@@ -864,30 +874,18 @@
             "symbol": "BLURUSDT",
             "anchor": "2026-11-28T08:00:00+00:00",
             "id": "872d48af5dee4cfae18278905bab20dda8ced4ae4e7a5c08d829f3007fa6973c"
+          },
+          {
+            "symbol": "MMTUSDT",
+            "anchor": "2026-11-28T16:00:00+00:00",
+            "id": "e316b0201d6829b95270bd7be34aca7f4b94ebcfcd0a44b15e2f21a1b0a9c1c3"
           }
         ],
         "CORRECT": [
           {
-            "symbol": "HMSTRUSDT",
-            "anchor": "2026-11-26T08:00:00+00:00",
-            "id": "88357827c36de1e533c2693e653c5a9ed06bee9899f362d083318dc2b7ade4d2"
-          },
-          {
-            "symbol": "AKEUSDT",
-            "anchor": "2026-11-27T04:00:00+00:00",
-            "id": "deea20130bd16da25c27feca695e55ea6ef59a3a124bca482e5700d0c13b95fd"
-          },
-          {
-            "symbol": "IDOLUSDT",
-            "anchor": "2026-11-27T08:00:00+00:00",
-            "id": "7204fc0278e3d82794861a4d0fed2c80b81137ee67cffbd5f9db0fd3ea1b5f23"
-          }
-        ],
-        "LATE": [
-          {
-            "symbol": "EVAAUSDT",
-            "anchor": "2026-11-26T16:00:00+00:00",
-            "id": "218933c114db74771ed40a108150ce15ce7173c1ae992cb51185f36e0f17dc61"
+            "symbol": "MMTUSDT",
+            "anchor": "2026-11-26T12:00:00+00:00",
+            "id": "1016d81543da60a34683d6d4a58f216d2fa172cfa7c86aa280217db95dadaa76"
           }
         ]
       }
@@ -1207,13 +1205,13 @@
     {
       "market": "US",
       "direction": "UP",
-      "rule_id": "fc8cd2688b3ce5cdb5094d84407ea2e20b1d7781d3f8614a88a013b7605c0381",
+      "rule_id": "b0ecd6c359618071c07711c3b9dfbb39de6231fe08ac5a3970926a34983e7e4c",
       "counts": {
         "UNKNOWN": 604,
-        "FALSE_ALARM": 34,
-        "MISSED": 42,
-        "LATE": 6,
-        "CORRECT": 5
+        "FALSE_ALARM": 25,
+        "MISSED": 44,
+        "LATE": 5,
+        "CORRECT": 4
       },
       "examples": {
         "UNKNOWN": [
@@ -1270,24 +1268,29 @@
         ],
         "FALSE_ALARM": [
           {
-            "symbol": "EUDA",
-            "anchor": "2025-03-22T00:00:00+00:00",
-            "id": "6b6a7747f21a2d2d975f814ce23340634fe3a3d335506abd8e0c688ad4d5117a"
+            "symbol": "HTCO",
+            "anchor": "2024-10-26T00:00:00+00:00",
+            "id": "2cd69665be2d0d74a9d9174654cfd43c2c4af0154088eb71eb9964941ccfa02d"
+          },
+          {
+            "symbol": "AIRI",
+            "anchor": "2024-10-26T00:00:00+00:00",
+            "id": "f07474755ff0587a507a192c563b21e9da20103d7c1669b0d1e95650cc8bbf6b"
           },
           {
             "symbol": "EUDA",
-            "anchor": "2025-05-03T00:00:00+00:00",
-            "id": "0007bde596ef54ec71bee1456b49d5cef263c740af871331f76983afff0e4db5"
+            "anchor": "2024-11-02T00:00:00+00:00",
+            "id": "ed9daf8c3e4ec16555327d9423fb11fe9193f8089bcc10995df3468caceb082e"
+          },
+          {
+            "symbol": "HTCO",
+            "anchor": "2025-01-04T00:00:00+00:00",
+            "id": "79241bb67c05fce6eeda89e15cb36f96aa556c3631ab7c31b86c2220b31284f0"
           },
           {
             "symbol": "IHT",
-            "anchor": "2025-05-03T00:00:00+00:00",
-            "id": "c390f001a2d7c0c03edbd7c8e6170c86b29de033ba6aaf5889697f56508c0933"
-          },
-          {
-            "symbol": "BSEM",
-            "anchor": "2025-05-03T00:00:00+00:00",
-            "id": "e26e19334a0bba619758cc4caff9dc46c49d5b2a1d550afd3581bb2bd744a079"
+            "anchor": "2025-02-08T00:00:00+00:00",
+            "id": "5ed0a00bbb1599a1d636d7d4c42d71b601addbb825d3aeae663dfc4f85ef4506"
           },
           {
             "symbol": "MOB",
@@ -1308,11 +1311,6 @@
             "symbol": "SPRU",
             "anchor": "2025-12-06T00:00:00+00:00",
             "id": "eb3ff00f5d6c34fbbd889b6e2cefb4f75765f0a0e409a557b0e063c4365ee2b2"
-          },
-          {
-            "symbol": "SPRU",
-            "anchor": "2026-03-21T00:00:00+00:00",
-            "id": "d0fa6d0df3d846f8a2437ecfcd493830ec6201cfbbd63e67c4f0c470b43e9cb7"
           },
           {
             "symbol": "PIII",
@@ -1397,11 +1395,6 @@
             "symbol": "MOB",
             "anchor": "2025-11-29T00:00:00+00:00",
             "id": "508a41f9c937486a095838fdff4c22dcf82b31f8e5791e140b8ccb7e00292179"
-          },
-          {
-            "symbol": "MOB",
-            "anchor": "2026-01-17T00:00:00+00:00",
-            "id": "1a69068a643567c3b8e3126829a86962c57e53a304faa6b75fefd59247e80353"
           }
         ],
         "CORRECT": [
@@ -1414,11 +1407,6 @@
             "symbol": "BSEM",
             "anchor": "2024-10-26T00:00:00+00:00",
             "id": "03d3c24d4fa8ea8a5c035159690a93cec6f0915d27d2f0aca855d87b6ff5c90e"
-          },
-          {
-            "symbol": "EUDA",
-            "anchor": "2024-12-07T00:00:00+00:00",
-            "id": "e673871529fffa7093db10d62245dda8b3cfd003338a53d356c046907dbeaaef"
           },
           {
             "symbol": "MOB",
@@ -1566,7 +1554,7 @@
     }
   ],
   "v8_recovery_total": {
-    "COMPLETE_MARK_ONLY": 112
+    "COMPLETE_MARK_ONLY": 128
   },
   "new_locks": [],
   "new_decisions": [],
