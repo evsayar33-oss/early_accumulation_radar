@@ -1,6 +1,6 @@
 {
   "schema": "EAR.adaptive.v18.1",
-  "asof": "2026-11-28T13:12:09.947000+00:00",
+  "asof": "2026-11-28T20:53:56.378000+00:00",
   "source": {
     "CRYPTO": {
       "universe_status": "CURRENT_MULTI_VENUE_DISCOVERY",
@@ -473,9 +473,11 @@
       "selected": 32,
       "priority_selected": 0,
       "new_panels": 32,
-      "settlement_requests": 0,
+      "settlement_requests": 64,
       "errors": {
-        "binance": "RuntimeError"
+        "binance": "RuntimeError",
+        "KITEUSDT:okx": "RuntimeError",
+        "KMNOUSDT:okx": "RuntimeError"
       }
     },
     "BIST": {
@@ -586,26 +588,26 @@
     "source_commit": "3d3fd44b28ecc4e91137ebb7dbd4c330194d965a"
   },
   "indicator_errors": {},
-  "historical_observations": 4409,
-  "first_seen_observations": 210,
+  "historical_observations": 4793,
+  "first_seen_observations": 242,
   "settlement_statuses": {
-    "COMPLETE_MARK_ONLY": 63
+    "COMPLETE_MARK_ONLY": 127
   },
   "event_labels": {
-    "NONE": 4015,
-    "UP": 242,
+    "NONE": 4457,
+    "UP": 248,
     "DOWN": 213,
     "BOTH": 2
   },
   "new_observations": 416,
-  "new_settlements": 0,
+  "new_settlements": 64,
   "quarantined_legacy_mixed_underlying": {
     "observations": 416,
-    "rules": 16,
+    "rules": 15,
     "locks": 0
   },
-  "unique_rules": 319,
-  "total_actual_tests": 360,
+  "unique_rules": 374,
+  "total_actual_tests": 420,
   "new_tests": 60,
   "test_lanes": {
     "exploit": 24,
@@ -614,95 +616,85 @@
     "missed": 8
   },
   "rule_statuses": {
-    "INSUFFICIENT_EVIDENCE": 90,
-    "FALSE_ALARMS": 159,
-    "MISSED_EVENTS": 62,
+    "INSUFFICIENT_EVIDENCE": 105,
+    "FALSE_ALARMS": 182,
+    "MISSED_EVENTS": 78,
     "COST_OR_CONTROL_FAILURE": 3,
-    "DISCOVERY_PROMISING": 5
+    "DISCOVERY_PROMISING": 6
   },
   "event_audits": [
     {
       "market": "CRYPTO",
       "direction": "UP",
-      "rule_id": "316e5d1bb9d00e4582ac98f9d54353f50531ee488889cb78b0ac42b8944c9824",
+      "rule_id": "391d10595398818754ffcc5d2d80bfcb397403d36f6bf0c3c0e958317ed71ca1",
       "counts": {
-        "FALSE_ALARM": 66,
-        "MISSED": 18,
-        "CORRECT": 1
+        "FALSE_ALARM": 65,
+        "MISSED": 23,
+        "LATE": 2
       },
       "examples": {
         "FALSE_ALARM": [
           {
-            "symbol": "HYPEUSDT",
-            "anchor": "2026-11-27T16:00:00+00:00",
-            "id": "66513ff06fef43f1e69d9cb24f685d7ae137b81faec1b1927f91001d811ec7f0"
-          },
-          {
-            "symbol": "CARVUSDT",
-            "anchor": "2026-11-27T16:00:00+00:00",
-            "id": "6945816c23c886fdff7c8c04e0b992bede9332e7af818175654d0e3b97646c5e"
-          },
-          {
-            "symbol": "CHZUSDT",
-            "anchor": "2026-11-27T16:00:00+00:00",
-            "id": "b9f627ae26f3140538a102a526edd3205f88dae520d05c211eb7f9e1bd2e0f6d"
-          },
-          {
-            "symbol": "ASTERUSDT",
-            "anchor": "2026-11-27T16:00:00+00:00",
-            "id": "bc076c8c9d30a4c1b2f2541f229a72df84ed933f8210fa6929643ef3c09072c3"
-          },
-          {
-            "symbol": "ETHWUSDT",
-            "anchor": "2026-11-27T16:00:00+00:00",
-            "id": "cb754ee41021c62be1295af5311cbe3664af630c3ad7abe047bc15a2f3b0faf3"
-          },
-          {
-            "symbol": "ICPUSDT",
-            "anchor": "2026-11-27T16:00:00+00:00",
-            "id": "d568ce2e856a7a0e017d30368194299c962417b32dca8f6dbe69d8fcb7c454e6"
-          },
-          {
-            "symbol": "ATOMUSDT",
-            "anchor": "2026-11-27T16:00:00+00:00",
-            "id": "dd8d945cdad7633b759a2815f527ca3f27c9df9d171c0a258ba401cbe874f136"
-          },
-          {
-            "symbol": "EVAAUSDT",
-            "anchor": "2026-11-27T20:00:00+00:00",
-            "id": "5f9b2003be4bd708c6789dad4891337ef7ac3427e5341183ce1d2d6bf88fc87d"
-          },
-          {
-            "symbol": "HYPEUSDT",
+            "symbol": "HOLOUSDT",
             "anchor": "2026-11-28T00:00:00+00:00",
-            "id": "090ba2599fd58f1d192aab1e828724281be8b24b38235c1c576c9dc40524d2b5"
+            "id": "be3da5913b7c68f0f57af35b1b4d8158253af0fa392d73c4ad075b1e68391566"
           },
           {
-            "symbol": "GIGGLEUSDT",
+            "symbol": "LITUSDT",
+            "anchor": "2026-11-28T00:00:00+00:00",
+            "id": "e971a7c5f4e281b4d6a22d3825515390a90952dfb40b6afa96230c334c52ed67"
+          },
+          {
+            "symbol": "COMPUSDT",
+            "anchor": "2026-11-28T00:00:00+00:00",
+            "id": "f4c61c3d7a4d8de3cafe050831b7897f29a658dbe1e675741a4b63756e8ad9a4"
+          },
+          {
+            "symbol": "LTCUSDT",
+            "anchor": "2026-11-28T00:00:00+00:00",
+            "id": "f75065bf88c6c01cde98751a514d02a8e57dad43ba26c7d80f357c37aca590c7"
+          },
+          {
+            "symbol": "CRVUSDT",
+            "anchor": "2026-11-28T00:00:00+00:00",
+            "id": "f95db9112270274cf2c919641be116d92b07b0ed27be4daa2113f2617f8d259d"
+          },
+          {
+            "symbol": "LIGHTUSDT",
             "anchor": "2026-11-28T08:00:00+00:00",
-            "id": "58c82f185bbbfbd3409143bf411661ab581eabae2844c16d83395ec82b94cce6"
+            "id": "2111ec78a3f7e4922d9dcd8de0bf88de337214565370a93531d6043e51aeb980"
+          },
+          {
+            "symbol": "ACUUSDT",
+            "anchor": "2026-11-27T19:00:00+00:00",
+            "id": "7725f03e00109666bbb0ca3b183b2878824b4cb85d78a17e210d396ce3ad23d2"
+          },
+          {
+            "symbol": "COOKIEUSDT",
+            "anchor": "2026-11-28T12:15:00+00:00",
+            "id": "0de74b38159f62e60b6ee65040961f2940152f6beae7816ae5657f2c366d76cd"
+          },
+          {
+            "symbol": "CTUSDT",
+            "anchor": "2026-11-28T12:15:00+00:00",
+            "id": "2747f2628ce8542173e98f720406b04dd00911270d61ed881c7d5ecce7475815"
+          },
+          {
+            "symbol": "ELSAUSDT",
+            "anchor": "2026-11-28T12:45:00+00:00",
+            "id": "e536456e12bd0aee0ef5d4cc570183a920ae749862886d3bcff25c2465703ce6"
           }
         ],
         "MISSED": [
           {
-            "symbol": "0GUSDT",
-            "anchor": "2026-11-27T04:00:00+00:00",
-            "id": "d4cb20eaa6306f4f423c4fc0db848bf608ba5f1c0cc9340f1018bb77ee543d43"
-          },
-          {
-            "symbol": "CFGUSDT",
-            "anchor": "2026-11-27T08:00:00+00:00",
-            "id": "0859eea39b675cbcf70e6de4d89c806e7a7d85d9640949e815591e68783f42a5"
-          },
-          {
-            "symbol": "DNAUSDT",
-            "anchor": "2026-11-27T12:00:00+00:00",
-            "id": "b706ef28188c600e7be3614e28c5598c41f7bdffb3f1a48b00e97499958084fa"
-          },
-          {
             "symbol": "BTWUSDT",
             "anchor": "2026-11-27T12:00:00+00:00",
             "id": "cf41558ed98f4d2df806559fc242c29d40b0926a377a61f27dad4ca8b2abff1a"
+          },
+          {
+            "symbol": "IDOLUSDT",
+            "anchor": "2026-11-27T16:00:00+00:00",
+            "id": "5afc5e3207429a5e45f817f8d4fd3a4c0dd20bb41e2fa74a38ed28f0a3bea011"
           },
           {
             "symbol": "COOKIEUSDT",
@@ -715,6 +707,11 @@
             "id": "6c494cf8a888f45513c798488a82100ab909d7629c98c7911ea95fb5c80ace0d"
           },
           {
+            "symbol": "KAVAUSDT",
+            "anchor": "2026-11-28T04:00:00+00:00",
+            "id": "0de1d3d84dfdc5dbd5221e49b5971aef5f9585c05775b884456b45b46073c44a"
+          },
+          {
             "symbol": "EVAAUSDT",
             "anchor": "2026-11-28T08:00:00+00:00",
             "id": "2e8626e798979a5de6ffff4a4c3291b14bb3f781e732e5e1bb67fde846295bab"
@@ -725,9 +722,14 @@
             "id": "5a5984047b0c71f012009f532c9f02a4a3a08a51275c138e9178210539cff5d9"
           },
           {
-            "symbol": "IDOLUSDT",
+            "symbol": "LABUSDT",
             "anchor": "2026-11-28T08:00:00+00:00",
-            "id": "b2321b53816b01990910091bd6d9d6fb67065591b84aaacb46bd6818c398d11c"
+            "id": "d8da8a2d266e8802f63d15748fcfbc994dd11f49b20402663b04391a9fd46e53"
+          },
+          {
+            "symbol": "LISTAUSDT",
+            "anchor": "2026-11-28T16:00:00+00:00",
+            "id": "63e85e602df18d04c8ef8295d00571f951533d8ee73b24b13419fc24085972db"
           },
           {
             "symbol": "ACEUSDT",
@@ -735,11 +737,16 @@
             "id": "74d97bd89c336e5f60175a21cd3ec263647c8f50a0e1cab6fb43419958b9c04e"
           }
         ],
-        "CORRECT": [
+        "LATE": [
+          {
+            "symbol": "CFGUSDT",
+            "anchor": "2026-11-27T08:00:00+00:00",
+            "id": "0859eea39b675cbcf70e6de4d89c806e7a7d85d9640949e815591e68783f42a5"
+          },
           {
             "symbol": "IDOLUSDT",
-            "anchor": "2026-11-27T16:00:00+00:00",
-            "id": "5afc5e3207429a5e45f817f8d4fd3a4c0dd20bb41e2fa74a38ed28f0a3bea011"
+            "anchor": "2026-11-28T08:00:00+00:00",
+            "id": "b2321b53816b01990910091bd6d9d6fb67065591b84aaacb46bd6818c398d11c"
           }
         ]
       }
@@ -749,48 +756,13 @@
       "direction": "DOWN",
       "rule_id": "11cac5f4cfb497db108dbd8686eb6f13bf76ee4c440af2aa34d76338efe1f450",
       "counts": {
-        "FALSE_ALARM": 215,
+        "FALSE_ALARM": 254,
         "MISSED": 11,
         "CORRECT": 3,
         "LATE": 1
       },
       "examples": {
         "FALSE_ALARM": [
-          {
-            "symbol": "DEXEUSDT",
-            "anchor": "2026-11-28T00:00:00+00:00",
-            "id": "61e4aeae9c61c7d5c05590c0ab0a83b44d5ab11f3d61e00a139fa190b6fe8fe6"
-          },
-          {
-            "symbol": "ENSUSDT",
-            "anchor": "2026-11-28T00:00:00+00:00",
-            "id": "68f0df4e5506e1317d4f52dd3b2a389642a9379d33145785c540ce13a683deb3"
-          },
-          {
-            "symbol": "GRASSUSDT",
-            "anchor": "2026-11-28T00:00:00+00:00",
-            "id": "8ac8ffa91d97a535a73e04a968b78db7b5552125ae0ad2b38cded39b15cc47c1"
-          },
-          {
-            "symbol": "CFXUSDT",
-            "anchor": "2026-11-28T00:00:00+00:00",
-            "id": "93ecf81432b2497d8c8eff5d3ea0a839599c03e8a2274d2b69cbf6c361ccf0a4"
-          },
-          {
-            "symbol": "BSBUSDT",
-            "anchor": "2026-11-28T00:00:00+00:00",
-            "id": "98a10f914b6f90375b11c35820fd14c10a627d0abfe1b648fa59dc413a8f3511"
-          },
-          {
-            "symbol": "EIGENUSDT",
-            "anchor": "2026-11-28T00:00:00+00:00",
-            "id": "aecfb08d47d8d69628ccfd040716f1ae16573f813de17f42e4a69496b61d1478"
-          },
-          {
-            "symbol": "EVAAUSDT",
-            "anchor": "2026-11-28T00:00:00+00:00",
-            "id": "c31424413592411241dd1ff2a47694484450e17a8f83d6a2bc6870cc661ef3c2"
-          },
           {
             "symbol": "CFGUSDT",
             "anchor": "2026-11-28T08:00:00+00:00",
@@ -802,9 +774,44 @@
             "id": "698440ebf903a3e3d5eb74fcc467eaf7f464b65aad43ae6a86de07e07927708c"
           },
           {
+            "symbol": "KAVAUSDT",
+            "anchor": "2026-11-28T08:00:00+00:00",
+            "id": "a26b9cd1343610cff84f2db4ce907c32ac0878082a73b80bb79c07b31dcadf93"
+          },
+          {
+            "symbol": "LQTYUSDT",
+            "anchor": "2026-11-28T16:00:00+00:00",
+            "id": "15d24faebf50f290316a35cd8ebedc99fd31bfa3d43323d4085a891dbec267ce"
+          },
+          {
+            "symbol": "LDOUSDT",
+            "anchor": "2026-11-28T16:00:00+00:00",
+            "id": "43ecd84b5322a73070951c0cf642710b46abe1e8362c8759180c762e3169da5b"
+          },
+          {
             "symbol": "AKEUSDT",
             "anchor": "2026-11-27T19:00:00+00:00",
             "id": "05e00d6274cf9e085253bc677b4e3f3bcca0858ed2f6e6c7b6a9bc02fef49ca1"
+          },
+          {
+            "symbol": "BLESSUSDT",
+            "anchor": "2026-11-28T12:15:00+00:00",
+            "id": "0f601a74ff4abab79e32f42edb5d8d9a8acb2e4eda98c8cc11d127b0c089e15f"
+          },
+          {
+            "symbol": "CRVUSDT",
+            "anchor": "2026-11-28T12:15:00+00:00",
+            "id": "95d23c109cc8fe4319c19d89c2a44813e0726ce727db81d344ec296a821104b0"
+          },
+          {
+            "symbol": "CYBERUSDT",
+            "anchor": "2026-11-28T12:45:00+00:00",
+            "id": "eaa8ab67be299acd30a72aa06bb37ef91c1cf009142a6ca1dff20afb4f9a983d"
+          },
+          {
+            "symbol": "EGLDUSDT",
+            "anchor": "2026-11-28T12:45:00+00:00",
+            "id": "11c0282a14543e4e84f96b93146183d5d3974e2c9edd70f222e734732fdf04e7"
           }
         ],
         "MISSED": [
@@ -1200,10 +1207,10 @@
     {
       "market": "US",
       "direction": "UP",
-      "rule_id": "94a08f5151639400ca6617c8ae173e080ce561eab860362a49fc9c795ee81213",
+      "rule_id": "fc8cd2688b3ce5cdb5094d84407ea2e20b1d7781d3f8614a88a013b7605c0381",
       "counts": {
         "UNKNOWN": 604,
-        "FALSE_ALARM": 35,
+        "FALSE_ALARM": 34,
         "MISSED": 42,
         "LATE": 6,
         "CORRECT": 5
@@ -1263,9 +1270,9 @@
         ],
         "FALSE_ALARM": [
           {
-            "symbol": "MOB",
-            "anchor": "2025-04-26T00:00:00+00:00",
-            "id": "1ab77a83b8cdd04baab1ca62e66c8d26f9896d831091769098651ba4f496f39c"
+            "symbol": "EUDA",
+            "anchor": "2025-03-22T00:00:00+00:00",
+            "id": "6b6a7747f21a2d2d975f814ce23340634fe3a3d335506abd8e0c688ad4d5117a"
           },
           {
             "symbol": "EUDA",
@@ -1559,7 +1566,7 @@
     }
   ],
   "v8_recovery_total": {
-    "COMPLETE_MARK_ONLY": 96
+    "COMPLETE_MARK_ONLY": 112
   },
   "new_locks": [],
   "new_decisions": [],
