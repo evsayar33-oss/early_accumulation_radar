@@ -1,5 +1,5 @@
 {
-  "asof_ms": 1795834060113,
+  "asof_ms": 1795866862452,
   "asset_classes": {
     "COMMODITY": 24,
     "CRYPTO": 732,
@@ -13,26 +13,26 @@
   "coverage_totals": {
     "binance": {
       "observed_runs": 0,
-      "unavailable_runs": 2
+      "unavailable_runs": 3
     },
     "bingx": {
-      "observed_runs": 2,
+      "observed_runs": 3,
       "unavailable_runs": 0
     },
     "bitget": {
-      "observed_runs": 2,
+      "observed_runs": 3,
       "unavailable_runs": 0
     },
     "bybit": {
       "observed_runs": 0,
-      "unavailable_runs": 2
+      "unavailable_runs": 3
     },
     "gate": {
-      "observed_runs": 2,
+      "observed_runs": 3,
       "unavailable_runs": 0
     },
     "okx": {
-      "observed_runs": 2,
+      "observed_runs": 3,
       "unavailable_runs": 0
     }
   },
@@ -40,67 +40,67 @@
     "bingx|UNCLASSIFIED": {
       "features": {},
       "outcomes": {
-        "CENSORED_NO_TIMELY_SAME_CONTRACT_QUOTE": 923
+        "CENSORED_NO_TIMELY_SAME_CONTRACT_QUOTE": 1787
       }
     },
     "bitget|CRYPTO": {
       "features": {},
       "outcomes": {
-        "CENSORED_NO_TIMELY_SAME_CONTRACT_QUOTE": 449
+        "CENSORED_NO_TIMELY_SAME_CONTRACT_QUOTE": 898
       }
     },
     "bitget|RWA_UNSPECIFIED": {
       "features": {},
       "outcomes": {
-        "CENSORED_NO_TIMELY_SAME_CONTRACT_QUOTE": 437
+        "CENSORED_NO_TIMELY_SAME_CONTRACT_QUOTE": 874
       }
     },
     "gate|COMMODITY": {
       "features": {},
       "outcomes": {
-        "CENSORED_NO_TIMELY_SAME_CONTRACT_QUOTE": 15
+        "CENSORED_NO_TIMELY_SAME_CONTRACT_QUOTE": 30
       }
     },
     "gate|FX": {
       "features": {},
       "outcomes": {
-        "CENSORED_NO_TIMELY_SAME_CONTRACT_QUOTE": 4
+        "CENSORED_NO_TIMELY_SAME_CONTRACT_QUOTE": 8
       }
     },
     "gate|INDEX": {
       "features": {},
       "outcomes": {
-        "CENSORED_NO_TIMELY_SAME_CONTRACT_QUOTE": 16
+        "CENSORED_NO_TIMELY_SAME_CONTRACT_QUOTE": 32
       }
     },
     "gate|STANDARD_PERP": {
       "features": {},
       "outcomes": {
-        "CENSORED_NO_TIMELY_SAME_CONTRACT_QUOTE": 535
+        "CENSORED_NO_TIMELY_SAME_CONTRACT_QUOTE": 1070
       }
     },
     "gate|STOCK": {
       "features": {},
       "outcomes": {
-        "CENSORED_NO_TIMELY_SAME_CONTRACT_QUOTE": 454
+        "CENSORED_NO_TIMELY_SAME_CONTRACT_QUOTE": 908
       }
     },
     "okx|COMMODITY": {
       "features": {},
       "outcomes": {
-        "CENSORED_NO_TIMELY_SAME_CONTRACT_QUOTE": 9
+        "CENSORED_NO_TIMELY_SAME_CONTRACT_QUOTE": 18
       }
     },
     "okx|CRYPTO": {
       "features": {},
       "outcomes": {
-        "CENSORED_NO_TIMELY_SAME_CONTRACT_QUOTE": 283
+        "CENSORED_NO_TIMELY_SAME_CONTRACT_QUOTE": 566
       }
     },
     "okx|STOCK": {
       "features": {},
       "outcomes": {
-        "CENSORED_NO_TIMELY_SAME_CONTRACT_QUOTE": 240
+        "CENSORED_NO_TIMELY_SAME_CONTRACT_QUOTE": 480
       }
     }
   },
@@ -118,18 +118,18 @@
     "STOCK": 3.0
   },
   "history_required": false,
-  "low_liquidity_contracts": 1502,
+  "low_liquidity_contracts": 1555,
   "new_forward_anchors": 3306,
   "observed_contracts": 3306,
   "official_gate": "NOT_RUN",
   "paper_approved": false,
   "pending": 3306,
-  "previous_state_sha256": "b81f4c4e2e5da09933c78ce7562c89e47810c3c9b7e78532cbdd6f11fbca4649",
+  "previous_state_sha256": "ef55e3f22eff69831f7f41a973ab8f89a945e58cf2b9af10f7cb3a60ced0db34",
   "schema": "EAR.v18.forward_universe.v1",
-  "sequence": 2,
-  "settled_this_run": 3365,
+  "sequence": 3,
+  "settled_this_run": 3306,
   "settlement_statuses": {
-    "CENSORED_NO_TIMELY_SAME_CONTRACT_QUOTE": 3365
+    "CENSORED_NO_TIMELY_SAME_CONTRACT_QUOTE": 3306
   },
   "sources": {
     "binance": {
@@ -161,7 +161,7 @@
       "status": "OBSERVED"
     }
   },
-  "state_sha256": "ef55e3f22eff69831f7f41a973ab8f89a945e58cf2b9af10f7cb3a60ced0db34",
+  "state_sha256": "56e8604e11c819f8eff43962f7dd455c0cd43b13ed01cef5b4d571abfa7cf184",
   "study": "SAME_CONTRACT_4H_ENDPOINT_MARK_NOT_OHLC_OR_FILL",
   "timestamp_bases": {
     "EXCHANGE_AND_RECEIPT": 2282,
