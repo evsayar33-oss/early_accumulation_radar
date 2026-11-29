@@ -457,7 +457,7 @@ def proposals(market,specs,attempts,rows,seed,budget=MAX_EXPERIMENTS):
         def group(k):
             spec=specs.get(k,{})
             native=spec.get("rule")
-            family=spec.get("family") or (native.get("family") if isinstance(native,dict) else
+            family=spec.get("family") or ((native.get("family") or native.get("name")) if isinstance(native,dict) else
                    native[0] if isinstance(native,(tuple,list)) and native else None)
             return family or k
         grouped=defaultdict(list)

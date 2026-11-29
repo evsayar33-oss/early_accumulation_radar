@@ -160,6 +160,18 @@ class Research(unittest.TestCase):
         self.assertEqual(len(result),len({rid for _,rid,_,_ in result}))
         self.assertEqual(result,a.proposals("CRYPTO",specs,{},[row],"fixed",budget=36))
 
+    def test_same_technical_family_has_direct_synthesis(self):
+        features={"e_rsi_14":True,"e_rsi_21":True,"e_ema":True}
+        row={"id":"one","market":"CRYPTO","features":features,
+             "feature_catalog_keys":list(features),"outcome":{"bars_sha":"x","label":"UP"}}
+        specs={"e_rsi_14":{"rule":{"name":"rsi","period":14}},
+               "e_rsi_21":{"rule":{"name":"rsi","period":21}},
+               "e_ema":{"rule":{"name":"ema","period":21}}}
+        result=a.proposals("CRYPTO",specs,{},[row],"same-family",budget=60)
+        pairs={tuple(k for k,_ in r["terms"]) for lane,_,r,_ in result if lane=="synthesis"}
+        self.assertIn(("e_rsi_14","e_rsi_21"),pairs)
+        self.assertTrue(any("e_ema" in p for p in pairs))
+
     def test_numeric_catalog_registration_respected(self):
         rule=a.rule("CRYPTO","UP",[("n_1",True)])
         self.assertEqual(a.rows_for_rule([{"features":{},"feature_catalog_keys":[]}],rule),[])
