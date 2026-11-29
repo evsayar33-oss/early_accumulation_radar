@@ -1,6 +1,6 @@
 {
   "schema": "EAR.adaptive.v18.1",
-  "asof": "2026-11-28T21:47:53.696000+00:00",
+  "asof": "2026-11-29T02:00:49.563000+00:00",
   "source": {
     "CRYPTO": {
       "universe_status": "CURRENT_MULTI_VENUE_DISCOVERY",
@@ -473,9 +473,14 @@
       "selected": 32,
       "priority_selected": 0,
       "new_panels": 32,
-      "settlement_requests": 31,
+      "settlement_requests": 63,
       "errors": {
-        "binance": "RuntimeError"
+        "binance": "RuntimeError",
+        "OPNUSDT:okx": "RuntimeError",
+        "OPUSDT:okx": "RuntimeError",
+        "ORDERUSDT:okx": "RuntimeError",
+        "ORDIUSDT:okx": "RuntimeError",
+        "PARTIUSDT:okx": "RuntimeError"
       }
     },
     "BIST": {
@@ -586,26 +591,26 @@
     "source_commit": "3d3fd44b28ecc4e91137ebb7dbd4c330194d965a"
   },
   "indicator_errors": {},
-  "historical_observations": 5165,
-  "first_seen_observations": 273,
+  "historical_observations": 5513,
+  "first_seen_observations": 301,
   "settlement_statuses": {
-    "COMPLETE_MARK_ONLY": 158
+    "COMPLETE_MARK_ONLY": 221
   },
   "event_labels": {
-    "NONE": 4850,
-    "UP": 252,
+    "NONE": 5255,
+    "UP": 258,
     "DOWN": 219,
     "BOTH": 2
   },
-  "new_observations": 403,
-  "new_settlements": 31,
+  "new_observations": 376,
+  "new_settlements": 63,
   "quarantined_legacy_mixed_underlying": {
     "observations": 416,
-    "rules": 15,
+    "rules": 14,
     "locks": 0
   },
-  "unique_rules": 427,
-  "total_actual_tests": 480,
+  "unique_rules": 482,
+  "total_actual_tests": 540,
   "new_tests": 60,
   "test_lanes": {
     "exploit": 24,
@@ -614,91 +619,130 @@
     "missed": 8
   },
   "rule_statuses": {
-    "INSUFFICIENT_EVIDENCE": 118,
-    "FALSE_ALARMS": 206,
-    "MISSED_EVENTS": 92,
+    "INSUFFICIENT_EVIDENCE": 134,
+    "FALSE_ALARMS": 226,
+    "MISSED_EVENTS": 109,
     "COST_OR_CONTROL_FAILURE": 4,
-    "DISCOVERY_PROMISING": 7
+    "DISCOVERY_PROMISING": 9
   },
   "event_audits": [
     {
       "market": "CRYPTO",
       "direction": "UP",
-      "rule_id": "391d10595398818754ffcc5d2d80bfcb397403d36f6bf0c3c0e958317ed71ca1",
+      "rule_id": "9e84d72a2974e1d01ec17414b9583f452fed024271a029463756b1ba4b16f988",
       "counts": {
-        "FALSE_ALARM": 72,
-        "MISSED": 27,
-        "LATE": 2
+        "UNKNOWN": 1498,
+        "FALSE_ALARM": 12,
+        "MISSED": 19,
+        "CORRECT": 1,
+        "LATE": 1
       },
       "examples": {
+        "UNKNOWN": [
+          {
+            "symbol": "PIEVERSEUSDT",
+            "anchor": "2026-11-27T12:00:00+00:00",
+            "id": "c74b4c8df9c02fe245ea76ca5b53edcf8d15148d6eee08464a8e57fc80c028d5"
+          },
+          {
+            "symbol": "NMRUSDT",
+            "anchor": "2026-11-27T12:00:00+00:00",
+            "id": "d5e12389595971169a791cf6d618c1d94fd3465822c0f608b1f81b472ed7dbcf"
+          },
+          {
+            "symbol": "POLUSDT",
+            "anchor": "2026-11-27T12:00:00+00:00",
+            "id": "d6c8aaa7189fe2abf2b8b4cbb2a818ea2b48606bb6a5aafa1d6ac99213efb205"
+          },
+          {
+            "symbol": "PENGUUSDT",
+            "anchor": "2026-11-27T12:00:00+00:00",
+            "id": "dabe36c326125c1d1ea7adbab71303656c06fe46630e239a63a819735f6e81a4"
+          },
+          {
+            "symbol": "NIGHTUSDT",
+            "anchor": "2026-11-27T12:00:00+00:00",
+            "id": "e323e4d2200fad7ba9e902cef797445e45e9e3f07763057954036f3c0dbe52c1"
+          },
+          {
+            "symbol": "PRLUSDT",
+            "anchor": "2026-11-27T12:00:00+00:00",
+            "id": "e9b4b8d300ee12c9f14bc3fb91cc6d6f6af6591b4c1415966fac49e867d81d3c"
+          },
+          {
+            "symbol": "PENDLEUSDT",
+            "anchor": "2026-11-27T12:00:00+00:00",
+            "id": "f5091ecc8c642daacab934d08c3eb6c5eeeb3efa360c247952ddafd89b04294e"
+          },
+          {
+            "symbol": "PHAUSDT",
+            "anchor": "2026-11-27T12:00:00+00:00",
+            "id": "fa4dde97ba88b4011fb646270b61d04c6992209d901b64446d79e01095cbdbe9"
+          },
+          {
+            "symbol": "OPUSDT",
+            "anchor": "2026-11-27T12:00:00+00:00",
+            "id": "fcd936e4cf50085fa45527cc657e15ea1154fe90ed9a0689678146fa206bca57"
+          },
+          {
+            "symbol": "ONTUSDT",
+            "anchor": "2026-11-27T12:00:00+00:00",
+            "id": "fe7923d5ae26d3980322f0af73f4bd394fcf008980b85d13db8abdb72d54ab7b"
+          }
+        ],
         "FALSE_ALARM": [
           {
-            "symbol": "HOLOUSDT",
-            "anchor": "2026-11-28T00:00:00+00:00",
-            "id": "be3da5913b7c68f0f57af35b1b4d8158253af0fa392d73c4ad075b1e68391566"
+            "symbol": "BLURUSDT",
+            "anchor": "2026-11-27T16:00:00+00:00",
+            "id": "274676c04c0f16068d5b9584bf7a5d6602826af9449fe02c9dfd6f7086c91fdd"
           },
           {
-            "symbol": "LITUSDT",
-            "anchor": "2026-11-28T00:00:00+00:00",
-            "id": "e971a7c5f4e281b4d6a22d3825515390a90952dfb40b6afa96230c334c52ed67"
+            "symbol": "BLESSUSDT",
+            "anchor": "2026-11-27T20:00:00+00:00",
+            "id": "16b80263980364e6aa3a20162eed3a890ecd6951de65d92a2e358f307371f9b7"
           },
           {
-            "symbol": "COMPUSDT",
-            "anchor": "2026-11-28T00:00:00+00:00",
-            "id": "f4c61c3d7a4d8de3cafe050831b7897f29a658dbe1e675741a4b63756e8ad9a4"
+            "symbol": "EVAAUSDT",
+            "anchor": "2026-11-27T20:00:00+00:00",
+            "id": "5f9b2003be4bd708c6789dad4891337ef7ac3427e5341183ce1d2d6bf88fc87d"
           },
           {
-            "symbol": "LTCUSDT",
+            "symbol": "BLESSUSDT",
             "anchor": "2026-11-28T00:00:00+00:00",
-            "id": "f75065bf88c6c01cde98751a514d02a8e57dad43ba26c7d80f357c37aca590c7"
+            "id": "0a501ea3217ac3183ded910d7f02b104818580764b3542446dc40aa3e5137e5b"
           },
           {
-            "symbol": "CRVUSDT",
+            "symbol": "BLURUSDT",
             "anchor": "2026-11-28T00:00:00+00:00",
-            "id": "f95db9112270274cf2c919641be116d92b07b0ed27be4daa2113f2617f8d259d"
+            "id": "b198e0b5ecdc4eafdeb5582876e4bf2daa0a45ff647805b1801174712bea2be9"
           },
           {
-            "symbol": "LIGHTUSDT",
+            "symbol": "EVAAUSDT",
+            "anchor": "2026-11-28T00:00:00+00:00",
+            "id": "c31424413592411241dd1ff2a47694484450e17a8f83d6a2bc6870cc661ef3c2"
+          },
+          {
+            "symbol": "MMTUSDT",
+            "anchor": "2026-11-28T00:00:00+00:00",
+            "id": "d8ce932623a0566513ff3b4745103fc8700110247b9e8909c64dd5b32eaeb3df"
+          },
+          {
+            "symbol": "BLESSUSDT",
             "anchor": "2026-11-28T08:00:00+00:00",
-            "id": "2111ec78a3f7e4922d9dcd8de0bf88de337214565370a93531d6043e51aeb980"
+            "id": "33d47a94234114d311c8f1925ce5a138781ab3c646c6142b44336c2fa4134fc0"
           },
           {
-            "symbol": "ACUUSDT",
+            "symbol": "BLURUSDT",
+            "anchor": "2026-11-28T08:00:00+00:00",
+            "id": "872d48af5dee4cfae18278905bab20dda8ced4ae4e7a5c08d829f3007fa6973c"
+          },
+          {
+            "symbol": "AKEUSDT",
             "anchor": "2026-11-27T19:00:00+00:00",
-            "id": "7725f03e00109666bbb0ca3b183b2878824b4cb85d78a17e210d396ce3ad23d2"
-          },
-          {
-            "symbol": "COOKIEUSDT",
-            "anchor": "2026-11-28T12:15:00+00:00",
-            "id": "0de74b38159f62e60b6ee65040961f2940152f6beae7816ae5657f2c366d76cd"
-          },
-          {
-            "symbol": "CTUSDT",
-            "anchor": "2026-11-28T12:15:00+00:00",
-            "id": "2747f2628ce8542173e98f720406b04dd00911270d61ed881c7d5ecce7475815"
-          },
-          {
-            "symbol": "ELSAUSDT",
-            "anchor": "2026-11-28T12:45:00+00:00",
-            "id": "e536456e12bd0aee0ef5d4cc570183a920ae749862886d3bcff25c2465703ce6"
+            "id": "05e00d6274cf9e085253bc677b4e3f3bcca0858ed2f6e6c7b6a9bc02fef49ca1"
           }
         ],
         "MISSED": [
-          {
-            "symbol": "IDOLUSDT",
-            "anchor": "2026-11-27T16:00:00+00:00",
-            "id": "5afc5e3207429a5e45f817f8d4fd3a4c0dd20bb41e2fa74a38ed28f0a3bea011"
-          },
-          {
-            "symbol": "COOKIEUSDT",
-            "anchor": "2026-11-27T16:00:00+00:00",
-            "id": "69242c1a8d6ae01622a081f00c86a884f89530e16b2910f47fc032f156990065"
-          },
-          {
-            "symbol": "NESUSDT",
-            "anchor": "2026-11-27T20:00:00+00:00",
-            "id": "4605d6c835de093ed45883628acf32c862d8595f4a6fb618b02db3cc63a89574"
-          },
           {
             "symbol": "CFGUSDT",
             "anchor": "2026-11-28T00:00:00+00:00",
@@ -710,14 +754,14 @@
             "id": "0de1d3d84dfdc5dbd5221e49b5971aef5f9585c05775b884456b45b46073c44a"
           },
           {
-            "symbol": "EVAAUSDT",
-            "anchor": "2026-11-28T08:00:00+00:00",
-            "id": "2e8626e798979a5de6ffff4a4c3291b14bb3f781e732e5e1bb67fde846295bab"
-          },
-          {
             "symbol": "BTWUSDT",
             "anchor": "2026-11-28T08:00:00+00:00",
             "id": "5a5984047b0c71f012009f532c9f02a4a3a08a51275c138e9178210539cff5d9"
+          },
+          {
+            "symbol": "IDOLUSDT",
+            "anchor": "2026-11-28T08:00:00+00:00",
+            "id": "b2321b53816b01990910091bd6d9d6fb67065591b84aaacb46bd6818c398d11c"
           },
           {
             "symbol": "LABUSDT",
@@ -725,26 +769,43 @@
             "id": "d8da8a2d266e8802f63d15748fcfbc994dd11f49b20402663b04391a9fd46e53"
           },
           {
+            "symbol": "PARTIUSDT",
+            "anchor": "2026-11-28T12:00:00+00:00",
+            "id": "501e88790b6a970765f33995bcaf40b6c9185fc532e978fd354da86428110f4e"
+          },
+          {
             "symbol": "LISTAUSDT",
             "anchor": "2026-11-28T16:00:00+00:00",
             "id": "63e85e602df18d04c8ef8295d00571f951533d8ee73b24b13419fc24085972db"
           },
           {
+            "symbol": "OPUSDT",
+            "anchor": "2026-11-28T20:00:00+00:00",
+            "id": "df0926d74ea1f0ddd1d5069a338392485d9f483c48a59a42d6a6acd8f6ff7276"
+          },
+          {
             "symbol": "ACEUSDT",
             "anchor": "2026-11-27T19:00:00+00:00",
             "id": "74d97bd89c336e5f60175a21cd3ec263647c8f50a0e1cab6fb43419958b9c04e"
+          },
+          {
+            "symbol": "NESUSDT",
+            "anchor": "2026-11-28T21:45:00+00:00",
+            "id": "6db53c9d144ff20585abcede776a9f8e7dc9b879b3852f98b6d63ac7e8eed90a"
+          }
+        ],
+        "CORRECT": [
+          {
+            "symbol": "IDOLUSDT",
+            "anchor": "2026-11-27T16:00:00+00:00",
+            "id": "5afc5e3207429a5e45f817f8d4fd3a4c0dd20bb41e2fa74a38ed28f0a3bea011"
           }
         ],
         "LATE": [
           {
-            "symbol": "CFGUSDT",
-            "anchor": "2026-11-27T08:00:00+00:00",
-            "id": "0859eea39b675cbcf70e6de4d89c806e7a7d85d9640949e815591e68783f42a5"
-          },
-          {
-            "symbol": "IDOLUSDT",
+            "symbol": "EVAAUSDT",
             "anchor": "2026-11-28T08:00:00+00:00",
-            "id": "b2321b53816b01990910091bd6d9d6fb67065591b84aaacb46bd6818c398d11c"
+            "id": "2e8626e798979a5de6ffff4a4c3291b14bb3f781e732e5e1bb67fde846295bab"
           }
         ]
       }
@@ -754,7 +815,7 @@
       "direction": "DOWN",
       "rule_id": "43f0b4eaa4843d6b4622a0c8182dadb1a7ad13db5c507b4fe00163f4194e1aaa",
       "counts": {
-        "FALSE_ALARM": 145,
+        "FALSE_ALARM": 169,
         "LATE": 3,
         "MISSED": 17,
         "CORRECT": 1
@@ -762,54 +823,54 @@
       "examples": {
         "FALSE_ALARM": [
           {
-            "symbol": "MASKUSDT",
-            "anchor": "2026-11-28T08:00:00+00:00",
-            "id": "d860a2c8b770f19bbc781326019d61f3688e75ca38030c6e5847f9ccdfcd0e07"
+            "symbol": "JELLYJELLYUSDT",
+            "anchor": "2026-11-28T20:45:00+00:00",
+            "id": "5a94ed378fe998157a096454054146e5c070d0fcecb892849989f7e5f9d88530"
           },
           {
             "symbol": "KAIAUSDT",
-            "anchor": "2026-11-28T16:00:00+00:00",
-            "id": "010d8cd766b8168f1ae8a82b6f4442a2ecc18fb467733b2ee333c87fc55f895b"
+            "anchor": "2026-11-28T20:45:00+00:00",
+            "id": "b4188ccc8a5f30fbc6ec211ca10f881f1d0537951e072c98efd1d690ecadfb2e"
           },
           {
-            "symbol": "MUBARAKUSDT",
-            "anchor": "2026-11-28T16:00:00+00:00",
-            "id": "0194daa5f1004c798b5476c3f3d6edd6a02c48ed527ead9b68fa4260b00f7a9f"
+            "symbol": "KMNOUSDT",
+            "anchor": "2026-11-28T20:45:00+00:00",
+            "id": "fabb7da5766b47622dfba8828c00248f559dbe8ec6b36457c261107431b667f0"
           },
           {
-            "symbol": "MANAUSDT",
-            "anchor": "2026-11-28T16:00:00+00:00",
-            "id": "12bf5844fa09a83d6bd56c80e892da8e64c8ab439a48c2cf1ce2b0377fba384f"
+            "symbol": "LITUSDT",
+            "anchor": "2026-11-28T20:45:00+00:00",
+            "id": "5a670eff476e848179b63bc8750fbe92284a3da6df2f13ed1616b3c7bd4eccdf"
           },
           {
-            "symbol": "MEMEUSDT",
-            "anchor": "2026-11-28T16:00:00+00:00",
-            "id": "61f7a40da4c887d27c4102df76aed42584309fa897905f3c75b6c243d8117230"
+            "symbol": "LUNAUSDT",
+            "anchor": "2026-11-28T20:45:00+00:00",
+            "id": "3319396f7a84f298f144c8983c0213126c243f590fbf9ba26f50d62a31ed97ab"
           },
           {
-            "symbol": "COMPUSDT",
-            "anchor": "2026-11-28T12:15:00+00:00",
-            "id": "eba488787484f6abf157c9ff74f36dffc1b54530d25c7e33188adb40c3e384e9"
+            "symbol": "LUNCUSDT",
+            "anchor": "2026-11-28T20:45:00+00:00",
+            "id": "555ff118a6173671ad726aaad379a6b8fae19ad37e29bc0d3ba97662bda22f53"
           },
           {
-            "symbol": "DYDXUSDT",
-            "anchor": "2026-11-28T12:45:00+00:00",
-            "id": "26d7ce06bbc56c0da4b465822ce282eef3db5f4d1580c71608324fc0348b355a"
+            "symbol": "MEUSDT",
+            "anchor": "2026-11-28T21:45:00+00:00",
+            "id": "dc2209c80f3f73116bf411b8d6ec055f64288c2839453cf21b48560ff7088a5b"
           },
           {
-            "symbol": "ELSAUSDT",
-            "anchor": "2026-11-28T12:45:00+00:00",
-            "id": "e536456e12bd0aee0ef5d4cc570183a920ae749862886d3bcff25c2465703ce6"
+            "symbol": "MORPHOUSDT",
+            "anchor": "2026-11-28T21:45:00+00:00",
+            "id": "f9494cc96b7bb5f43dba8e8778d66aab0da35b0853cea1d9565be2112615dc43"
           },
           {
-            "symbol": "ENJUSDT",
-            "anchor": "2026-11-28T12:45:00+00:00",
-            "id": "0a47d33e65ec9826c2b7fb0a6a6cd9156ad439ec9ace508a9b4c3c9a2279b529"
+            "symbol": "MYXUSDT",
+            "anchor": "2026-11-28T21:45:00+00:00",
+            "id": "0995c3ab0c74c019a9dc2a3c06a563ec1bf0ba521428a907cf26489d32b03023"
           },
           {
-            "symbol": "FORMUSDT",
-            "anchor": "2026-11-28T13:00:00+00:00",
-            "id": "ea565bee5a71b7b60321d913cae584963aba860ffbe8d827e78660fc253a8db9"
+            "symbol": "NOTUSDT",
+            "anchor": "2026-11-28T21:45:00+00:00",
+            "id": "9c7750244b49c7594aec3bbaf5f02c1bcccbb699fd0aa73c418824b73bc9f3dd"
           }
         ],
         "LATE": [
@@ -1554,7 +1615,7 @@
     }
   ],
   "v8_recovery_total": {
-    "COMPLETE_MARK_ONLY": 128
+    "COMPLETE_MARK_ONLY": 144
   },
   "new_locks": [],
   "new_decisions": [],
