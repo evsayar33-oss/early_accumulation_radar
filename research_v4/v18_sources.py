@@ -134,7 +134,7 @@ def read_forward_priority(path, asof):
             if re.fullmatch(r"[A-Z0-9]{2,25}USDT",r["symbol"]) and 0<=asof-int(r["seen"])<=2*3600000))[:128]
     except (ValueError,TypeError,KeyError,OSError):return []
 
-def collect_crypto(previous, pending, *, asof, cursor, limit=MAX_SYMBOLS, get=public_json, priority=()):
+def collect_crypto(previous, pending, *, asof, cursor, limit=MAX_SYMBOLS, get=public_json, priority=(), preferred_venues=None):
     """Pending symbols have priority for settlement; new symbols rotate independently.
     Use an archived universe only for settlement if current discovery fails.
     """
@@ -160,6 +160,9 @@ def collect_crypto(previous, pending, *, asof, cursor, limit=MAX_SYMBOLS, get=pu
     preferred = {}
     for s in symbols:
         preferred[s] = [v for v in VENUES if v in assets[s]]
+        requested=(preferred_venues or {}).get(s)
+        if requested in preferred[s]:
+            preferred[s].remove(requested);preferred[s].insert(0,requested)
     # Keep follow-through workload bounded and never switch an observation's venue.
     # Prioritize oldest unresolved outcome, max 2*limit independent requests.
     req = sorted({(r["symbol"],r["venue"]) for r in pending if r["market"]=="CRYPTO" and asof-r["seen"]>=4*3600000},
