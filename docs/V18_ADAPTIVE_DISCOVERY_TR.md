@@ -52,6 +52,16 @@ zamanda. Makro akış yalnız gerçekten yayımlanmış kaynaktan ve as-of
 anında, alternatif kaynak/provenance ayrı; geçmiş makro geri doldurulmaz.
 Eksik gösterge FALSE değildir.
 
+Her desteklenen zaman diliminde teknik katalogdan bağımsız, dondurulmuş bir
+sayısal dönüşüm ızgarası da çalışır: 1/2/4/8/16/32 bar yüzdesel ve log getiri;
+20/50 bar fiyat, hacim ve range z-score; medyan/MAD tabanlı robust fiyat ve
+hacim z-score; 10/20/50 bar SMA, EMA ve rolling VWAP uzaklığı; 20/50 bar fiyat
+ve hacim yüzdelik sırası; 4/8/20 bar eğim ve ivme; gerçekleşen oynaklık
+z-score. Yön ve eşikler ayrı deney kimlikleridir. Rolling VWAP yalnız
+gözlemlenebilir ortalama-maliyet vekilidir; yatırımcıların gerçek maliyet
+dağılımı veya on-chain realized price olarak etiketlenmez. Yetersiz geçmiş
+`unknown` kalır, `false` kanıtına çevrilmez.
+
 36 yeni/süreç bazında anlamlı yeni veriyle tekrar sınanan gerçek deney
 piyasa başına/tur. Başlangıç bütçesi %40 iyileştirme, %30 yeni,
 %20 kaçırılan/yanlış olaylar, %10 ters mantık; boş kulvar bütçesi diğerlerine
@@ -90,7 +100,9 @@ nedenleri ve ileri testteki dondurulmuş kuralları gösteren kısa bir araştı
 kalıcıdır; kayıt sonrası teslim, başarısız teslim sonraki turda denenir.
 
 Kapsam gerçek derinlik/order-book/CVD, tasfiye, tüm zaman dilimleri,
-tüm PIT/delist evreni ve gerçek maliyetler değildir. 1/5dk tam akış ve
+tüm PIT/delist evreni ve gerçek maliyetler değildir. Yeni sayısal dönüşüm
+ızgarası yalnız kaynağın gerçekten sağladığı OHLCV/mikro yapı alanlarını
+dönüştürür; eksik ekonomik veriyi üretmez. 1/5dk tam akış ve
 gün içi BIST/ABD henüz yok. Mevcut maliyet varsayımları ve iki kat stres
 ayrı raporlanır. PBO için tam, hizalanmış aday portföy getirisi henüz yok;
 DSR yalnız yeterli günlük eşleşmiş işaretleme serisinde araştırma tanısıdır.
