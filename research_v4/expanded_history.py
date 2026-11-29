@@ -72,10 +72,10 @@ def altcoins(get=get_json,limit=LIMITS["CRYPTO"]):
 
 def bist_symbols(html,limit=LIMITS["BIST"]):
     symbols=parse_kap(html)
-    if len(symbols)<2:raise ValueError("KAP_CURRENT_DIRECTORY_TOO_SMALL")
+    if len(symbols)<2:raise ValueError("KAP_CURRENT_EQUITY_MARKETS_TOO_SMALL")
     # No verified market-cap / float data from KAP ticker listing.
     chosen=sorted(symbols,key=lambda s:hashlib.sha256(s.encode()).hexdigest())[:limit]
-    return [{"symbol":s,"selection_source":"KAP_CURRENT_DIRECTORY_NOT_SMALLCAP_VERIFIED",
+    return [{"symbol":s,"selection_source":"KAP_CURRENT_EQUITY_MARKETS_NOT_SMALLCAP_VERIFIED",
              "cap_snapshot_usd":None} for s in chosen]
 
 def us_symbols(document,limit=LIMITS["US"]):

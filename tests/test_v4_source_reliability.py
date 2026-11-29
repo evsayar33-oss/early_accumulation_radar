@@ -2,6 +2,7 @@
 import io
 import json
 import unittest
+from test_v4_equities import kap_page
 from contextlib import redirect_stdout
 from urllib.error import HTTPError
 from research_v4.equity_sources import (probe_market,parse_cedar,KAP,CEDAR,NASDAQ,YAHOO)
@@ -32,7 +33,7 @@ class SourceReliability(unittest.TestCase):
             clock[0]+=seconds
         def get(url,headers=None,as_text=False,payload=None):
             if url==KAP:
-                return "<table><td>KFEIN</td><td>JANTS</td></table>"
+                return kap_page("KFEIN", "JANTS")
             if "/chart/" in url:
                 symbol=url.split("/chart/")[1].split("?")[0]
                 return candle(symbol)
