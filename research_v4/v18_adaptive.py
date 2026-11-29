@@ -20,6 +20,7 @@ import base64
 import zlib
 from research_v4 import v18_sources as source
 from research_v4 import v18_asset_coverage as asset_coverage
+from research_v4 import v18_asset_forward as asset_forward
 from research_v4.multimarket_exploratory import COST
 
 VERSION = "EAR.adaptive.v18.1"
@@ -733,9 +734,11 @@ def run(state,panels,settle,asof,metadata,macro,specs_by_market,cursor=None,allo
                    "scope":"VALIDATED_ASSOCIATION_RESEARCH_ALERT_NOT_ORDER"}
             alerts.append(alert)
     alerts=alerts[:5]
+    asset_new,asset_decisions,asset_active=asset_forward.run(old,asset_scans,obs,outcomes,asof,COST)
     batch={"schema":VERSION,"observed_ms":asof,"cursor":prior_cursor if cursor is None else cursor,
            "observations":new,"settlements":new_out,"attempts":new_attempts,"locks":new_locks,
-           "decisions":new_decisions,"shadows":new_shadows,"source":metadata,"macro":macro,"v8_recovery":legacy or [],"catalog":specs_by_market,"alerts":alerts,"asset_scan":asset_scans}
+           "decisions":new_decisions,"shadows":new_shadows,"source":metadata,"macro":macro,"v8_recovery":legacy or [],"catalog":specs_by_market,"alerts":alerts,"asset_scan":[{k:v for k,v in x.items() if k!="forward_proposals"} for x in asset_scans],
+           "asset_forward_new":asset_new,"asset_forward_decisions":asset_decisions}
     append_batch(path,old,batch)
     counts=Counter(r["outcome"]["label"] for r in obs.values() if r["kind"]=="HISTORICAL_DISCOVERY")
     counts.update(o["label"] for o in outcomes.values() if o["status"]=="COMPLETE_MARK_ONLY")
@@ -770,9 +773,13 @@ def run(state,panels,settle,asof,metadata,macro,specs_by_market,cursor=None,allo
             "event_audits":event_audits,
             "asset_exact_coverage":{"version":asset_coverage.VERSION,"scope":"Separate per-symbol research; not market-wide locks",
                                     "assets_previously_visited":len(asset_states),
-                                    "latest":[{k:v for k,v in scan.items() if k not in ("new_features","receipts")} for scan in asset_scans],
+                                    "latest":[{k:v for k,v in scan.items() if k not in ("new_features","receipts","forward_proposals")} for scan in asset_scans],
                                     "actual_new_evaluations":sum(r["status"]=="EVALUATED_DESCRIPTIVE" for scan in asset_scans for r in scan["receipts"]),
                                     "paper_approved":False},
+            "asset_forward":{"new":asset_new,"active":asset_active[:250],"active_count":len(asset_active),
+                             "active_report_truncated":len(asset_active)>250,"decisions":asset_decisions,
+                             "registry":"append-only V18 evidence; report displays up to 250 active watches",
+                             "paper_approved":False},
             "coverage_audit":coverage,
             "v8_recovery_total":dict(Counter(r["status"] for b in old+[batch] for r in b.get("v8_recovery",[]))),
             "new_locks":new_locks,"new_decisions":new_decisions,"new_shadows":new_shadows,"new_alerts":alerts,
@@ -794,7 +801,7 @@ def main():
     if prior and not any(b.get("source",{}).get("CRYPTO",{}).get("cohort")==source.COHORT for b in prior):cursor=0
     panels={};settle={};meta={}
     if not a.skip_crypto:
-        panels,settle,cursor,meta["CRYPTO"]=source.collect_crypto(obs,pending,asof=t,cursor=cursor,limit=a.symbols,priority=source.read_forward_priority(a.forward_priority,t))
+        panels,settle,cursor,meta["CRYPTO"]=source.collect_crypto(obs,pending,asof=t,cursor=cursor,limit=a.symbols,priority=asset_forward.active_crypto(prior,t)+source.read_forward_priority(a.forward_priority,t),preferred_venues=asset_forward.preferred_venues(prior,t))
     if a.equity_csv and a.equity_quality:
         ep=source.equity_panels(a.equity_csv,a.equity_quality,t)
         panels.update(ep);settle.update({k:v["bars"] for k,v in ep.items()})
@@ -837,7 +844,18 @@ def main():
     last_catalog=prior[-1].get("catalog",{}) if prior else {}
     keep={k for x in locks.values() if x["id"] not in decisions for k,_ in x["rule"]["terms"]}
     keep.update(k for x in shadows.values() if seen<x["start"]+(90+GRACE_DAYS)*DAY for k,_ in x["rule"]["terms"])
-    specs={m:catalog(m,generation,last_catalog.get(m,{}),keep) for m in MARKETS}
+    keep.update(asset_forward.active_keys(prior))
+    # Restore the exact historical feature definition of an active rule, even
+    # when a weekly proposal had previously left the rotating live catalogue.
+    retained={m:dict(last_catalog.get(m,{})) for m in MARKETS}
+    for m in MARKETS:
+        missing={k for k in keep if k.startswith(("e_","n_")) and k not in retained[m]}
+        for b in reversed(prior):
+            if not missing:break
+            available=b.get("catalog",{}).get(m,{})
+            for key in tuple(missing.intersection(available)):
+                retained[m][key]=available[key];missing.remove(key)
+    specs={m:catalog(m,generation,retained[m],keep) for m in MARKETS}
     report=run(path,panels,settle,seen,meta,macro,specs,cursor,legacy=legacy)
     out=Path(a.out);out.mkdir(parents=True,exist_ok=True)
     (out/"report.json").write_text(json.dumps(report,indent=2,ensure_ascii=False,allow_nan=False)+"\n")
