@@ -1,6 +1,6 @@
 {
   "schema": "EAR.adaptive.v18.1",
-  "asof": "2026-11-29T18:52:33.959000+00:00",
+  "asof": "2026-11-29T19:04:45.821000+00:00",
   "source": {
     "CRYPTO": {
       "universe_status": "CURRENT_MULTI_VENUE_DISCOVERY",
@@ -476,9 +476,9 @@
       "settlement_requests": 3,
       "errors": {
         "binance": "RuntimeError",
-        "RAYSOLUSDT:binance": "RuntimeError",
+        "PLAYUSDT:binance": "RuntimeError",
         "PORTALUSDT:binance": "RuntimeError",
-        "PLAYUSDT:binance": "RuntimeError"
+        "RAYSOLUSDT:binance": "RuntimeError"
       }
     },
     "BIST": {
@@ -589,26 +589,26 @@
     "source_commit": "84103967b65f486266204a59db8b27b4a827515f"
   },
   "indicator_errors": {},
-  "historical_observations": 8124,
-  "first_seen_observations": 581,
+  "historical_observations": 8322,
+  "first_seen_observations": 613,
   "settlement_statuses": {
     "COMPLETE_MARK_ONLY": 399
   },
   "event_labels": {
-    "NONE": 7986,
-    "UP": 300,
-    "DOWN": 233,
+    "NONE": 8177,
+    "UP": 306,
+    "DOWN": 234,
     "BOTH": 4
   },
-  "new_observations": 291,
+  "new_observations": 230,
   "new_settlements": 0,
   "quarantined_legacy_mixed_underlying": {
     "observations": 416,
     "rules": 12,
     "locks": 0
   },
-  "unique_rules": 1180,
-  "total_actual_tests": 1272,
+  "unique_rules": 1287,
+  "total_actual_tests": 1380,
   "new_tests": 108,
   "test_lanes": {
     "exploit": 30,
@@ -619,205 +619,186 @@
   },
   "new_test_summary": [
     {
-      "rule_id": "1600c9a780d7fb9d168306807aba4e05269cb1c8ca85462b2373a18d0e38824b",
+      "rule_id": "d6f19aad5707ce35a801683194a81e016622c99c58742d3e0c3c60880286b3fc",
       "lane": "exploit",
       "rule": {
         "market": "CRYPTO",
         "direction": "UP",
         "terms": [
           [
-            "e_abc5fcca816a",
+            "e_b68919b9431f",
             true
           ],
           [
-            "n_41e3fc4498ef",
-            true
-          ],
-          [
-            "n_77382b59c9df",
-            true
-          ],
-          [
-            "taker_sell",
+            "n_e877d8fc3930",
             true
           ]
         ],
         "operator": "all"
       },
       "reason": "INSUFFICIENT_EVIDENCE",
-      "rows": 560,
-      "lift": null,
-      "recall": null,
-      "fpr": null,
-      "stress_excess": null
+      "rows": 696,
+      "lift": 0.0,
+      "recall": 0.0,
+      "fpr": 0.047619047619047616,
+      "stress_excess": -0.6731607347778858
     },
     {
-      "rule_id": "5d1ae5a01737f3466bd9c36a87869a8db88501fbb7596017d34f378ab431538f",
+      "rule_id": "0550c026ba53a20d6a2f65ca16e23c08734e56acd76025c7dc4baf5d8ceb620c",
       "lane": "exploit",
       "rule": {
         "market": "CRYPTO",
         "direction": "UP",
         "terms": [
           [
-            "e_abc5fcca816a",
+            "e_b68919b9431f",
             true
           ],
           [
-            "e_d2f8c8059dfa",
-            true
-          ],
-          [
-            "n_41e3fc4498ef",
-            true
-          ],
-          [
-            "taker_sell",
+            "n_e3962bfae52d",
             true
           ]
         ],
         "operator": "all"
       },
       "reason": "INSUFFICIENT_EVIDENCE",
-      "rows": 560,
-      "lift": null,
-      "recall": null,
-      "fpr": null,
-      "stress_excess": null
+      "rows": 696,
+      "lift": 1.345945945945946,
+      "recall": 0.1,
+      "fpr": 0.07377049180327869,
+      "stress_excess": 1.1550567644546168
     },
     {
-      "rule_id": "e28bd636b2de7c39f82270aaf80a0c062bca21fcc4711488c80a13490f9712cf",
+      "rule_id": "c878aa64553b8ed799f0ccc2e6f0a792624f27d42d95576332bea3f7d5cf4c5e",
       "lane": "exploit",
       "rule": {
         "market": "CRYPTO",
         "direction": "UP",
         "terms": [
           [
-            "e_abc5fcca816a",
+            "e_b68919b9431f",
             true
           ],
           [
-            "n_41e3fc4498ef",
-            true
-          ],
-          [
-            "n_b8b5259ebaf7",
-            true
-          ],
-          [
-            "taker_sell",
+            "n_4dd1cd91e041",
             true
           ]
         ],
         "operator": "all"
       },
       "reason": "INSUFFICIENT_EVIDENCE",
-      "rows": 560,
-      "lift": null,
-      "recall": null,
-      "fpr": null,
-      "stress_excess": null
+      "rows": 696,
+      "lift": 4.527272727272727,
+      "recall": 0.1,
+      "fpr": 0.020491803278688523,
+      "stress_excess": 0.9292929347807959
     },
     {
-      "rule_id": "8a37d5d983d444210c94c867ec542f9ef1dcf0fbc31b851e529ff44a6a742067",
+      "rule_id": "4587383cf025f351a4a7d3fd59575bdcb248d864f005a899dde5467add46f60a",
       "lane": "exploit",
       "rule": {
         "market": "CRYPTO",
         "direction": "UP",
         "terms": [
           [
-            "e_abc5fcca816a",
+            "e_b68919b9431f",
             true
           ],
           [
-            "n_41e3fc4498ef",
-            true
-          ],
-          [
-            "n_7dc74c8108da",
-            true
-          ],
-          [
-            "taker_sell",
+            "n_bdf6aa425cb8",
             true
           ]
         ],
         "operator": "all"
       },
       "reason": "INSUFFICIENT_EVIDENCE",
-      "rows": 560,
-      "lift": null,
-      "recall": null,
-      "fpr": null,
-      "stress_excess": null
+      "rows": 696,
+      "lift": 0.0,
+      "recall": 0.0,
+      "fpr": 0.0020491803278688526,
+      "stress_excess": 3.71856275
     },
     {
-      "rule_id": "ba6a08e8c521e8efbe60031865ff592512b53e7a105cb0006dd71e7c1bdf71c9",
+      "rule_id": "01f8842de10b1b7cea84211364b641cdd2f97b81be33b399807b0ce3a77625dd",
       "lane": "exploit",
       "rule": {
         "market": "CRYPTO",
         "direction": "UP",
         "terms": [
           [
-            "e_abc5fcca816a",
+            "e_b0c360c6ff15",
             true
           ],
           [
-            "n_3cfe1e4e239b",
-            true
-          ],
-          [
-            "n_41e3fc4498ef",
-            true
-          ],
-          [
-            "taker_sell",
+            "e_b68919b9431f",
             true
           ]
         ],
         "operator": "all"
       },
       "reason": "INSUFFICIENT_EVIDENCE",
-      "rows": 560,
-      "lift": null,
-      "recall": null,
-      "fpr": null,
-      "stress_excess": null
+      "rows": 896,
+      "lift": 2.458333333333333,
+      "recall": 0.16666666666666666,
+      "fpr": 0.06593406593406594,
+      "stress_excess": 0.7544460712209959
     },
     {
-      "rule_id": "cd728d721af53224de7a8a9bcdebb7070f5ca781c9aef21ecc1ae641e297502f",
+      "rule_id": "f3965e0bf4fb740e5f4e1318e1631b4cb893bf1b40055c34ec89dcfe89cda746",
       "lane": "exploit",
       "rule": {
         "market": "CRYPTO",
         "direction": "UP",
         "terms": [
           [
-            "e_abc5fcca816a",
+            "e_597be8d2cc80",
             true
           ],
           [
-            "n_41e3fc4498ef",
-            true
-          ],
-          [
-            "n_a947750f9fec",
-            true
-          ],
-          [
-            "taker_sell",
+            "e_b68919b9431f",
             true
           ]
         ],
         "operator": "all"
       },
       "reason": "INSUFFICIENT_EVIDENCE",
-      "rows": 560,
+      "rows": 5832,
+      "lift": 1.2014597505668934,
+      "recall": 0.20408163265306123,
+      "fpr": 0.16935966487133453,
+      "stress_excess": 0.7497362827282437
+    },
+    {
+      "rule_id": "2f39f54d7dfe657a2c25e9e40848b7e8cd219b6212ee80910ef02350d0610522",
+      "lane": "exploit",
+      "rule": {
+        "market": "CRYPTO",
+        "direction": "UP",
+        "terms": [
+          [
+            "breakdown",
+            false
+          ],
+          [
+            "e_91680052388e",
+            true
+          ],
+          [
+            "n_62650abb1ea1",
+            true
+          ]
+        ],
+        "operator": "all"
+      },
+      "reason": "INSUFFICIENT_EVIDENCE",
+      "rows": 696,
       "lift": null,
-      "recall": null,
-      "fpr": null,
+      "recall": 0.0,
+      "fpr": 0.0,
       "stress_excess": null
     },
     {
-      "rule_id": "aff24695d6d31a2b50d5b2a9df755e5850dd36ef609bc118c2c287b099782bf4",
+      "rule_id": "54b544b3c0bf2f6fae52daa40a987fe48a7d60db25326fb0675bf49918ef60cb",
       "lane": "exploit",
       "rule": {
         "market": "CRYPTO",
@@ -832,21 +813,50 @@
             true
           ],
           [
-            "n_adaa2ed5e998",
+            "n_c3a9eb48859d",
             true
           ]
         ],
         "operator": "all"
       },
       "reason": "INSUFFICIENT_EVIDENCE",
-      "rows": 560,
+      "rows": 696,
       "lift": null,
       "recall": 0.0,
       "fpr": 0.0,
       "stress_excess": null
     },
     {
-      "rule_id": "df8ef54a075c4061f9d18ed761ea4c60ee3ebabd50be05c6b7528a4efe8bd94e",
+      "rule_id": "04bfd6c91f9b6983279f92f856a54544ee11777723519cb5b36fc90754ac0f7c",
+      "lane": "exploit",
+      "rule": {
+        "market": "CRYPTO",
+        "direction": "UP",
+        "terms": [
+          [
+            "breakdown",
+            false
+          ],
+          [
+            "e_a39fc65284b0",
+            true
+          ],
+          [
+            "n_62650abb1ea1",
+            true
+          ]
+        ],
+        "operator": "all"
+      },
+      "reason": "INSUFFICIENT_EVIDENCE",
+      "rows": 696,
+      "lift": null,
+      "recall": 0.0,
+      "fpr": 0.0,
+      "stress_excess": null
+    },
+    {
+      "rule_id": "9e73c4abb2bedb7e58eb5c99033793a4932294f85fa2bfb2dd9cd01df9af0f19",
       "lane": "exploit",
       "rule": {
         "market": "CRYPTO",
@@ -861,986 +871,739 @@
             true
           ],
           [
-            "n_8f3516c3ce9d",
+            "n_8fd891720e69",
             true
           ]
         ],
         "operator": "all"
       },
       "reason": "INSUFFICIENT_EVIDENCE",
-      "rows": 560,
+      "rows": 696,
       "lift": null,
       "recall": 0.0,
       "fpr": 0.0,
       "stress_excess": null
     },
     {
-      "rule_id": "65e5803ca4e7b40fc706fcc51f74708144f6ad2003ccda4473e5f3a3d1ce2f4c",
-      "lane": "exploit",
+      "rule_id": "b32da2ebc7a81bd9b4a9c7839dbbf4a4606d8092f33edf470374aae0a8ab6235",
+      "lane": "explore",
+      "rule": {
+        "market": "CRYPTO",
+        "direction": "DOWN",
+        "terms": [
+          [
+            "n_40ef9fe3f609",
+            true
+          ]
+        ],
+        "operator": "all"
+      },
+      "reason": "INSUFFICIENT_EVIDENCE",
+      "rows": 696,
+      "lift": 0.0,
+      "recall": 0.0,
+      "fpr": 0.047619047619047616,
+      "stress_excess": 1.8600203646833326
+    },
+    {
+      "rule_id": "c6ff1a4a11c87412e6040330aa26cd5a9a9bbd2db4a7efc9ba909e2e708b1f49",
+      "lane": "explore",
       "rule": {
         "market": "CRYPTO",
         "direction": "UP",
         "terms": [
           [
-            "breakdown",
-            false
-          ],
+            "n_cc48401ade5e",
+            true
+          ]
+        ],
+        "operator": "all"
+      },
+      "reason": "INSUFFICIENT_EVIDENCE",
+      "rows": 696,
+      "lift": 5.1861702127659575,
+      "recall": 0.4166666666666667,
+      "fpr": 0.07329842931937172,
+      "stress_excess": -1.7918320534229468
+    },
+    {
+      "rule_id": "3e31641b48ebd88f800485616198b74fd5f24f0197d88765f64e3b642b2a6736",
+      "lane": "explore",
+      "rule": {
+        "market": "CRYPTO",
+        "direction": "DOWN",
+        "terms": [
+          [
+            "n_79c02babd7ea",
+            true
+          ]
+        ],
+        "operator": "all"
+      },
+      "reason": "INSUFFICIENT_EVIDENCE",
+      "rows": 696,
+      "lift": 0.8702290076335878,
+      "recall": 0.6666666666666666,
+      "fpr": 0.7669616519174042,
+      "stress_excess": 0.20782293893974094
+    },
+    {
+      "rule_id": "08db1e16f3cedbec90bbd7f48ae948a8020c36ef5881bf937519144bf53e4128",
+      "lane": "explore",
+      "rule": {
+        "market": "CRYPTO",
+        "direction": "UP",
+        "terms": [
+          [
+            "n_6b5e9934d902",
+            true
+          ]
+        ],
+        "operator": "all"
+      },
+      "reason": "INSUFFICIENT_EVIDENCE",
+      "rows": 696,
+      "lift": 4.318181818181818,
+      "recall": 0.5,
+      "fpr": 0.0989010989010989,
+      "stress_excess": -0.278864697788359
+    },
+    {
+      "rule_id": "4f774adad53959b26a279a2896805d7051a293cea37d41f0bf156b7817979f67",
+      "lane": "explore",
+      "rule": {
+        "market": "CRYPTO",
+        "direction": "UP",
+        "terms": [
+          [
+            "n_1387d340f7d8",
+            true
+          ]
+        ],
+        "operator": "all"
+      },
+      "reason": "INSUFFICIENT_EVIDENCE",
+      "rows": 696,
+      "lift": 6.692307692307692,
+      "recall": 0.07692307692307693,
+      "fpr": 0.010248901903367497,
+      "stress_excess": -4.446001340462963
+    },
+    {
+      "rule_id": "6e7a7941bd3220c5eac8595f514b56569025d871a202846f3339400bd77d069a",
+      "lane": "explore",
+      "rule": {
+        "market": "CRYPTO",
+        "direction": "DOWN",
+        "terms": [
+          [
+            "n_01bed5aa0280",
+            true
+          ]
+        ],
+        "operator": "all"
+      },
+      "reason": "INSUFFICIENT_EVIDENCE",
+      "rows": 696,
+      "lift": 6.444444444444444,
+      "recall": 0.6666666666666666,
+      "fpr": 0.09855072463768116,
+      "stress_excess": 0.12538664019535103
+    },
+    {
+      "rule_id": "4d843940ddaa5038f7980f6d03eb16cab7b3d5780a959cfa7978457c4b14f1ef",
+      "lane": "explore",
+      "rule": {
+        "market": "CRYPTO",
+        "direction": "DOWN",
+        "terms": [
+          [
+            "n_c8a4f01d6ebe",
+            true
+          ]
+        ],
+        "operator": "all"
+      },
+      "reason": "INSUFFICIENT_EVIDENCE",
+      "rows": 696,
+      "lift": 16.71428571428571,
+      "recall": 0.8,
+      "fpr": 0.041379310344827586,
+      "stress_excess": 0.9369273153056809
+    },
+    {
+      "rule_id": "bcde359cc77b672d5e6e93f93be775386dcc0b4df91997f5e109e8663b36a75e",
+      "lane": "synthesis",
+      "rule": {
+        "market": "CRYPTO",
+        "direction": "UP",
+        "terms": [
           [
             "n_344058027f48",
-            true
-          ],
-          [
-            "n_62650abb1ea1",
-            true
-          ]
-        ],
-        "operator": "all"
-      },
-      "reason": "INSUFFICIENT_EVIDENCE",
-      "rows": 560,
-      "lift": null,
-      "recall": 0.0,
-      "fpr": 0.0,
-      "stress_excess": null
-    },
-    {
-      "rule_id": "b032e853d65e64b943b0a6f11229e167415455ad9b134baed6b1b315f6f81042",
-      "lane": "exploit",
-      "rule": {
-        "market": "CRYPTO",
-        "direction": "UP",
-        "terms": [
-          [
-            "breakdown",
             false
           ],
           [
-            "e_0bc457e7cb05",
-            true
-          ],
-          [
-            "n_62650abb1ea1",
-            true
+            "n_a2d8d8fdfb81",
+            false
           ]
         ],
-        "operator": "all"
+        "operator": "any"
       },
       "reason": "INSUFFICIENT_EVIDENCE",
-      "rows": 560,
-      "lift": null,
-      "recall": 0.0,
-      "fpr": 0.0,
-      "stress_excess": null
-    },
-    {
-      "rule_id": "cdedd4bef4c52b26cf4e3f1245764637e800aaf6192397f1da45601ffba22c7b",
-      "lane": "explore",
-      "rule": {
-        "market": "CRYPTO",
-        "direction": "UP",
-        "terms": [
-          [
-            "e_f09f5a89cdb4",
-            true
-          ]
-        ],
-        "operator": "all"
-      },
-      "reason": "INSUFFICIENT_EVIDENCE",
-      "rows": 760,
-      "lift": 1.2698412698412698,
+      "rows": 696,
+      "lift": 0.7210205213533,
       "recall": 0.6666666666666666,
-      "fpr": 0.5227272727272727,
-      "stress_excess": -1.9260371241163634
+      "fpr": 0.9294670846394985,
+      "stress_excess": -0.8786154943751071
     },
     {
-      "rule_id": "ea1e78d5d0da23a0ddd88bbc261fc0e35595a704f61569b629e33df494687bdd",
-      "lane": "explore",
-      "rule": {
-        "market": "CRYPTO",
-        "direction": "UP",
-        "terms": [
-          [
-            "n_13bd237b8c48",
-            true
-          ]
-        ],
-        "operator": "all"
-      },
-      "reason": "INSUFFICIENT_EVIDENCE",
-      "rows": 560,
-      "lift": 3.130952380952381,
-      "recall": 0.5714285714285714,
-      "fpr": 0.17726396917148363,
-      "stress_excess": -0.012425137806519559
-    },
-    {
-      "rule_id": "747244f3de915b9dfa74ecbb92c90c4f63f0dfa28084aa871704f013cd7a2125",
-      "lane": "explore",
-      "rule": {
-        "market": "CRYPTO",
-        "direction": "DOWN",
-        "terms": [
-          [
-            "n_f10bef300452",
-            true
-          ]
-        ],
-        "operator": "all"
-      },
-      "reason": "INSUFFICIENT_EVIDENCE",
-      "rows": 560,
-      "lift": 5.49,
-      "recall": 0.2,
-      "fpr": 0.034926470588235295,
-      "stress_excess": 0.6503260805846655
-    },
-    {
-      "rule_id": "8efa4d1d0d53df6c29fe2c9c26b93fa9021515b6942826c91c7c2f5aefc94c44",
-      "lane": "explore",
-      "rule": {
-        "market": "CRYPTO",
-        "direction": "UP",
-        "terms": [
-          [
-            "n_7599a10829fb",
-            true
-          ]
-        ],
-        "operator": "all"
-      },
-      "reason": "INSUFFICIENT_EVIDENCE",
-      "rows": 560,
-      "lift": 0.0,
-      "recall": 0.0,
-      "fpr": 0.057539682539682536,
-      "stress_excess": -0.2952269032222248
-    },
-    {
-      "rule_id": "6ebc10c29253cfafe05ac3e61f07a25bf69afadbba7b8388606c153844ca5448",
-      "lane": "explore",
-      "rule": {
-        "market": "CRYPTO",
-        "direction": "UP",
-        "terms": [
-          [
-            "n_f81a76a1473c",
-            true
-          ]
-        ],
-        "operator": "all"
-      },
-      "reason": "INSUFFICIENT_EVIDENCE",
-      "rows": 560,
-      "lift": 3.5593220338983054,
-      "recall": 0.375,
-      "fpr": 0.10144927536231885,
-      "stress_excess": -0.8804219751714248
-    },
-    {
-      "rule_id": "117f18c87bf5f9ae612985cd5afd7c5d4185a3f17379b65f260169e4a0076dd5",
-      "lane": "explore",
-      "rule": {
-        "market": "CRYPTO",
-        "direction": "UP",
-        "terms": [
-          [
-            "n_c3fbc39b7e9f",
-            true
-          ]
-        ],
-        "operator": "all"
-      },
-      "reason": "INSUFFICIENT_EVIDENCE",
-      "rows": 560,
-      "lift": 3.325,
-      "recall": 0.2,
-      "fpr": 0.0583756345177665,
-      "stress_excess": -0.35410251208450766
-    },
-    {
-      "rule_id": "1086574bebc45327b86ca7f629f2cf509a5ee2dd48e940172eb4236c964a7fa6",
-      "lane": "explore",
-      "rule": {
-        "market": "CRYPTO",
-        "direction": "DOWN",
-        "terms": [
-          [
-            "n_288c6e0aa23a",
-            true
-          ]
-        ],
-        "operator": "all"
-      },
-      "reason": "INSUFFICIENT_EVIDENCE",
-      "rows": 560,
-      "lift": 0.5258215962441315,
-      "recall": 0.2,
-      "fpr": 0.38198198198198197,
-      "stress_excess": -0.48955359378368507
-    },
-    {
-      "rule_id": "3e6b4fdfcd9b3a268aa203eac401a13bf21875e406945ae3697873dc3e89d7cd",
+      "rule_id": "28f0424443825596654fe522b46cdb8a0f4769dd3522b14171e4274fedbc94e4",
       "lane": "synthesis",
       "rule": {
         "market": "CRYPTO",
         "direction": "DOWN",
         "terms": [
           [
-            "n_4cae11782517",
+            "e_bd4c30e169c0",
             false
           ],
           [
-            "n_9bea385c1da4",
-            false
-          ]
-        ],
-        "operator": "all"
-      },
-      "reason": "INSUFFICIENT_EVIDENCE",
-      "rows": 560,
-      "lift": 0.0,
-      "recall": 0.0,
-      "fpr": 0.6402214022140221,
-      "stress_excess": -0.6669282690285956
-    },
-    {
-      "rule_id": "9a9a815f2b1ca8f10be640fd96c7de2ae03c7aa8ef9745e0f1313451e7982571",
-      "lane": "synthesis",
-      "rule": {
-        "market": "CRYPTO",
-        "direction": "UP",
-        "terms": [
-          [
-            "n_7973f0658abf",
-            false
-          ],
-          [
-            "n_b90b486d33d3",
+            "e_bdea8d09350c",
             true
           ]
         ],
         "operator": "all"
       },
       "reason": "INSUFFICIENT_EVIDENCE",
-      "rows": 560,
-      "lift": 1.0895522388059702,
-      "recall": 0.14285714285714285,
-      "fpr": 0.13095238095238096,
-      "stress_excess": 0.5376814839427111
+      "rows": 5832,
+      "lift": 1.1729640222790907,
+      "recall": 0.3076923076923077,
+      "fpr": 0.262015503875969,
+      "stress_excess": 0.4964245403851783
     },
     {
-      "rule_id": "e5db4b4f99b6cf1c14f6e33f4c5d14658084b25236c287383095b75125a70fbf",
+      "rule_id": "8c9ffda5ebb9d3a9bad8662bb1b5fb57d93735d305fbc84d1ef778616d0bf7de",
       "lane": "synthesis",
       "rule": {
         "market": "CRYPTO",
         "direction": "UP",
         "terms": [
           [
-            "n_2b89dc71fbaa",
-            false
+            "n_41e9f83c77c6",
+            true
           ],
           [
-            "n_4554efcf0463",
+            "n_a5f55e74f461",
             true
           ]
         ],
         "operator": "any"
       },
       "reason": "INSUFFICIENT_EVIDENCE",
-      "rows": 560,
+      "rows": 696,
+      "lift": 1.221409768938286,
+      "recall": 0.46153846153846156,
+      "fpr": 0.3762811127379209,
+      "stress_excess": 0.7225539659147348
+    },
+    {
+      "rule_id": "cc7a392dea8e78c6497fa056d046ab1bd6ae0ca680cc769919a2353e1efd9d68",
+      "lane": "synthesis",
+      "rule": {
+        "market": "CRYPTO",
+        "direction": "UP",
+        "terms": [
+          [
+            "e_25653be2d379",
+            true
+          ],
+          [
+            "e_48fe2b2e62c2",
+            false
+          ]
+        ],
+        "operator": "any"
+      },
+      "reason": "INSUFFICIENT_EVIDENCE",
+      "rows": 896,
       "lift": 1.0,
       "recall": 1.0,
       "fpr": 1.0,
       "stress_excess": null
     },
     {
-      "rule_id": "37576851b899eec3fd6a1fe8f93a89d28656635a68b6ac3a3c5bec85954a9e84",
+      "rule_id": "b3fa0b0dc4cb0bc553545c5e6f8c5231821c5446a70084a039058a04b35db551",
       "lane": "synthesis",
       "rule": {
         "market": "CRYPTO",
         "direction": "UP",
         "terms": [
           [
-            "n_07e109c9be3b",
-            true
-          ],
-          [
-            "n_1a67cabe312f",
-            true
-          ]
-        ],
-        "operator": "all"
-      },
-      "reason": "INSUFFICIENT_EVIDENCE",
-      "rows": 560,
-      "lift": 6.092307692307693,
-      "recall": 0.4,
-      "fpr": 0.061381074168797956,
-      "stress_excess": 0.06313039434318109
-    },
-    {
-      "rule_id": "ad73d0fb4157ad3b7c68a02cfdd8123cc1fbcae541b332a22a4c6c7c5be4cd1a",
-      "lane": "synthesis",
-      "rule": {
-        "market": "CRYPTO",
-        "direction": "UP",
-        "terms": [
-          [
-            "n_7fe9c0e3203f",
-            true
-          ],
-          [
-            "n_abcb1d18b05f",
+            "e_3aa9f4f621ef",
             false
+          ],
+          [
+            "e_835588fff2e7",
+            true
           ]
         ],
         "operator": "any"
       },
       "reason": "INSUFFICIENT_EVIDENCE",
-      "rows": 560,
-      "lift": 0.6879310344827586,
-      "recall": 0.6,
-      "fpr": 0.8756345177664975,
-      "stress_excess": 0.034055922075244105
+      "rows": 896,
+      "lift": 1.0954151177199503,
+      "recall": 1.0,
+      "fpr": 0.9111880046136102,
+      "stress_excess": -0.270841286760192
     },
     {
-      "rule_id": "41c0082ad4a405586b1ff06d0ba411ad21fa4b832eab38a759e50a24840415fe",
-      "lane": "synthesis",
-      "rule": {
-        "market": "CRYPTO",
-        "direction": "UP",
-        "terms": [
-          [
-            "n_17a5daf9a13c",
-            false
-          ],
-          [
-            "n_dc23b80fab11",
-            true
-          ]
-        ],
-        "operator": "all"
-      },
-      "reason": "INSUFFICIENT_EVIDENCE",
-      "rows": 560,
-      "lift": 13.3,
-      "recall": 0.2,
-      "fpr": 0.012690355329949238,
-      "stress_excess": 2.7349531098540822
-    },
-    {
-      "rule_id": "56a537ac6eb9237c4a2e9f967f01569fb4df6f58c00c28585e7923073b2964e9",
+      "rule_id": "61e6eab8e48c18b693a1054390e2c7d27a7e720ead39c1bd295107c5feb63f2b",
       "lane": "synthesis",
       "rule": {
         "market": "CRYPTO",
         "direction": "DOWN",
         "terms": [
           [
-            "n_7038d963649b",
-            false
+            "n_a7a2f96f3cea",
+            true
           ],
           [
-            "n_8d2105388a9b",
-            false
+            "n_aa7668377ed0",
+            true
           ]
         ],
-        "operator": "all"
+        "operator": "any"
       },
       "reason": "INSUFFICIENT_EVIDENCE",
-      "rows": 560,
-      "lift": 0.4534412955465587,
-      "recall": 0.2,
-      "fpr": 0.44324324324324327,
-      "stress_excess": 0.2341066743241429
+      "rows": 696,
+      "lift": 3.4047619047619047,
+      "recall": 0.5,
+      "fpr": 0.14352941176470588,
+      "stress_excess": 0.713607181727467
     },
     {
-      "rule_id": "e59b46c8ff8bf93fbad46b3c9f805c98da8b550a30f8c8331158149ffdf00ea9",
+      "rule_id": "1a7689e5910efeb479db9df0b19b420dbd547f788d42d20fd1b9de7ea62132d6",
       "lane": "synthesis",
       "rule": {
         "market": "CRYPTO",
-        "direction": "UP",
+        "direction": "DOWN",
         "terms": [
           [
-            "n_40ef9fe3f609",
-            false
+            "n_499962b0ff8c",
+            true
           ],
           [
-            "n_d3cfc71146a5",
+            "n_61e898088f1c",
             false
           ]
         ],
         "operator": "any"
       },
       "reason": "INSUFFICIENT_EVIDENCE",
-      "rows": 560,
-      "lift": 0.7744565217391304,
+      "rows": 696,
+      "lift": 0.6464944649446495,
+      "recall": 0.6,
+      "fpr": 0.9309153713298791,
+      "stress_excess": -0.5401010525072251
+    },
+    {
+      "rule_id": "d276255efa96f27ad643bb852d90f1617b534877a4fa1a7c6b398c1efaa491bc",
+      "lane": "synthesis",
+      "rule": {
+        "market": "CRYPTO",
+        "direction": "UP",
+        "terms": [
+          [
+            "n_49297c3444f2",
+            false
+          ],
+          [
+            "n_7b11b180f9ea",
+            false
+          ]
+        ],
+        "operator": "all"
+      },
+      "reason": "INSUFFICIENT_EVIDENCE",
+      "rows": 696,
+      "lift": 1.3554040895813046,
+      "recall": 0.6153846153846154,
+      "fpr": 0.45095168374816985,
+      "stress_excess": 1.0096270035124444
+    },
+    {
+      "rule_id": "3cece91963a2e412908c6b8ef55f3251cf6db7096ab14e0eb7a4d15422758d71",
+      "lane": "synthesis",
+      "rule": {
+        "market": "CRYPTO",
+        "direction": "DOWN",
+        "terms": [
+          [
+            "e_4ed8a74ac5a9",
+            true
+          ],
+          [
+            "e_9fa517565b41",
+            false
+          ]
+        ],
+        "operator": "all"
+      },
+      "reason": "INSUFFICIENT_EVIDENCE",
+      "rows": 5832,
+      "lift": 1.399758922037109,
+      "recall": 0.2413793103448276,
+      "fpr": 0.1720103986135182,
+      "stress_excess": -0.07488133925627409
+    },
+    {
+      "rule_id": "2003f3b1086b58126550ab2930ca967b6ed7bfa1ade1f4a31c6c5c706d995185",
+      "lane": "missed",
+      "rule": {
+        "market": "CRYPTO",
+        "direction": "UP",
+        "terms": [
+          [
+            "e_35fde6d53d7b",
+            true
+          ],
+          [
+            "e_57a4653a9632",
+            true
+          ],
+          [
+            "e_a39fc65284b0",
+            true
+          ]
+        ],
+        "operator": "all"
+      },
+      "reason": "INSUFFICIENT_EVIDENCE",
+      "rows": 896,
+      "lift": 2.3070652173913047,
+      "recall": 0.3125,
+      "fpr": 0.13205282112845138,
+      "stress_excess": -0.40743368804403424
+    },
+    {
+      "rule_id": "5b0c070126a4d001402763904c9c00486c230b886f3d5ce05b38aa9b37bfe1c0",
+      "lane": "missed",
+      "rule": {
+        "market": "CRYPTO",
+        "direction": "UP",
+        "terms": [
+          [
+            "e_35fde6d53d7b",
+            true
+          ],
+          [
+            "e_a39fc65284b0",
+            true
+          ],
+          [
+            "e_b68919b9431f",
+            true
+          ]
+        ],
+        "operator": "all"
+      },
+      "reason": "INSUFFICIENT_EVIDENCE",
+      "rows": 5832,
+      "lift": 1.9589120370370368,
+      "recall": 0.125,
+      "fpr": 0.06293077614623914,
+      "stress_excess": 0.3238472306658081
+    },
+    {
+      "rule_id": "09ee28247a5237b8b082fba15a3e616576da21f16dfd727a175b7b3a7b5e5282",
+      "lane": "missed",
+      "rule": {
+        "market": "CRYPTO",
+        "direction": "UP",
+        "terms": [
+          [
+            "e_35fde6d53d7b",
+            true
+          ],
+          [
+            "e_a39fc65284b0",
+            true
+          ],
+          [
+            "n_7969e105df5c",
+            true
+          ]
+        ],
+        "operator": "all"
+      },
+      "reason": "INSUFFICIENT_EVIDENCE",
+      "rows": 696,
+      "lift": 0.0,
+      "recall": 0.0,
+      "fpr": 0.0219435736677116,
+      "stress_excess": -0.5329904626411356
+    },
+    {
+      "rule_id": "efd1ab328fd9cbcf9fe7471ebad0b8d8c416e3d54c1683d9bef129ca50ac4364",
+      "lane": "missed",
+      "rule": {
+        "market": "CRYPTO",
+        "direction": "UP",
+        "terms": [
+          [
+            "e_35fde6d53d7b",
+            true
+          ],
+          [
+            "e_a39fc65284b0",
+            true
+          ],
+          [
+            "n_5b0ac19797ab",
+            true
+          ]
+        ],
+        "operator": "all"
+      },
+      "reason": "INSUFFICIENT_EVIDENCE",
+      "rows": 696,
+      "lift": 3.3854166666666665,
+      "recall": 0.25,
+      "fpr": 0.07053291536050156,
+      "stress_excess": -0.5839084613032538
+    },
+    {
+      "rule_id": "66b2d486c1ae0917ddfe8c23effb5360e86deaeae962de08d1965f75c6688976",
+      "lane": "missed",
+      "rule": {
+        "market": "CRYPTO",
+        "direction": "UP",
+        "terms": [
+          [
+            "e_35fde6d53d7b",
+            true
+          ],
+          [
+            "e_a39fc65284b0",
+            true
+          ],
+          [
+            "e_b0c360c6ff15",
+            true
+          ]
+        ],
+        "operator": "all"
+      },
+      "reason": "INSUFFICIENT_EVIDENCE",
+      "rows": 896,
+      "lift": 3.682065217391304,
+      "recall": 0.3125,
+      "fpr": 0.08030112923462986,
+      "stress_excess": -0.6174852853118279
+    },
+    {
+      "rule_id": "7652d58a084e4813bc11a3b87d32d6b8115afcb03800aeb68bb22f9cd9e2ca12",
+      "lane": "reverse",
+      "rule": {
+        "market": "CRYPTO",
+        "direction": "DOWN",
+        "terms": [
+          [
+            "e_35fde6d53d7b",
+            true
+          ],
+          [
+            "e_a39fc65284b0",
+            true
+          ]
+        ],
+        "operator": "all"
+      },
+      "reason": "INSUFFICIENT_EVIDENCE",
+      "rows": 5832,
+      "lift": 1.3490613553113555,
+      "recall": 0.34375,
+      "fpr": 0.25427230046948357,
+      "stress_excess": 0.3379554128153906
+    },
+    {
+      "rule_id": "25170f1525a10bf37e27f114a3dfed748a6affe993f26cb5df404982a6fa3ed6",
+      "lane": "reverse",
+      "rule": {
+        "market": "CRYPTO",
+        "direction": "DOWN",
+        "terms": [
+          [
+            "lower_close",
+            false
+          ]
+        ],
+        "operator": "all"
+      },
+      "reason": "INSUFFICIENT_EVIDENCE",
+      "rows": 5832,
+      "lift": 1.1432048681541582,
+      "recall": 0.8823529411764706,
+      "fpr": 0.7711531595858622,
+      "stress_excess": -0.2974301827323142
+    },
+    {
+      "rule_id": "2cce3080d9b8cd74a64ebecc54ced901d3d4b63866148898ddc2481bdfd7c8da",
+      "lane": "reverse",
+      "rule": {
+        "market": "CRYPTO",
+        "direction": "UP",
+        "terms": [
+          [
+            "lower_close",
+            true
+          ]
+        ],
+        "operator": "all"
+      },
+      "reason": "FALSE_ALARMS",
+      "rows": 5832,
+      "lift": 0.7968330270041001,
+      "recall": 0.18181818181818182,
+      "fpr": 0.22881813275769022,
+      "stress_excess": -0.29743018273231425
+    },
+    {
+      "rule_id": "b6df5981dff32287891eebd71f1a9a1240c09932d3718556622af41ee9a82e41",
+      "lane": "synthesis",
+      "rule": {
+        "market": "CRYPTO",
+        "direction": "UP",
+        "terms": [
+          [
+            "e_5d40e923cd77",
+            true
+          ],
+          [
+            "n_ad2ba06a591f",
+            false
+          ]
+        ],
+        "operator": "any"
+      },
+      "reason": "INSUFFICIENT_EVIDENCE",
+      "rows": 696,
+      "lift": 0.7943412162162163,
       "recall": 0.75,
-      "fpr": 0.978021978021978,
-      "stress_excess": -0.8572334408591415
+      "fpr": 0.9479674796747968,
+      "stress_excess": 0.2346304615422555
     },
     {
-      "rule_id": "39d1b1704b8a5b69303ac82034a5575cc90e195469da014a171c3579bae38b5f",
+      "rule_id": "55574d326cae0012215ac28897980fa59fb88b6147234fff447d3e00eff31692",
       "lane": "synthesis",
       "rule": {
         "market": "CRYPTO",
-        "direction": "DOWN",
+        "direction": "UP",
         "terms": [
           [
-            "e_902db8a876a6",
-            true
-          ],
-          [
-            "n_9d56154e21c1",
+            "e_4d204abfa69b",
             false
-          ]
-        ],
-        "operator": "all"
-      },
-      "reason": "INSUFFICIENT_EVIDENCE",
-      "rows": 560,
-      "lift": 0.0,
-      "recall": 0.0,
-      "fpr": 0.09248554913294797,
-      "stress_excess": -0.5989353434781972
-    },
-    {
-      "rule_id": "5506fb0b44060633501a0dd096d93fdd79c0f22d4ab5b605028a8baad1d118fc",
-      "lane": "missed",
-      "rule": {
-        "market": "CRYPTO",
-        "direction": "UP",
-        "terms": [
-          [
-            "lower_close",
-            true
           ],
           [
-            "n_b7611f551eee",
-            true
-          ]
-        ],
-        "operator": "all"
-      },
-      "reason": "INSUFFICIENT_EVIDENCE",
-      "rows": 560,
-      "lift": 0.0,
-      "recall": 0.0,
-      "fpr": 0.0019157088122605363,
-      "stress_excess": -0.30014211499999965
-    },
-    {
-      "rule_id": "885cee01c50580558b16bf2eb8873b11df673ace1dc988cad30a6b954fe53a85",
-      "lane": "missed",
-      "rule": {
-        "market": "CRYPTO",
-        "direction": "UP",
-        "terms": [
-          [
-            "lower_close",
-            true
-          ],
-          [
-            "n_9b4007c4ecf7",
-            true
-          ]
-        ],
-        "operator": "all"
-      },
-      "reason": "INSUFFICIENT_EVIDENCE",
-      "rows": 560,
-      "lift": 0.0,
-      "recall": 0.0,
-      "fpr": 0.0210727969348659,
-      "stress_excess": -1.5443761182270612
-    },
-    {
-      "rule_id": "d69d33f960026ae66272da40eab1d3b61efacf00ed05427a072a0f1b2a07cb63",
-      "lane": "missed",
-      "rule": {
-        "market": "CRYPTO",
-        "direction": "UP",
-        "terms": [
-          [
-            "lower_close",
-            true
-          ],
-          [
-            "n_e4b9671022bf",
-            true
-          ]
-        ],
-        "operator": "all"
-      },
-      "reason": "INSUFFICIENT_EVIDENCE",
-      "rows": 560,
-      "lift": null,
-      "recall": 0.0,
-      "fpr": 0.0,
-      "stress_excess": null
-    },
-    {
-      "rule_id": "66dbc7280d315ed3e08f9bb4778134c811b55a539bd37a74e85e5ad6401ea2d1",
-      "lane": "missed",
-      "rule": {
-        "market": "CRYPTO",
-        "direction": "UP",
-        "terms": [
-          [
-            "lower_close",
-            true
-          ],
-          [
-            "n_32b357a70ce8",
-            true
-          ]
-        ],
-        "operator": "all"
-      },
-      "reason": "INSUFFICIENT_EVIDENCE",
-      "rows": 560,
-      "lift": 2.5480769230769234,
-      "recall": 0.375,
-      "fpr": 0.14367816091954022,
-      "stress_excess": 1.1150761853371656
-    },
-    {
-      "rule_id": "fbc91e941522431a476e14b182581914d071a3e410ebb8c558ba21db81ec0197",
-      "lane": "missed",
-      "rule": {
-        "market": "CRYPTO",
-        "direction": "UP",
-        "terms": [
-          [
-            "lower_close",
-            true
-          ],
-          [
-            "n_35a2bf9c2265",
-            true
-          ]
-        ],
-        "operator": "all"
-      },
-      "reason": "INSUFFICIENT_EVIDENCE",
-      "rows": 560,
-      "lift": 0.0,
-      "recall": 0.0,
-      "fpr": 0.0038314176245210726,
-      "stress_excess": 0.7409305418518524
-    },
-    {
-      "rule_id": "d4c8677c17380475208125ac8ae2eb448e8447c30e28f26f64850c1c989b8ace",
-      "lane": "reverse",
-      "rule": {
-        "market": "CRYPTO",
-        "direction": "DOWN",
-        "terms": [
-          [
-            "lower_close",
-            true
-          ]
-        ],
-        "operator": "all"
-      },
-      "reason": "INSUFFICIENT_EVIDENCE",
-      "rows": 5696,
-      "lift": 0.5333914686432671,
-      "recall": 0.12121212121212122,
-      "fpr": 0.2278874269005848,
-      "stress_excess": 0.3067689224134203
-    },
-    {
-      "rule_id": "2e67dd76c398fa9056dce25b9a00b7558d3e3ad74bb7eb460c9d58e5dc4d0850",
-      "lane": "reverse",
-      "rule": {
-        "market": "CRYPTO",
-        "direction": "UP",
-        "terms": [
-          [
-            "lower_close",
-            false
-          ]
-        ],
-        "operator": "all"
-      },
-      "reason": "FALSE_ALARMS",
-      "rows": 5696,
-      "lift": 1.0424502429086349,
-      "recall": 0.8055555555555556,
-      "fpr": 0.7723173200809865,
-      "stress_excess": 0.3067689224134202
-    },
-    {
-      "rule_id": "4517c695a311341498db5ab886e71072296c7c81e7352c2d2b8fbf70bee84049",
-      "lane": "reverse",
-      "rule": {
-        "market": "CRYPTO",
-        "direction": "UP",
-        "terms": [
-          [
-            "e_73c29639d381",
-            false
-          ]
-        ],
-        "operator": "all"
-      },
-      "reason": "FALSE_ALARMS",
-      "rows": 5696,
-      "lift": 1.1920297291278203,
-      "recall": 0.6575342465753424,
-      "fpr": 0.5502315639472747,
-      "stress_excess": 0.42443202405775876
-    },
-    {
-      "rule_id": "83b2af7d4e79d42f63c04879e45ad032e6b7aaa254a9809ddc78adf989ef5107",
-      "lane": "synthesis",
-      "rule": {
-        "market": "CRYPTO",
-        "direction": "DOWN",
-        "terms": [
-          [
-            "n_c27c05adfc65",
-            true
-          ],
-          [
-            "n_f1bb628501d6",
+            "e_a156b49da977",
             true
           ]
         ],
         "operator": "any"
       },
       "reason": "INSUFFICIENT_EVIDENCE",
-      "rows": 560,
-      "lift": 4.732394366197183,
-      "recall": 0.6,
-      "fpr": 0.12252252252252252,
-      "stress_excess": -0.46854700743480693
+      "rows": 896,
+      "lift": 1.0655932668557315,
+      "recall": 0.7647058823529411,
+      "fpr": 0.7167235494880546,
+      "stress_excess": 0.638194873467505
     },
     {
-      "rule_id": "b886bc80a2bf54b96ed302fb1f729e2b3672f282da692f0b98b7658a92b8fd7d",
-      "lane": "synthesis",
-      "rule": {
-        "market": "CRYPTO",
-        "direction": "UP",
-        "terms": [
-          [
-            "n_5aaea2ed5b00",
-            false
-          ],
-          [
-            "n_e379ba7d1cc6",
-            false
-          ]
-        ],
-        "operator": "all"
-      },
-      "reason": "INSUFFICIENT_EVIDENCE",
-      "rows": 560,
-      "lift": 1.5746753246753247,
-      "recall": 0.2857142857142857,
-      "fpr": 0.1799163179916318,
-      "stress_excess": -1.8659917271213702
-    },
-    {
-      "rule_id": "502451eda1abd37afb8071d6edcd87608146c8c7b4d5a2f470be33c7adf3f702",
+      "rule_id": "ae54be452622e389c88091219221abe14a5e8be9a6b99c3a90613b46641e2869",
       "lane": "exploit",
-      "rule": {
-        "market": "BIST",
-        "direction": "UP",
-        "terms": [
-          [
-            "e_149983ca315e",
-            true
-          ],
-          [
-            "e_19b1e9643243",
-            true
-          ]
-        ],
-        "operator": "all"
-      },
-      "reason": "MISSED_EVENTS",
-      "rows": 1251,
-      "lift": null,
-      "recall": 0.0,
-      "fpr": 0.0,
-      "stress_excess": null
-    },
-    {
-      "rule_id": "bff4e1d132dc9ef7533e48346460af9940778dc647b1bceea2a050c60b42405b",
-      "lane": "exploit",
-      "rule": {
-        "market": "BIST",
-        "direction": "UP",
-        "terms": [
-          [
-            "e_149983ca315e",
-            true
-          ],
-          [
-            "e_99990d2cdae4",
-            true
-          ]
-        ],
-        "operator": "all"
-      },
-      "reason": "MISSED_EVENTS",
-      "rows": 1251,
-      "lift": null,
-      "recall": 0.0,
-      "fpr": 0.0,
-      "stress_excess": null
-    },
-    {
-      "rule_id": "fad39ebbc01d8f014935583926b5b610262134f2459b7de0614a66d5ac2ac838",
-      "lane": "exploit",
-      "rule": {
-        "market": "BIST",
-        "direction": "UP",
-        "terms": [
-          [
-            "e_149983ca315e",
-            true
-          ],
-          [
-            "e_536726224c37",
-            true
-          ]
-        ],
-        "operator": "all"
-      },
-      "reason": "MISSED_EVENTS",
-      "rows": 1251,
-      "lift": null,
-      "recall": 0.0,
-      "fpr": 0.0,
-      "stress_excess": null
-    },
-    {
-      "rule_id": "987cdda6167e24b9f0ed25ee65170fd49069d348b806e92bca3a4c15e138c016",
-      "lane": "exploit",
-      "rule": {
-        "market": "BIST",
-        "direction": "UP",
-        "terms": [
-          [
-            "e_149983ca315e",
-            true
-          ],
-          [
-            "e_75b6f235d699",
-            true
-          ]
-        ],
-        "operator": "all"
-      },
-      "reason": "MISSED_EVENTS",
-      "rows": 1251,
-      "lift": null,
-      "recall": 0.0,
-      "fpr": 0.0,
-      "stress_excess": null
-    },
-    {
-      "rule_id": "f4ac15fa133900f3099fa173367284dfb7adcda82666652ccb96914a78fb2fb6",
-      "lane": "exploit",
-      "rule": {
-        "market": "BIST",
-        "direction": "UP",
-        "terms": [
-          [
-            "e_149983ca315e",
-            true
-          ],
-          [
-            "e_8a7121f259a4",
-            true
-          ]
-        ],
-        "operator": "all"
-      },
-      "reason": "MISSED_EVENTS",
-      "rows": 1251,
-      "lift": null,
-      "recall": 0.0,
-      "fpr": 0.0,
-      "stress_excess": null
-    },
-    {
-      "rule_id": "ab03081b0f3722cf697e9d5167634a1e281ca81fe0a6f7704741665ac7617953",
-      "lane": "exploit",
-      "rule": {
-        "market": "BIST",
-        "direction": "UP",
-        "terms": [
-          [
-            "e_149983ca315e",
-            true
-          ],
-          [
-            "e_2b333ea94eef",
-            true
-          ]
-        ],
-        "operator": "all"
-      },
-      "reason": "MISSED_EVENTS",
-      "rows": 1251,
-      "lift": null,
-      "recall": 0.0,
-      "fpr": 0.0,
-      "stress_excess": null
-    },
-    {
-      "rule_id": "6f14e9e6eb3373100769755be3e2f9954890ce74cf0959b773f3d6373a269750",
-      "lane": "exploit",
-      "rule": {
-        "market": "BIST",
-        "direction": "UP",
-        "terms": [
-          [
-            "e_44b2c985073b",
-            true
-          ],
-          [
-            "volume_high",
-            true
-          ]
-        ],
-        "operator": "all"
-      },
-      "reason": "COST_OR_CONTROL_FAILURE",
-      "rows": 1251,
-      "lift": 1.5145278450363195,
-      "recall": 0.1440677966101695,
-      "fpr": 0.09002647837599294,
-      "stress_excess": -0.25974277550093827
-    },
-    {
-      "rule_id": "6f88082933e70bebb4ae438f8b3dd1e6da72b1fe18cbbcfcfd495d5e8d6d02f8",
-      "lane": "exploit",
-      "rule": {
-        "market": "BIST",
-        "direction": "UP",
-        "terms": [
-          [
-            "e_36e6409ada02",
-            true
-          ],
-          [
-            "volume_high",
-            true
-          ]
-        ],
-        "operator": "all"
-      },
-      "reason": "FALSE_ALARMS",
-      "rows": 1251,
-      "lift": 1.195257731958763,
-      "recall": 0.1134020618556701,
-      "fpr": 0.09299895506792058,
-      "stress_excess": -2.002269437286393
-    },
-    {
-      "rule_id": "f514efd07815d87041a0bf8c8c62c411a698adcb532f0f4aabce93e7e32a2740",
-      "lane": "exploit",
-      "rule": {
-        "market": "BIST",
-        "direction": "UP",
-        "terms": [
-          [
-            "e_822e5649332b",
-            true
-          ],
-          [
-            "volume_high",
-            true
-          ]
-        ],
-        "operator": "all"
-      },
-      "reason": "FALSE_ALARMS",
-      "rows": 1251,
-      "lift": 1.4192652442873375,
-      "recall": 0.12359550561797752,
-      "fpr": 0.08360128617363344,
-      "stress_excess": -2.426213378736984
-    },
-    {
-      "rule_id": "215ee6a5b6184ae5c15001eb405bb855e34a7dd98567452fa5b4b893dafe04a6",
-      "lane": "exploit",
-      "rule": {
-        "market": "BIST",
-        "direction": "UP",
-        "terms": [
-          [
-            "e_10f8cb1eadf3",
-            true
-          ],
-          [
-            "volume_high",
-            true
-          ]
-        ],
-        "operator": "all"
-      },
-      "reason": "COST_OR_CONTROL_FAILURE",
-      "rows": 1251,
-      "lift": 1.6063174114021572,
-      "recall": 0.1271186440677966,
-      "fpr": 0.07413945278022947,
-      "stress_excess": -0.19626291921931321
-    },
-    {
-      "rule_id": "96e1f1d516a1808b97ab14690bcb088a35e054a6ff75068ce864b456101620ca",
-      "lane": "explore",
-      "rule": {
-        "market": "BIST",
-        "direction": "UP",
-        "terms": [
-          [
-            "e_19b1e9643243",
-            true
-          ]
-        ],
-        "operator": "all"
-      },
-      "reason": "MISSED_EVENTS",
-      "rows": 1251,
-      "lift": 3.3233173076923075,
-      "recall": 0.04807692307692308,
-      "fpr": 0.010978043912175649,
-      "stress_excess": 5.864033154701862
-    },
-    {
-      "rule_id": "68efab55d8c1d4df2b3c85ce6daf945e712dd88e1547c2645c8873d4ce13f053",
-      "lane": "explore",
       "rule": {
         "market": "BIST",
         "direction": "DOWN",
         "terms": [
           [
-            "e_8a7121f259a4",
+            "e_b32e0a8be1ae",
+            true
+          ],
+          [
+            "e_ecdd12db7ddb",
             true
           ]
         ],
         "operator": "all"
       },
-      "reason": "FALSE_ALARMS",
+      "reason": "MISSED_EVENTS",
       "rows": 1251,
-      "lift": 0.8527817165735256,
-      "recall": 0.47368421052631576,
-      "fpr": 0.5597775718257646,
-      "stress_excess": -0.3535610253592494
+      "lift": 1.6310299869621905,
+      "recall": 0.01694915254237288,
+      "fpr": 0.010067114093959731,
+      "stress_excess": 0.5098409791439256
     },
     {
-      "rule_id": "69ff8b65ff8401d758ea90a9165f95849c547b260496bb86fc06def06c082b8a",
-      "lane": "explore",
+      "rule_id": "0c38039273e21fe5d8f097bca0c7c0648d1f2418480bb7c42ef11ebbf2974090",
+      "lane": "exploit",
       "rule": {
         "market": "BIST",
         "direction": "DOWN",
         "terms": [
+          [
+            "e_8aa2e2654db7",
+            true
+          ],
+          [
+            "e_b32e0a8be1ae",
+            true
+          ]
+        ],
+        "operator": "all"
+      },
+      "reason": "MISSED_EVENTS",
+      "rows": 1251,
+      "lift": 1.352542372881356,
+      "recall": 0.01694915254237288,
+      "fpr": 0.012302284710017574,
+      "stress_excess": -3.8721585235979137
+    },
+    {
+      "rule_id": "2bed7491bebdb88613c8a0fbfb9d224bc95961e41d5a8aea0d7e4e095838125b",
+      "lane": "exploit",
+      "rule": {
+        "market": "BIST",
+        "direction": "DOWN",
+        "terms": [
+          [
+            "e_b32e0a8be1ae",
+            true
+          ],
+          [
+            "e_de24b5b97bdf",
+            true
+          ]
+        ],
+        "operator": "all"
+      },
+      "reason": "MISSED_EVENTS",
+      "rows": 1251,
+      "lift": null,
+      "recall": 0.0,
+      "fpr": 0.0,
+      "stress_excess": null
+    },
+    {
+      "rule_id": "073ff2e3fb4f7f4104c17ee4e60b216133578cf6d4f87a7adb987b7630a50bf8",
+      "lane": "exploit",
+      "rule": {
+        "market": "BIST",
+        "direction": "DOWN",
+        "terms": [
+          [
+            "e_b32e0a8be1ae",
+            true
+          ],
           [
             "e_cb301b9918b1",
             true
@@ -1848,64 +1611,188 @@
         ],
         "operator": "all"
       },
-      "reason": "FALSE_ALARMS",
+      "reason": "MISSED_EVENTS",
       "rows": 1251,
-      "lift": 1.0303956781145183,
-      "recall": 0.4915254237288136,
-      "fpr": 0.47627416520210897,
-      "stress_excess": -3.579327875093147
+      "lift": 2.028813559322034,
+      "recall": 0.01694915254237288,
+      "fpr": 0.007908611599297012,
+      "stress_excess": -5.059812900525984
     },
     {
-      "rule_id": "98f0d62d3773a687fb02154758210d88b9a2f9b60978542a8c1df3b6b28610d8",
-      "lane": "explore",
+      "rule_id": "891b51a9f1128ef854167120a2efc2dff772bb2701074954e1cf8dfe55368711",
+      "lane": "exploit",
       "rule": {
         "market": "BIST",
-        "direction": "UP",
+        "direction": "DOWN",
         "terms": [
           [
-            "e_0362b345a29d",
+            "compression",
+            true
+          ],
+          [
+            "e_b32e0a8be1ae",
             true
           ]
         ],
         "operator": "all"
       },
-      "reason": "FALSE_ALARMS",
+      "reason": "MISSED_EVENTS",
       "rows": 1251,
-      "lift": 0.6983124116717931,
-      "recall": 0.30434782608695654,
-      "fpr": 0.4497695852534562,
-      "stress_excess": -1.2220160865688887
+      "lift": 0.0,
+      "recall": 0.0,
+      "fpr": 0.0016792611251049538,
+      "stress_excess": -4.85986797
     },
     {
-      "rule_id": "4be829183af533afad1e891909f547cf8a9b75d61178489ee6542af966121038",
+      "rule_id": "cbece9ae14e2a486ffc0404ef6918a89419c19356f418d5f22b9590e7130ece6",
+      "lane": "exploit",
+      "rule": {
+        "market": "BIST",
+        "direction": "DOWN",
+        "terms": [
+          [
+            "e_081c7c79a66f",
+            true
+          ],
+          [
+            "e_b32e0a8be1ae",
+            true
+          ]
+        ],
+        "operator": "all"
+      },
+      "reason": "MISSED_EVENTS",
+      "rows": 1251,
+      "lift": 2.028813559322034,
+      "recall": 0.01694915254237288,
+      "fpr": 0.007908611599297012,
+      "stress_excess": -1.4147375114583727
+    },
+    {
+      "rule_id": "191ca5f4f9da73671cbb21400f427a7c3a12362fc667f17eeef50f9316849234",
+      "lane": "exploit",
+      "rule": {
+        "market": "BIST",
+        "direction": "UP",
+        "terms": [
+          [
+            "e_1828b0c980e4",
+            true
+          ],
+          [
+            "e_a27d32d9ad06",
+            true
+          ],
+          [
+            "e_bad7164fe014",
+            true
+          ]
+        ],
+        "operator": "all"
+      },
+      "reason": "MISSED_EVENTS",
+      "rows": 1251,
+      "lift": 0.0,
+      "recall": 0.0,
+      "fpr": 0.009927797833935019,
+      "stress_excess": -1.5915752698791759
+    },
+    {
+      "rule_id": "3a353d8effbac0a78e93d57d57f449a2631c2b626ecafad03dca30d84da05d52",
+      "lane": "exploit",
+      "rule": {
+        "market": "BIST",
+        "direction": "UP",
+        "terms": [
+          [
+            "e_0539abd4b9d9",
+            true
+          ],
+          [
+            "e_1828b0c980e4",
+            true
+          ],
+          [
+            "e_bad7164fe014",
+            true
+          ]
+        ],
+        "operator": "all"
+      },
+      "reason": "MISSED_EVENTS",
+      "rows": 1251,
+      "lift": 1.528178243774574,
+      "recall": 0.05504587155963303,
+      "fpr": 0.03405865657521287,
+      "stress_excess": 1.9717750990139962
+    },
+    {
+      "rule_id": "bb3eea57d1b65420dbc1e9f1fa3b47cbb697933c85a9b49e076a0506b57c2db1",
+      "lane": "exploit",
+      "rule": {
+        "market": "BIST",
+        "direction": "UP",
+        "terms": [
+          [
+            "e_1828b0c980e4",
+            true
+          ],
+          [
+            "e_bad7164fe014",
+            true
+          ],
+          [
+            "e_c4b52bbd02e8",
+            true
+          ]
+        ],
+        "operator": "all"
+      },
+      "reason": "MISSED_EVENTS",
+      "rows": 1251,
+      "lift": 0.6626059322033898,
+      "recall": 0.00847457627118644,
+      "fpr": 0.01323918799646955,
+      "stress_excess": 0.4778283949212016
+    },
+    {
+      "rule_id": "966e842d51df83ca94d7f3279e22b7d8e32fff7f5fae33e2d844b9601cb7f497",
+      "lane": "exploit",
+      "rule": {
+        "market": "BIST",
+        "direction": "UP",
+        "terms": [
+          [
+            "e_1828b0c980e4",
+            true
+          ],
+          [
+            "e_bad7164fe014",
+            true
+          ],
+          [
+            "range_expansion",
+            true
+          ]
+        ],
+        "operator": "all"
+      },
+      "reason": "MISSED_EVENTS",
+      "rows": 1251,
+      "lift": 1.1851851851851851,
+      "recall": 0.008547008547008548,
+      "fpr": 0.007073386383731211,
+      "stress_excess": 8.812728083440476
+    },
+    {
+      "rule_id": "732c23b1c27f340a37984e70b03cf0bc45968a9703f4e89a84e020c18570665f",
       "lane": "explore",
       "rule": {
         "market": "BIST",
         "direction": "DOWN",
         "terms": [
           [
-            "volume_z2",
-            true
-          ]
-        ],
-        "operator": "all"
-      },
-      "reason": "COST_OR_CONTROL_FAILURE",
-      "rows": 1251,
-      "lift": 2.2086864406779663,
-      "recall": 0.1694915254237288,
-      "fpr": 0.07214765100671142,
-      "stress_excess": -0.13651342942695494
-    },
-    {
-      "rule_id": "11ce0241ce989fe406179c722b9831216f5d056d3893a8d8a30ee9820a4723d6",
-      "lane": "explore",
-      "rule": {
-        "market": "BIST",
-        "direction": "DOWN",
-        "terms": [
-          [
-            "e_98eded9e32d5",
+            "e_195d4312dc37",
             true
           ]
         ],
@@ -1913,17 +1800,59 @@
       },
       "reason": "FALSE_ALARMS",
       "rows": 1251,
-      "lift": 1.0504431659150988,
-      "recall": 0.4576271186440678,
-      "fpr": 0.43456375838926176,
-      "stress_excess": 0.49621215992195
+      "lift": 0.8827180914203429,
+      "recall": 0.6271186440677966,
+      "fpr": 0.7146529562982005,
+      "stress_excess": -1.8639143291740088
     },
     {
-      "rule_id": "c5df54fa6937be2a8f0fbaedb5b6f6eaa7f32145c9189b2b287c4a8a57a8023a",
+      "rule_id": "148d2dff5bf5ed818a075a4ffd57bd9dd9a71b4966bb60d2a951b592bbdff4e1",
+      "lane": "explore",
+      "rule": {
+        "market": "BIST",
+        "direction": "DOWN",
+        "terms": [
+          [
+            "e_d33b38eadced",
+            true
+          ]
+        ],
+        "operator": "all"
+      },
+      "reason": "FALSE_ALARMS",
+      "rows": 1251,
+      "lift": 1.0988700564971752,
+      "recall": 0.5,
+      "fpr": 0.4526600541027953,
+      "stress_excess": -0.42724058939603043
+    },
+    {
+      "rule_id": "3ff1c7df94a5b942ee99ade0efaf591c2b7b941416fbce4e326212339cb97c4c",
       "lane": "explore",
       "rule": {
         "market": "BIST",
         "direction": "UP",
+        "terms": [
+          [
+            "e_b32e0a8be1ae",
+            true
+          ]
+        ],
+        "operator": "all"
+      },
+      "reason": "MISSED_EVENTS",
+      "rows": 1251,
+      "lift": 1.0967270601987142,
+      "recall": 0.025423728813559324,
+      "fpr": 0.02294792586054722,
+      "stress_excess": 3.440066607527385
+    },
+    {
+      "rule_id": "4ac70194d2ba60effa4744c1b9dc194384f0d8d6d971fdfac469c4c58f3b1104",
+      "lane": "explore",
+      "rule": {
+        "market": "BIST",
+        "direction": "DOWN",
         "terms": [
           [
             "e_01b730fbf17d",
@@ -1934,49 +1863,41 @@
       },
       "reason": "FALSE_ALARMS",
       "rows": 1251,
-      "lift": 1.0806139785576192,
-      "recall": 0.6732673267326733,
-      "fpr": 0.6178861788617886,
-      "stress_excess": -0.2780516543700718
+      "lift": 0.9338353953738568,
+      "recall": 0.5818181818181818,
+      "fpr": 0.625242718446602,
+      "stress_excess": 0.2780516543700713
     },
     {
-      "rule_id": "bbc696477b0bc6ed14c38ee52a48c834b29c6fd845743e7c20e5c2cc09723230",
-      "lane": "synthesis",
+      "rule_id": "26a66d30098f9639241466edb0d6260fce156b357027ad08e84b745aebe80e83",
+      "lane": "explore",
       "rule": {
         "market": "BIST",
         "direction": "UP",
         "terms": [
           [
-            "e_9d07c6625d6b",
-            false
-          ],
-          [
-            "e_a73c7d73d313",
-            false
+            "e_ad2100e068ce",
+            true
           ]
         ],
-        "operator": "any"
+        "operator": "all"
       },
-      "reason": "FALSE_ALARMS",
+      "reason": "MISSED_EVENTS",
       "rows": 1251,
-      "lift": 0.8955264708357882,
-      "recall": 0.6697247706422018,
-      "fpr": 0.7559129612109745,
-      "stress_excess": -0.10356440079521846
+      "lift": null,
+      "recall": 0.0,
+      "fpr": 0.0,
+      "stress_excess": null
     },
     {
-      "rule_id": "c0690bd658ae980d3cfdd9d4a1c2091f40a49bc34a1818beb54f022d0ef350b8",
-      "lane": "synthesis",
+      "rule_id": "ad26eb75cd2da89c20960a20c3c2b7b83e741c28affce710026afbf207474fbb",
+      "lane": "explore",
       "rule": {
         "market": "BIST",
-        "direction": "DOWN",
+        "direction": "UP",
         "terms": [
           [
-            "e_599933912417",
-            false
-          ],
-          [
-            "e_5ba3d10e85df",
+            "e_91d120f5d671",
             true
           ]
         ],
@@ -1984,24 +1905,45 @@
       },
       "reason": "FALSE_ALARMS",
       "rows": 1251,
-      "lift": 0.7853107344632768,
-      "recall": 0.11864406779661017,
-      "fpr": 0.15268456375838926,
-      "stress_excess": 3.415269621266061
+      "lift": 1.0090759075907592,
+      "recall": 0.5,
+      "fpr": 0.4950316169828365,
+      "stress_excess": 0.9003079122350354
     },
     {
-      "rule_id": "70310d7ef210bca731bd41bc64a3138db2d7afa30f87ffaac284e93f33cdf9e2",
+      "rule_id": "4cad36ac258fb4c0eca6b3a0fee34e98e929aaf7b5b210d61a1c0b11086a66a9",
+      "lane": "explore",
+      "rule": {
+        "market": "BIST",
+        "direction": "UP",
+        "terms": [
+          [
+            "volume_z2",
+            true
+          ]
+        ],
+        "operator": "all"
+      },
+      "reason": "MISSED_EVENTS",
+      "rows": 1251,
+      "lift": 1.2147775423728813,
+      "recall": 0.09322033898305085,
+      "fpr": 0.07502206531332745,
+      "stress_excess": 0.1365134294269546
+    },
+    {
+      "rule_id": "de255e7402d763035cd990aa052125469385f6ee6ecfffac5a2f51de540c978b",
       "lane": "synthesis",
       "rule": {
         "market": "BIST",
-        "direction": "DOWN",
+        "direction": "UP",
         "terms": [
           [
-            "e_f87e36bdcbfd",
+            "e_475b4709c1f4",
             false
           ],
           [
-            "quiet",
+            "range_expansion",
             true
           ]
         ],
@@ -2009,74 +1951,24 @@
       },
       "reason": "FALSE_ALARMS",
       "rows": 1251,
-      "lift": 0.8125849994925404,
-      "recall": 0.5423728813559322,
-      "fpr": 0.6736577181208053,
-      "stress_excess": 0.32932561505166025
+      "lift": 1.0,
+      "recall": 1.0,
+      "fpr": 1.0,
+      "stress_excess": null
     },
     {
-      "rule_id": "78ea03009e6f92bf175678697a99560dcf5c8e93fc6d9afcb50aa4dd04d0161f",
+      "rule_id": "886d0015d77978d55eb3d5fc24046ad5cd4b93f343bb150b501b94eae11929b9",
       "lane": "synthesis",
       "rule": {
         "market": "BIST",
         "direction": "DOWN",
         "terms": [
           [
-            "e_55b3181cdf65",
-            true
-          ],
-          [
-            "e_b4e5772e2240",
-            false
-          ]
-        ],
-        "operator": "all"
-      },
-      "reason": "FALSE_ALARMS",
-      "rows": 1251,
-      "lift": 1.2529481132075473,
-      "recall": 0.4716981132075472,
-      "fpr": 0.37125129265770423,
-      "stress_excess": -2.6155203585178715
-    },
-    {
-      "rule_id": "1574addd8911e36869d7ef8d95125343f31c45985ccbe498e2e6c67bd3cd8e55",
-      "lane": "synthesis",
-      "rule": {
-        "market": "BIST",
-        "direction": "DOWN",
-        "terms": [
-          [
-            "e_c9eee75c084a",
+            "e_99990d2cdae4",
             false
           ],
           [
-            "upper_close",
-            false
-          ]
-        ],
-        "operator": "all"
-      },
-      "reason": "FALSE_ALARMS",
-      "rows": 1251,
-      "lift": 0.7445412241975898,
-      "recall": 0.1724137931034483,
-      "fpr": 0.23445378151260504,
-      "stress_excess": 0.22823728052667674
-    },
-    {
-      "rule_id": "f8814d79bcead371ae768ea3351f99e4046f5ae52103de93e696f012f02ddc12",
-      "lane": "synthesis",
-      "rule": {
-        "market": "BIST",
-        "direction": "UP",
-        "terms": [
-          [
-            "e_064d93e749ea",
-            false
-          ],
-          [
-            "e_9d07c6625d6b",
+            "e_b7015f7ecb21",
             false
           ]
         ],
@@ -2084,20 +1976,95 @@
       },
       "reason": "FALSE_ALARMS",
       "rows": 1251,
-      "lift": 1.007799727165752,
-      "recall": 0.7614678899082569,
-      "fpr": 0.7549668874172185,
-      "stress_excess": 0.5110271412622464
+      "lift": 0.8673324386200364,
+      "recall": 0.8113207547169812,
+      "fpr": 0.9422084623323014,
+      "stress_excess": 0.0012613474959562818
     },
     {
-      "rule_id": "89754c0e4d3efb1513715598afc6e79c30f6a85e203c941801cc05c921eaa318",
+      "rule_id": "a59d22044a08469ea65113b7ed2df1282dcff6b037be2aee14eb369e4f1c6886",
       "lane": "synthesis",
       "rule": {
         "market": "BIST",
-        "direction": "UP",
+        "direction": "DOWN",
         "terms": [
           [
-            "e_13d62e657178",
+            "e_52afee3f5d0e",
+            true
+          ],
+          [
+            "volume_high",
+            false
+          ]
+        ],
+        "operator": "any"
+      },
+      "reason": "FALSE_ALARMS",
+      "rows": 1251,
+      "lift": 0.8169432158864911,
+      "recall": 0.7457627118644068,
+      "fpr": 0.9211409395973155,
+      "stress_excess": -3.556459246752862
+    },
+    {
+      "rule_id": "c8eb6d943801fa3444992484452b481eab644ad352666b4a19ce7655739b1d56",
+      "lane": "synthesis",
+      "rule": {
+        "market": "BIST",
+        "direction": "DOWN",
+        "terms": [
+          [
+            "e_17ddb7d1b4d4",
+            false
+          ],
+          [
+            "e_19b1e9643243",
+            true
+          ]
+        ],
+        "operator": "any"
+      },
+      "reason": "FALSE_ALARMS",
+      "rows": 1251,
+      "lift": 0.903779366700715,
+      "recall": 0.36363636363636365,
+      "fpr": 0.4043767840152236,
+      "stress_excess": -2.428968423508762
+    },
+    {
+      "rule_id": "0c012c2c102b401211926bd490873ac67aab63bcb2ec6115433eb5863d218054",
+      "lane": "synthesis",
+      "rule": {
+        "market": "BIST",
+        "direction": "DOWN",
+        "terms": [
+          [
+            "e_536726224c37",
+            false
+          ],
+          [
+            "e_de24b5b97bdf",
+            true
+          ]
+        ],
+        "operator": "any"
+      },
+      "reason": "FALSE_ALARMS",
+      "rows": 1251,
+      "lift": 0.810527134193749,
+      "recall": 0.423728813559322,
+      "fpr": 0.5276845637583892,
+      "stress_excess": 0.9891019378639697
+    },
+    {
+      "rule_id": "93dfc66bad97cb534ebd308b543d77b4fbbd4bded520d59fad0722d4690bf3af",
+      "lane": "synthesis",
+      "rule": {
+        "market": "BIST",
+        "direction": "DOWN",
+        "terms": [
+          [
+            "e_0539abd4b9d9",
             false
           ],
           [
@@ -2109,49 +2076,24 @@
       },
       "reason": "FALSE_ALARMS",
       "rows": 1251,
-      "lift": 0.743742017879949,
-      "recall": 0.16379310344827586,
-      "fpr": 0.22612612612612612,
-      "stress_excess": -0.07609216540689888
+      "lift": 1.1857261717666636,
+      "recall": 0.3793103448275862,
+      "fpr": 0.3167870036101083,
+      "stress_excess": -0.3842359483200877
     },
     {
-      "rule_id": "200261451dabd16ea96968d233e36d4a689374df08bf0699045a72d2279d259a",
+      "rule_id": "a0e5d28fc91b4bfd2317e862bb1d25541fc9cf3ec1f73518ae3bfdc13d7f1e80",
       "lane": "synthesis",
       "rule": {
         "market": "BIST",
         "direction": "UP",
         "terms": [
           [
-            "e_44dd31d84fd3",
+            "e_8502a2a2b7aa",
             true
           ],
           [
-            "e_f5dbb88608e5",
-            true
-          ]
-        ],
-        "operator": "any"
-      },
-      "reason": "FALSE_ALARMS",
-      "rows": 1251,
-      "lift": 1.0379281735213939,
-      "recall": 0.5932203389830508,
-      "fpr": 0.5692850838481907,
-      "stress_excess": -0.638059773122503
-    },
-    {
-      "rule_id": "8a215424d7b355e19c99930b2006343972206cf240458bced2d223ab67dc3cb3",
-      "lane": "synthesis",
-      "rule": {
-        "market": "BIST",
-        "direction": "UP",
-        "terms": [
-          [
-            "e_6807e9e9ec94",
-            true
-          ],
-          [
-            "prior_drawdown",
+            "e_c93beb516f5b",
             false
           ]
         ],
@@ -2159,24 +2101,82 @@
       },
       "reason": "FALSE_ALARMS",
       "rows": 1251,
-      "lift": 0.9626684556342613,
-      "recall": 0.6610169491525424,
-      "fpr": 0.6893203883495146,
-      "stress_excess": -1.4625613744628554
+      "lift": 1.03241636347502,
+      "recall": 0.788135593220339,
+      "fpr": 0.7608120035304501,
+      "stress_excess": -0.5981458583627248
     },
     {
-      "rule_id": "9aba64afa8b2fd9ffbadaffb00f53b9f3ddb3c2e131a8197d1a3d3b6c7f91083",
+      "rule_id": "36f84b33c92465505b9a619c5f3c6bbcc5d75cba81bee14d61c88b54586a8530",
+      "lane": "synthesis",
+      "rule": {
+        "market": "BIST",
+        "direction": "DOWN",
+        "terms": [
+          [
+            "e_788e5d0e8528",
+            true
+          ],
+          [
+            "e_a27d32d9ad06",
+            false
+          ]
+        ],
+        "operator": "any"
+      },
+      "reason": "FALSE_ALARMS",
+      "rows": 1251,
+      "lift": 0.969783591480371,
+      "recall": 0.864406779661017,
+      "fpr": 0.8927038626609443,
+      "stress_excess": 0.21004258750657345
+    },
+    {
+      "rule_id": "09eedadc91cb14c20c8c7402b697a7a201cf50d22e4f37c96b362813806e08e2",
+      "lane": "synthesis",
+      "rule": {
+        "market": "BIST",
+        "direction": "UP",
+        "terms": [
+          [
+            "e_0539abd4b9d9",
+            false
+          ],
+          [
+            "e_822e5649332b",
+            false
+          ]
+        ],
+        "operator": "all"
+      },
+      "reason": "FALSE_ALARMS",
+      "rows": 1251,
+      "lift": 0.9609327253067557,
+      "recall": 0.2247191011235955,
+      "fpr": 0.2347266881028939,
+      "stress_excess": 0.8224044960539294
+    },
+    {
+      "rule_id": "b50d8f9d37ae2ef32c88421436c9e8e8a51513fc77620f57a4d20f3412d8890a",
       "lane": "missed",
       "rule": {
         "market": "BIST",
         "direction": "UP",
         "terms": [
           [
-            "e_13d62e657178",
+            "e_1828b0c980e4",
             true
           ],
           [
-            "e_59f84190a976",
+            "e_195d4312dc37",
+            true
+          ],
+          [
+            "e_788e5d0e8528",
+            true
+          ],
+          [
+            "e_e5b8244c53d2",
             true
           ]
         ],
@@ -2184,74 +2184,32 @@
       },
       "reason": "FALSE_ALARMS",
       "rows": 1251,
-      "lift": 1.025970475669765,
-      "recall": 0.2796610169491525,
-      "fpr": 0.27184466019417475,
-      "stress_excess": 0.7369929150027899
+      "lift": 0.9517077953914038,
+      "recall": 0.16379310344827586,
+      "fpr": 0.17297297297297298,
+      "stress_excess": -0.428604608531833
     },
     {
-      "rule_id": "ab5807511bcbae9a6bde0097b0538951c91b583054d6aca30877dc2de539ba3a",
+      "rule_id": "e4331c7102e796cfdc7cc83922bb2c9741b27cc2f946705723e6e093ff66cb50",
       "lane": "missed",
       "rule": {
         "market": "BIST",
         "direction": "UP",
         "terms": [
           [
-            "e_13d62e657178",
+            "e_1828b0c980e4",
             true
           ],
           [
-            "e_f5dbb88608e5",
-            true
-          ]
-        ],
-        "operator": "all"
-      },
-      "reason": "FALSE_ALARMS",
-      "rows": 1251,
-      "lift": 1.107639767265368,
-      "recall": 0.17796610169491525,
-      "fpr": 0.1588702559576346,
-      "stress_excess": 1.3577817814797952
-    },
-    {
-      "rule_id": "4cdf5acc90c6caeac16c09b87406404c14572c8838081f518346002e6b4b781f",
-      "lane": "missed",
-      "rule": {
-        "market": "BIST",
-        "direction": "UP",
-        "terms": [
-          [
-            "e_13d62e657178",
+            "e_788e5d0e8528",
             true
           ],
           [
-            "e_c9eee75c084a",
-            true
-          ]
-        ],
-        "operator": "all"
-      },
-      "reason": "FALSE_ALARMS",
-      "rows": 1251,
-      "lift": 0.9730045046504845,
-      "recall": 0.4067796610169492,
-      "fpr": 0.41924095322153576,
-      "stress_excess": 0.1194648590191982
-    },
-    {
-      "rule_id": "9d6801555934953b122a2bfaa090bfe8c89bc96e66841ba54419745bbdadb42a",
-      "lane": "missed",
-      "rule": {
-        "market": "BIST",
-        "direction": "UP",
-        "terms": [
-          [
-            "compression",
+            "e_e5b8244c53d2",
             true
           ],
           [
-            "e_13d62e657178",
+            "volume_z2",
             true
           ]
         ],
@@ -2259,24 +2217,98 @@
       },
       "reason": "MISSED_EVENTS",
       "rows": 1251,
-      "lift": 0.43537414965986393,
-      "recall": 0.017094017094017096,
-      "fpr": 0.04155614500442087,
-      "stress_excess": -0.9549283136593862
+      "lift": 0.4240677966101695,
+      "recall": 0.00847457627118644,
+      "fpr": 0.02118270079435128,
+      "stress_excess": -6.835555449162435
     },
     {
-      "rule_id": "eaa302488f5c6c51ba24781e8490e5586df75b8263aaf2ea10a97955e7be21fc",
+      "rule_id": "7f3f7aad82b592e72f8040d3e51110cc3cca06c22ecc1c0cf856d548c8135fec",
       "lane": "missed",
       "rule": {
         "market": "BIST",
         "direction": "UP",
         "terms": [
           [
-            "e_8a7121f259a4",
+            "e_1828b0c980e4",
             true
           ],
           [
-            "e_f87e36bdcbfd",
+            "e_36e6409ada02",
+            true
+          ],
+          [
+            "e_788e5d0e8528",
+            true
+          ],
+          [
+            "e_e5b8244c53d2",
+            true
+          ]
+        ],
+        "operator": "all"
+      },
+      "reason": "MISSED_EVENTS",
+      "rows": 1251,
+      "lift": 0.3951265229615745,
+      "recall": 0.020618556701030927,
+      "fpr": 0.055381400208986416,
+      "stress_excess": -1.0324804593623633
+    },
+    {
+      "rule_id": "f33fc79fb0084b53e45044d08d169299e895f5f997db3b74a0468f027be540da",
+      "lane": "missed",
+      "rule": {
+        "market": "BIST",
+        "direction": "UP",
+        "terms": [
+          [
+            "e_1828b0c980e4",
+            true
+          ],
+          [
+            "e_553b81ec95f9",
+            true
+          ],
+          [
+            "e_788e5d0e8528",
+            true
+          ],
+          [
+            "e_e5b8244c53d2",
+            true
+          ]
+        ],
+        "operator": "all"
+      },
+      "reason": "MISSED_EVENTS",
+      "rows": 1251,
+      "lift": 0.0,
+      "recall": 0.0,
+      "fpr": 0.009708737864077669,
+      "stress_excess": -2.449694198374163
+    },
+    {
+      "rule_id": "7d13dfe3d06af8a9e776132a031542b958ce04f165c07d7430cd502816cd00f3",
+      "lane": "missed",
+      "rule": {
+        "market": "BIST",
+        "direction": "UP",
+        "terms": [
+          [
+            "e_1828b0c980e4",
+            true
+          ],
+          [
+            "e_5c5f92600323",
+            true
+          ],
+          [
+            "e_788e5d0e8528",
+            true
+          ],
+          [
+            "e_e5b8244c53d2",
             true
           ]
         ],
@@ -2284,20 +2316,49 @@
       },
       "reason": "FALSE_ALARMS",
       "rows": 1251,
-      "lift": 0.9551466545936682,
-      "recall": 0.24299065420560748,
-      "fpr": 0.2555879494655005,
-      "stress_excess": 1.2953345656273847
+      "lift": 0.8338411731098838,
+      "recall": 0.11864406779661017,
+      "fpr": 0.14474845542806708,
+      "stress_excess": -2.1354775355445557
     },
     {
-      "rule_id": "ab7204734f5b0a088f3737ced9d1c8aab262d6c558f41c951b73d6b4eee600ec",
+      "rule_id": "dd291c61dba9e840bdde497a4f97d287c1307866039a1fa0734c26310ed0b7ce",
       "lane": "reverse",
       "rule": {
         "market": "BIST",
-        "direction": "UP",
+        "direction": "DOWN",
         "terms": [
           [
-            "e_13d62e657178",
+            "e_1828b0c980e4",
+            true
+          ],
+          [
+            "e_788e5d0e8528",
+            true
+          ],
+          [
+            "e_e5b8244c53d2",
+            true
+          ]
+        ],
+        "operator": "all"
+      },
+      "reason": "FALSE_ALARMS",
+      "rows": 1251,
+      "lift": 1.221594475831764,
+      "recall": 0.23728813559322035,
+      "fpr": 0.19211409395973153,
+      "stress_excess": 1.3915391957262502
+    },
+    {
+      "rule_id": "796502c58dab77567d8e93f65bcdddf07e2c40d90be5ba0d36bdd2f754c61e7e",
+      "lane": "reverse",
+      "rule": {
+        "market": "BIST",
+        "direction": "DOWN",
+        "terms": [
+          [
+            "e_c93beb516f5b",
             false
           ]
         ],
@@ -2305,34 +2366,13 @@
       },
       "reason": "FALSE_ALARMS",
       "rows": 1251,
-      "lift": 1.0028630325240495,
-      "recall": 0.4745762711864407,
-      "fpr": 0.4730803177405119,
-      "stress_excess": -0.423227381028198
+      "lift": 0.9744204885343969,
+      "recall": 0.423728813559322,
+      "fpr": 0.4354026845637584,
+      "stress_excess": 0.37923519736492495
     },
     {
-      "rule_id": "605cff0e6113fa06595bb1fc1c28ac97ce7602659f87ec1426df080a9e7ad6c6",
-      "lane": "reverse",
-      "rule": {
-        "market": "BIST",
-        "direction": "UP",
-        "terms": [
-          [
-            "e_f87e36bdcbfd",
-            false
-          ]
-        ],
-        "operator": "all"
-      },
-      "reason": "FALSE_ALARMS",
-      "rows": 1251,
-      "lift": 0.8155149934810952,
-      "recall": 0.3898305084745763,
-      "fpr": 0.4872021182700794,
-      "stress_excess": -1.0148394954706703
-    },
-    {
-      "rule_id": "82d6c581eb2607523571dc95a63c76dc5d738f8b5b22aadf3c7e558869de86a8",
+      "rule_id": "68d7a8b40c06b65e0b49e57e443285d486d40612bf5a27232920b94445b7aeae",
       "lane": "reverse",
       "rule": {
         "market": "BIST",
@@ -2343,7 +2383,7 @@
             true
           ],
           [
-            "e_b7015f7ecb21",
+            "e_e5b8244c53d2",
             true
           ]
         ],
@@ -2357,43 +2397,18 @@
       "stress_excess": null
     },
     {
-      "rule_id": "f6173795a5b605450b399e8e009af32705f0ca48004a3ec0e9b26861afcaebfd",
+      "rule_id": "b317cf22249c24fafde581dc4d0a55dc55155b0d683bde65d1addda39190959f",
       "lane": "synthesis",
       "rule": {
         "market": "BIST",
         "direction": "DOWN",
         "terms": [
           [
-            "e_91d120f5d671",
+            "e_4fbaabee1633",
             false
           ],
           [
-            "e_f5fada13be32",
-            true
-          ]
-        ],
-        "operator": "all"
-      },
-      "reason": "FALSE_ALARMS",
-      "rows": 1251,
-      "lift": 1.5062459679784177,
-      "recall": 0.3559322033898305,
-      "fpr": 0.23024054982817868,
-      "stress_excess": 0.9067411771286332
-    },
-    {
-      "rule_id": "faf8c059dcb06fa3aea78faf8512cc9605856f8a21d5c02f3868856c13c38e78",
-      "lane": "synthesis",
-      "rule": {
-        "market": "BIST",
-        "direction": "DOWN",
-        "terms": [
-          [
-            "e_149983ca315e",
-            false
-          ],
-          [
-            "e_36e6409ada02",
+            "e_b656ac1c7a2d",
             true
           ]
         ],
@@ -2407,7 +2422,32 @@
       "stress_excess": null
     },
     {
-      "rule_id": "77972b1dc88e3ee8b7ce8b3c6d86ac9b03a7487f87fbba2711f1e894605884d4",
+      "rule_id": "f34e38db5e08bf7cf31cba216bdfcbac3bc5f7d65ab282f409f3b8849397c1be",
+      "lane": "synthesis",
+      "rule": {
+        "market": "BIST",
+        "direction": "UP",
+        "terms": [
+          [
+            "e_475b4709c1f4",
+            true
+          ],
+          [
+            "e_ce546bd30561",
+            true
+          ]
+        ],
+        "operator": "any"
+      },
+      "reason": "FALSE_ALARMS",
+      "rows": 1251,
+      "lift": 1.1952332957846683,
+      "recall": 0.5544554455445545,
+      "fpr": 0.45454545454545453,
+      "stress_excess": -0.22702805675455787
+    },
+    {
+      "rule_id": "c29e011d3f5ae28cf4eb566c90ff367d473e3e125cb9cca734ef0c73cddc1472",
       "lane": "exploit",
       "rule": {
         "market": "US",
@@ -2418,7 +2458,7 @@
             true
           ],
           [
-            "e_50b349299df1",
+            "e_1476938efa9f",
             true
           ],
           [
@@ -2448,7 +2488,7 @@
       "stress_excess": null
     },
     {
-      "rule_id": "26fde64324467d2930491eed1613183d1665374acd86441aaeac6eb9eb8b1fa2",
+      "rule_id": "2d0a177e8b5c00b20d1f3313218a8337e210c23382df4ed8308fc5ee848cd514",
       "lane": "exploit",
       "rule": {
         "market": "US",
@@ -2471,11 +2511,11 @@
             true
           ],
           [
-            "e_b5bce128026a",
+            "e_b656ac1c7a2d",
             true
           ],
           [
-            "e_b656ac1c7a2d",
+            "e_c7f371013304",
             true
           ]
         ],
@@ -2483,13 +2523,13 @@
       },
       "reason": "MISSED_EVENTS",
       "rows": 1262,
-      "lift": 12.415094339622643,
-      "recall": 0.03773584905660377,
+      "lift": null,
+      "recall": 0.0,
       "fpr": 0.0,
-      "stress_excess": 64.693837144
+      "stress_excess": null
     },
     {
-      "rule_id": "c2f497483f497ba0ae5d608a7e562394b11ed403aff564323ced0c86d2cc903e",
+      "rule_id": "7bb93e306d88b0307e1e72f47494888ce5a837f3d41d84583a17b76e7fe1df10",
       "lane": "exploit",
       "rule": {
         "market": "US",
@@ -2508,48 +2548,7 @@
             true
           ],
           [
-            "e_b505f28bfd1a",
-            true
-          ],
-          [
-            "e_b656ac1c7a2d",
-            true
-          ],
-          [
-            "e_f5dbb88608e5",
-            true
-          ]
-        ],
-        "operator": "all"
-      },
-      "reason": "DISCOVERY_PROMISING",
-      "rows": 1262,
-      "lift": 7.09433962264151,
-      "recall": 0.1509433962264151,
-      "fpr": 0.009917355371900827,
-      "stress_excess": 15.774633880189397
-    },
-    {
-      "rule_id": "1a3f76aac9c4d43064f68411d78099920f1ba42f726dae813986c65510d68ed6",
-      "lane": "exploit",
-      "rule": {
-        "market": "US",
-        "direction": "UP",
-        "terms": [
-          [
-            "e_1091fb0fc112",
-            true
-          ],
-          [
-            "e_5c5f92600323",
-            true
-          ],
-          [
-            "e_8aa2e2654db7",
-            true
-          ],
-          [
-            "e_94e6e9d2585d",
+            "e_9d07c6625d6b",
             true
           ],
           [
@@ -2565,13 +2564,13 @@
       },
       "reason": "DISCOVERY_PROMISING",
       "rows": 1262,
-      "lift": 6.685050798258345,
+      "lift": 7.900514579759863,
       "recall": 0.1320754716981132,
-      "fpr": 0.009917355371900827,
-      "stress_excess": 14.033192477208337
+      "fpr": 0.006611570247933884,
+      "stress_excess": 18.246766948260415
     },
     {
-      "rule_id": "8859a0ce27dca506eb754ca59e77793d53f48f93859da38f125b5f23d4b53eeb",
+      "rule_id": "2756472fd9376917188555458657038ffc102aff7867b5aa705add98208e892a",
       "lane": "exploit",
       "rule": {
         "market": "US",
@@ -2582,11 +2581,11 @@
             true
           ],
           [
-            "e_5c5f92600323",
+            "e_36196c18fa1d",
             true
           ],
           [
-            "e_92c66d38697c",
+            "e_5c5f92600323",
             true
           ],
           [
@@ -2612,16 +2611,12 @@
       "stress_excess": null
     },
     {
-      "rule_id": "fd0ae36c7e1e3179a86445f4771b5f00fadd0f216318341851d497b289b95636",
+      "rule_id": "eae15f84feb6e7aaf69c90b4e7708b263c2c27522f8ba61949c888890af274d6",
       "lane": "exploit",
       "rule": {
         "market": "US",
         "direction": "UP",
         "terms": [
-          [
-            "breakout",
-            true
-          ],
           [
             "e_1091fb0fc112",
             true
@@ -2632,6 +2627,10 @@
           ],
           [
             "e_94e6e9d2585d",
+            true
+          ],
+          [
+            "e_a32042f2a784",
             true
           ],
           [
@@ -2645,15 +2644,15 @@
         ],
         "operator": "all"
       },
-      "reason": "MISSED_EVENTS",
+      "reason": "DISCOVERY_PROMISING",
       "rows": 1262,
-      "lift": 12.415094339622643,
-      "recall": 0.03773584905660377,
-      "fpr": 0.0,
-      "stress_excess": 23.416643085
+      "lift": 7.2421383647798745,
+      "recall": 0.1320754716981132,
+      "fpr": 0.008264462809917356,
+      "stress_excess": 18.069440501779763
     },
     {
-      "rule_id": "a10062fe59f268c982be8bc91091a97261131b86642ca6e520d043d115b8c621",
+      "rule_id": "7ca71e74d91fb188859fad182a53a3facadea2f63dbe63bfc03c9badb0e0da26",
       "lane": "exploit",
       "rule": {
         "market": "US",
@@ -2668,6 +2667,10 @@
             true
           ],
           [
+            "e_5ca54b91942a",
+            true
+          ],
+          [
             "e_94e6e9d2585d",
             true
           ],
@@ -2677,24 +2680,20 @@
           ],
           [
             "e_b656ac1c7a2d",
-            true
-          ],
-          [
-            "e_fdb3fa97c1cc",
             true
           ]
         ],
         "operator": "all"
       },
-      "reason": "MISSED_EVENTS",
+      "reason": "DISCOVERY_PROMISING",
       "rows": 1262,
-      "lift": 0.0,
-      "recall": 0.0,
-      "fpr": 0.001652892561983471,
-      "stress_excess": -4.76719504
+      "lift": 4.828092243186583,
+      "recall": 0.1320754716981132,
+      "fpr": 0.01818181818181818,
+      "stress_excess": 14.617945205411706
     },
     {
-      "rule_id": "7cf003e54785fa84d68f0b9bda5c4ecc0dc2370833b4507052c2ef4b8b4e5c7a",
+      "rule_id": "b0967d6ef050da9d3aedb4c0d9909b8ea04386e3057070babae75dec02bc3d33",
       "lane": "exploit",
       "rule": {
         "market": "US",
@@ -2721,48 +2720,7 @@
             true
           ],
           [
-            "volume_high",
-            true
-          ]
-        ],
-        "operator": "all"
-      },
-      "reason": "MISSED_EVENTS",
-      "rows": 1262,
-      "lift": 5.406593406593406,
-      "recall": 0.057692307692307696,
-      "fpr": 0.006622516556291391,
-      "stress_excess": 7.794384400321428
-    },
-    {
-      "rule_id": "e9c1291130e493089855694ef0df30ddf5f934dd031c406a076cca8d6cde78ff",
-      "lane": "exploit",
-      "rule": {
-        "market": "US",
-        "direction": "UP",
-        "terms": [
-          [
-            "e_0dc739f77238",
-            true
-          ],
-          [
-            "e_1091fb0fc112",
-            true
-          ],
-          [
-            "e_5c5f92600323",
-            true
-          ],
-          [
-            "e_94e6e9d2585d",
-            true
-          ],
-          [
-            "e_a32042f2a784",
-            true
-          ],
-          [
-            "e_b656ac1c7a2d",
+            "e_cf9dc26ef822",
             true
           ]
         ],
@@ -2776,7 +2734,7 @@
       "stress_excess": 11.253271264110865
     },
     {
-      "rule_id": "18021c683bff3bd0fff9658f0a4f457964be0d8ef4e3baca289f99b3a510ddeb",
+      "rule_id": "010f7df3110d2aa6bc6cb765bcccd6b7da9ea010327f7988fec8e546f271df5c",
       "lane": "exploit",
       "rule": {
         "market": "US",
@@ -2791,11 +2749,11 @@
             true
           ],
           [
-            "e_8aa2e2654db7",
+            "e_94e6e9d2585d",
             true
           ],
           [
-            "e_94e6e9d2585d",
+            "e_a0c376f6aa4e",
             true
           ],
           [
@@ -2809,27 +2767,6 @@
         ],
         "operator": "all"
       },
-      "reason": "DISCOVERY_PROMISING",
-      "rows": 1262,
-      "lift": 4.345283018867924,
-      "recall": 0.1320754716981132,
-      "fpr": 0.021487603305785124,
-      "stress_excess": 10.830749096840986
-    },
-    {
-      "rule_id": "65426feb8f171fa39a88f36e51b2a5f2dacd77b2f868b659f89a596be3341128",
-      "lane": "explore",
-      "rule": {
-        "market": "US",
-        "direction": "DOWN",
-        "terms": [
-          [
-            "e_bc36c58e06f6",
-            true
-          ]
-        ],
-        "operator": "all"
-      },
       "reason": "MISSED_EVENTS",
       "rows": 1262,
       "lift": null,
@@ -2838,511 +2775,96 @@
       "stress_excess": null
     },
     {
-      "rule_id": "ae3a5bf5805f734b414eb73d9aeed2c5d62d39fd9f712aeb3dc670f79670f0e0",
-      "lane": "explore",
+      "rule_id": "b87d700de74af3f7e1201d444967bef86ace62a9b814db05f24b4acde13049cc",
+      "lane": "exploit",
       "rule": {
         "market": "US",
         "direction": "UP",
         "terms": [
           [
-            "e_59f84190a976",
-            true
-          ]
-        ],
-        "operator": "all"
-      },
-      "reason": "FALSE_ALARMS",
-      "rows": 1262,
-      "lift": 1.0391672492814419,
-      "recall": 0.5047619047619047,
-      "fpr": 0.4840103716508211,
-      "stress_excess": -0.42108242345566044
-    },
-    {
-      "rule_id": "4bab18b79c49659ac8b6974523dbdb0613af1a7560b308416acd7bd9dc116a95",
-      "lane": "explore",
-      "rule": {
-        "market": "US",
-        "direction": "UP",
-        "terms": [
-          [
-            "e_751c80d98fde",
-            true
-          ]
-        ],
-        "operator": "all"
-      },
-      "reason": "MISSED_EVENTS",
-      "rows": 1262,
-      "lift": 1.3736054421768709,
-      "recall": 0.0380952380952381,
-      "fpr": 0.02679343128781331,
-      "stress_excess": 0.6164936365168973
-    },
-    {
-      "rule_id": "3b6e5832f8d20c79370bc4b18b3b99e801b0fcf3987f23bcef9eb3dce121620a",
-      "lane": "explore",
-      "rule": {
-        "market": "US",
-        "direction": "UP",
-        "terms": [
-          [
-            "e_c81a132b99c6",
-            true
-          ]
-        ],
-        "operator": "all"
-      },
-      "reason": "FALSE_ALARMS",
-      "rows": 1262,
-      "lift": 0.9164083228599359,
-      "recall": 0.49523809523809526,
-      "fpr": 0.5445116681071738,
-      "stress_excess": 0.5700645415304738
-    },
-    {
-      "rule_id": "dc1b1559c095c6ec020534360dbd5a67fe276342091a12fe98771d7008ac6dc2",
-      "lane": "explore",
-      "rule": {
-        "market": "US",
-        "direction": "UP",
-        "terms": [
-          [
-            "quiet",
-            true
-          ]
-        ],
-        "operator": "all"
-      },
-      "reason": "FALSE_ALARMS",
-      "rows": 1262,
-      "lift": 0.4995692164396321,
-      "recall": 0.1619047619047619,
-      "fpr": 0.3388072601555748,
-      "stress_excess": -1.7715540038309314
-    },
-    {
-      "rule_id": "cc62d0fafc645dc2c47a179001a3e63a8cbd420bd780a702208857eadc71ff8f",
-      "lane": "explore",
-      "rule": {
-        "market": "US",
-        "direction": "DOWN",
-        "terms": [
-          [
-            "breakdown",
-            true
-          ]
-        ],
-        "operator": "all"
-      },
-      "reason": "MISSED_EVENTS",
-      "rows": 1262,
-      "lift": 1.4267214799588899,
-      "recall": 0.07913669064748201,
-      "fpr": 0.05253784505788068,
-      "stress_excess": 0.13952661132214195
-    },
-    {
-      "rule_id": "e384560c77a35fb7f901b92cdeff63685f270437967375e1a74619c52b655564",
-      "lane": "explore",
-      "rule": {
-        "market": "US",
-        "direction": "DOWN",
-        "terms": [
-          [
-            "e_adca2b2f2fe9",
-            true
-          ]
-        ],
-        "operator": "all"
-      },
-      "reason": "MISSED_EVENTS",
-      "rows": 1262,
-      "lift": 1.0053333333333332,
-      "recall": 0.008,
-      "fpr": 0.007952286282306162,
-      "stress_excess": 3.682979701987495
-    },
-    {
-      "rule_id": "e00cda7b2246bc15fe91c8df33769147e9bcfa57c35f49c1628f1b93c1a254c4",
-      "lane": "synthesis",
-      "rule": {
-        "market": "US",
-        "direction": "UP",
-        "terms": [
-          [
-            "e_10b4091715a4",
-            false
-          ],
-          [
-            "e_bc36c58e06f6",
-            false
-          ]
-        ],
-        "operator": "any"
-      },
-      "reason": "FALSE_ALARMS",
-      "rows": 1262,
-      "lift": 1.0,
-      "recall": 1.0,
-      "fpr": 1.0,
-      "stress_excess": null
-    },
-    {
-      "rule_id": "2fe15c04699bb8cd5e97f17fdc3dd83ed9b638721570fd7c84bd37f1d1a863bd",
-      "lane": "synthesis",
-      "rule": {
-        "market": "US",
-        "direction": "DOWN",
-        "terms": [
-          [
-            "e_5eb51409791a",
+            "e_1091fb0fc112",
             true
           ],
           [
-            "e_b8b04a369cbe",
-            false
-          ]
-        ],
-        "operator": "any"
-      },
-      "reason": "FALSE_ALARMS",
-      "rows": 1262,
-      "lift": 1.015427435387674,
-      "recall": 0.904,
-      "fpr": 0.8885572139303483,
-      "stress_excess": 4.737627160592643
-    },
-    {
-      "rule_id": "81c9f39b4aea582dcaa39d4092bf1f3491dffb8f214de71c569744cc92da5aa4",
-      "lane": "synthesis",
-      "rule": {
-        "market": "US",
-        "direction": "UP",
-        "terms": [
-          [
-            "e_10f8cb1eadf3",
-            false
-          ],
-          [
-            "e_91804982b338",
-            false
-          ]
-        ],
-        "operator": "any"
-      },
-      "reason": "FALSE_ALARMS",
-      "rows": 1262,
-      "lift": 0.9477385219320703,
-      "recall": 0.6285714285714286,
-      "fpr": 0.6663785652549697,
-      "stress_excess": -1.469994232263555
-    },
-    {
-      "rule_id": "8c8664dd91e918d68169e0f9b24b6a1e79004feb97b862195f97b649afd3fb8a",
-      "lane": "synthesis",
-      "rule": {
-        "market": "US",
-        "direction": "DOWN",
-        "terms": [
-          [
-            "e_e4b7b9759b21",
+            "e_5c5f92600323",
             true
           ],
-          [
-            "volume_z2",
-            false
-          ]
-        ],
-        "operator": "all"
-      },
-      "reason": "FALSE_ALARMS",
-      "rows": 1262,
-      "lift": 0.837725829311613,
-      "recall": 0.26618705035971224,
-      "fpr": 0.3241317898486198,
-      "stress_excess": -0.8076277353513162
-    },
-    {
-      "rule_id": "a6e0223210df1f45d4b7b05c7578513fe96b108e66af0b7adb944376cb5f83ce",
-      "lane": "synthesis",
-      "rule": {
-        "market": "US",
-        "direction": "DOWN",
-        "terms": [
-          [
-            "e_1394aa203636",
-            true
-          ],
-          [
-            "e_88e5fe4ccffe",
-            true
-          ]
-        ],
-        "operator": "any"
-      },
-      "reason": "FALSE_ALARMS",
-      "rows": 1262,
-      "lift": 1.0547066298856274,
-      "recall": 0.6103896103896104,
-      "fpr": 0.5749613601236476,
-      "stress_excess": 0.638317546693422
-    },
-    {
-      "rule_id": "ec4f18b9bdde6fe318b14ff8ef8aa4946f812087cc8f5aa144af95595a865c8c",
-      "lane": "synthesis",
-      "rule": {
-        "market": "US",
-        "direction": "UP",
-        "terms": [
-          [
-            "e_7e193fc6eec1",
-            true
-          ],
-          [
-            "e_eee8f546836d",
-            true
-          ]
-        ],
-        "operator": "all"
-      },
-      "reason": "FALSE_ALARMS",
-      "rows": 1262,
-      "lift": 1.4504411001556825,
-      "recall": 0.1595744680851064,
-      "fpr": 0.10546875,
-      "stress_excess": 4.629346073667483
-    },
-    {
-      "rule_id": "eb3d29d4191676060c9c606833c548228efbecc2ef4ecd6b395a336de6821162",
-      "lane": "synthesis",
-      "rule": {
-        "market": "US",
-        "direction": "UP",
-        "terms": [
-          [
-            "e_751c80d98fde",
-            true
-          ],
-          [
-            "e_91804982b338",
-            false
-          ]
-        ],
-        "operator": "any"
-      },
-      "reason": "COST_OR_CONTROL_FAILURE",
-      "rows": 1262,
-      "lift": 1.6297013720742535,
-      "recall": 0.22857142857142856,
-      "fpr": 0.13223854796888504,
-      "stress_excess": 0.7685081750509661
-    },
-    {
-      "rule_id": "e7842c0220e8f9e7946795d36499ff9d14c75ab86af39c2f062f522b0523dbdd",
-      "lane": "synthesis",
-      "rule": {
-        "market": "US",
-        "direction": "DOWN",
-        "terms": [
           [
             "e_94e6e9d2585d",
             true
           ],
           [
-            "e_b1dac1e3e95f",
-            false
-          ]
-        ],
-        "operator": "any"
-      },
-      "reason": "FALSE_ALARMS",
-      "rows": 1262,
-      "lift": 1.001202503905328,
-      "recall": 0.9504950495049505,
-      "fpr": 0.9492140266021766,
-      "stress_excess": 1.42771578893383
-    },
-    {
-      "rule_id": "523cf5fc8d0d1856fc67b4ca153b1744f84d8ace6e0959123099e890d61e9c41",
-      "lane": "synthesis",
-      "rule": {
-        "market": "US",
-        "direction": "UP",
-        "terms": [
-          [
-            "e_a0c376f6aa4e",
-            false
+            "e_a32042f2a784",
+            true
           ],
           [
-            "e_f5dbb88608e5",
+            "e_b656ac1c7a2d",
+            true
+          ],
+          [
+            "e_cb301b9918b1",
             true
           ]
         ],
         "operator": "all"
       },
-      "reason": "FALSE_ALARMS",
+      "reason": "DISCOVERY_PROMISING",
       "rows": 1262,
-      "lift": 1.668145519077196,
-      "recall": 0.5714285714285714,
-      "fpr": 0.32413793103448274,
-      "stress_excess": 1.1194293544177802
+      "lift": 4.138364779874213,
+      "recall": 0.11320754716981132,
+      "fpr": 0.019834710743801654,
+      "stress_excess": 10.375707283710318
     },
     {
-      "rule_id": "b35ea4acaa02520a499915a6e0fa2f21de579496e03f490df1b7d58f86a79546",
-      "lane": "missed",
+      "rule_id": "b112c26faea5041a383483ca880486a071fbdeb819c7987ffbbfb68606bb106c",
+      "lane": "exploit",
       "rule": {
         "market": "US",
         "direction": "UP",
         "terms": [
           [
-            "compression",
+            "e_1091fb0fc112",
             true
           ],
           [
-            "e_d49b5d53c359",
-            true
-          ]
-        ],
-        "operator": "any"
-      },
-      "reason": "FALSE_ALARMS",
-      "rows": 1262,
-      "lift": 0.9119822485207101,
-      "recall": 0.17307692307692307,
-      "fpr": 0.1913197519929141,
-      "stress_excess": -0.8674742520288917
-    },
-    {
-      "rule_id": "5888026a78e38869d437c21974c0799a26296ec6c396a491a8696f23ec2a50f4",
-      "lane": "missed",
-      "rule": {
-        "market": "US",
-        "direction": "UP",
-        "terms": [
-          [
-            "e_d49b5d53c359",
+            "e_5c5f92600323",
             true
           ],
           [
-            "e_fddb1732af80",
-            true
-          ]
-        ],
-        "operator": "any"
-      },
-      "reason": "FALSE_ALARMS",
-      "rows": 1262,
-      "lift": 1.200980392156863,
-      "recall": 0.4117647058823529,
-      "fpr": 0.3365983971504898,
-      "stress_excess": 1.6161621768896977
-    },
-    {
-      "rule_id": "8462543594479f72c6d9ae49dcaa79c2d71ec9646cf452c6d03832aaf8751148",
-      "lane": "missed",
-      "rule": {
-        "market": "US",
-        "direction": "UP",
-        "terms": [
-          [
-            "e_c81a132b99c6",
+            "e_94e6e9d2585d",
             true
           ],
           [
-            "e_d49b5d53c359",
-            true
-          ]
-        ],
-        "operator": "any"
-      },
-      "reason": "FALSE_ALARMS",
-      "rows": 1262,
-      "lift": 0.9008498583569406,
-      "recall": 0.5047619047619047,
-      "fpr": 0.5653679653679654,
-      "stress_excess": 0.3495528502135267
-    },
-    {
-      "rule_id": "3bfa5fcf4d8b4fc66c715e84cb0e8b66fce3ec9a8d9a6283099879a3811d164f",
-      "lane": "missed",
-      "rule": {
-        "market": "US",
-        "direction": "UP",
-        "terms": [
-          [
-            "e_d49b5d53c359",
+            "e_a32042f2a784",
             true
           ],
           [
-            "volume_high",
-            true
-          ]
-        ],
-        "operator": "any"
-      },
-      "reason": "FALSE_ALARMS",
-      "rows": 1262,
-      "lift": 1.2372421572840566,
-      "recall": 0.3557692307692308,
-      "fpr": 0.2813321647677476,
-      "stress_excess": 0.36049436684902847
-    },
-    {
-      "rule_id": "d0e916dda64d1f926a6586a21ee55da368afea460eddd2e6176e6df610dd9ded",
-      "lane": "missed",
-      "rule": {
-        "market": "US",
-        "direction": "UP",
-        "terms": [
-          [
-            "e_88e5fe4ccffe",
+            "e_b656ac1c7a2d",
             true
           ],
           [
-            "e_d49b5d53c359",
+            "e_caf8db42c76e",
             true
-          ]
-        ],
-        "operator": "any"
-      },
-      "reason": "FALSE_ALARMS",
-      "rows": 1262,
-      "lift": 0.6558919022154316,
-      "recall": 0.3392857142857143,
-      "fpr": 0.5322338830584707,
-      "stress_excess": -0.6839701470166899
-    },
-    {
-      "rule_id": "695644f347d53ba4eef63f57aeee5b99f8d3a09eb301065b1797b82f6f8cb88a",
-      "lane": "reverse",
-      "rule": {
-        "market": "US",
-        "direction": "UP",
-        "terms": [
-          [
-            "e_d49b5d53c359",
-            false
           ]
         ],
         "operator": "all"
       },
-      "reason": "FALSE_ALARMS",
+      "reason": "DISCOVERY_PROMISING",
       "rows": 1262,
-      "lift": 1.0232558139534884,
-      "recall": 0.9428571428571428,
-      "fpr": 0.9194805194805195,
-      "stress_excess": 1.0869300184856237
+      "lift": 4.345283018867924,
+      "recall": 0.1320754716981132,
+      "fpr": 0.021487603305785124,
+      "stress_excess": 10.795117855412416
     },
     {
-      "rule_id": "d9cdf0232dc48ccfeb91ffa9d6852639bbba6f173fcfdf64edece6ef2c048df4",
-      "lane": "reverse",
+      "rule_id": "b8b29570ba7f21a249373e794f4b8ad75a847076649e81942ea53ae5443b8558",
+      "lane": "explore",
       "rule": {
         "market": "US",
-        "direction": "UP",
+        "direction": "DOWN",
         "terms": [
           [
-            "e_50b349299df1",
+            "e_fdb3fa97c1cc",
             true
           ]
         ],
@@ -3350,20 +2872,200 @@
       },
       "reason": "MISSED_EVENTS",
       "rows": 1262,
-      "lift": null,
-      "recall": 0.0,
-      "fpr": 0.0,
-      "stress_excess": null
+      "lift": 1.8158273381294965,
+      "recall": 0.007194244604316547,
+      "fpr": 0.003561887800534283,
+      "stress_excess": 13.686700350625
     },
     {
-      "rule_id": "759e4a93b3560dafc2cce46456d7662fd8c2d7041d5a3ea941dff42180a0b8f2",
-      "lane": "reverse",
+      "rule_id": "0feecfcf83648844e0c6fd7fc3367c291957b0b6867db5d8b23b133a09d7fe0a",
+      "lane": "explore",
       "rule": {
         "market": "US",
         "direction": "DOWN",
         "terms": [
           [
-            "e_50b349299df1",
+            "e_d41bbbf00db3",
+            true
+          ]
+        ],
+        "operator": "all"
+      },
+      "reason": "MISSED_EVENTS",
+      "rows": 1262,
+      "lift": 0.8906644238856182,
+      "recall": 0.034482758620689655,
+      "fpr": 0.03923647932131495,
+      "stress_excess": 0.6616966142299043
+    },
+    {
+      "rule_id": "aee46c471d82ba7c49d90ac3fded7af767f2065f7f6e1be7ee98f3d0acfc3fa9",
+      "lane": "explore",
+      "rule": {
+        "market": "US",
+        "direction": "UP",
+        "terms": [
+          [
+            "e_15e565bb816d",
+            true
+          ]
+        ],
+        "operator": "all"
+      },
+      "reason": "FALSE_ALARMS",
+      "rows": 1262,
+      "lift": 1.1640724086244667,
+      "recall": 0.38095238095238093,
+      "fpr": 0.32238547968885045,
+      "stress_excess": 0.1424899205420838
+    },
+    {
+      "rule_id": "cb613da96a76d93aea75a5e291cc7860cc0e431c7d33a0adfd2fa0748e2f3042",
+      "lane": "explore",
+      "rule": {
+        "market": "US",
+        "direction": "UP",
+        "terms": [
+          [
+            "e_fddb1732af80",
+            true
+          ]
+        ],
+        "operator": "all"
+      },
+      "reason": "FALSE_ALARMS",
+      "rows": 1262,
+      "lift": 1.310466644758462,
+      "recall": 0.38235294117647056,
+      "fpr": 0.28355555555555556,
+      "stress_excess": 2.147443726087678
+    },
+    {
+      "rule_id": "624f2d94ad8b6ef7c24d30ca6a19327d66f82877a6bcfcaed5aaeccd30756ca9",
+      "lane": "explore",
+      "rule": {
+        "market": "US",
+        "direction": "UP",
+        "terms": [
+          [
+            "e_b9652f3135f4",
+            true
+          ]
+        ],
+        "operator": "all"
+      },
+      "reason": "FALSE_ALARMS",
+      "rows": 1262,
+      "lift": 1.1711851513768448,
+      "recall": 0.580952380952381,
+      "fpr": 0.48833189282627487,
+      "stress_excess": -0.3657988820004433
+    },
+    {
+      "rule_id": "730fc9c4db89cb9e0dfdac7d7743d78b165b9c133a0aafc208d8acade127c2a0",
+      "lane": "explore",
+      "rule": {
+        "market": "US",
+        "direction": "UP",
+        "terms": [
+          [
+            "volume_high",
+            true
+          ]
+        ],
+        "operator": "all"
+      },
+      "reason": "FALSE_ALARMS",
+      "rows": 1262,
+      "lift": 1.3402216427640157,
+      "recall": 0.3173076923076923,
+      "fpr": 0.22942206654991243,
+      "stress_excess": 0.6493956986931682
+    },
+    {
+      "rule_id": "c8e51c01bc8a6b4c0df0989bcd6c99b513190d209937cc9b31f3464009fbabff",
+      "lane": "explore",
+      "rule": {
+        "market": "US",
+        "direction": "UP",
+        "terms": [
+          [
+            "e_d41bbbf00db3",
+            true
+          ]
+        ],
+        "operator": "all"
+      },
+      "reason": "MISSED_EVENTS",
+      "rows": 1262,
+      "lift": 1.7412989860235681,
+      "recall": 0.06741573033707865,
+      "fpr": 0.03608247422680412,
+      "stress_excess": -0.6616966142299041
+    },
+    {
+      "rule_id": "90ca02720fb6aa81617f8062c9fae102dc66524582602cadbd72949f3786ca77",
+      "lane": "synthesis",
+      "rule": {
+        "market": "US",
+        "direction": "UP",
+        "terms": [
+          [
+            "e_4b00e0eb1aeb",
+            true
+          ],
+          [
+            "e_92c66d38697c",
+            true
+          ]
+        ],
+        "operator": "any"
+      },
+      "reason": "FALSE_ALARMS",
+      "rows": 1262,
+      "lift": 1.1631336405529955,
+      "recall": 0.4857142857142857,
+      "fpr": 0.41140881590319794,
+      "stress_excess": 1.058594513579981
+    },
+    {
+      "rule_id": "6e81277734ba57ee95ba3057fd50ce98677959886555a7d42fe7a00052caa221",
+      "lane": "synthesis",
+      "rule": {
+        "market": "US",
+        "direction": "DOWN",
+        "terms": [
+          [
+            "e_751c80d98fde",
+            false
+          ],
+          [
+            "e_9ae7d5d05344",
+            true
+          ]
+        ],
+        "operator": "any"
+      },
+      "reason": "FALSE_ALARMS",
+      "rows": 1262,
+      "lift": 1.010654657966486,
+      "recall": 0.9925925925925926,
+      "fpr": 0.9808394160583942,
+      "stress_excess": 3.710386580099472
+    },
+    {
+      "rule_id": "c9b8752c86327da4923f1d8f68e76d1d6eda27ce1a8cb3ab8749979483735156",
+      "lane": "synthesis",
+      "rule": {
+        "market": "US",
+        "direction": "UP",
+        "terms": [
+          [
+            "e_536726224c37",
+            false
+          ],
+          [
+            "e_e5b8244c53d2",
             false
           ]
         ],
@@ -3371,13 +3073,13 @@
       },
       "reason": "FALSE_ALARMS",
       "rows": 1262,
-      "lift": 1.0,
-      "recall": 1.0,
-      "fpr": 1.0,
-      "stress_excess": null
+      "lift": 0.8618011096884337,
+      "recall": 0.5333333333333333,
+      "fpr": 0.6266205704407951,
+      "stress_excess": -0.6647145315899369
     },
     {
-      "rule_id": "bfc1934beb5f1285cbe529357cada5a61bfebf2a6da7b45d4a2112d78c419f16",
+      "rule_id": "9128fa4b3163eaa191e1baeba16808a588402b5945c5aaa1c559ca155ebe2107",
       "lane": "synthesis",
       "rule": {
         "market": "US",
@@ -3385,35 +3087,85 @@
         "terms": [
           [
             "e_350029bf0bcb",
-            true
+            false
           ],
           [
-            "e_8aa2e2654db7",
-            true
+            "e_ef18fb6826d9",
+            false
           ]
         ],
         "operator": "any"
       },
       "reason": "FALSE_ALARMS",
       "rows": 1262,
-      "lift": 0.9520095034849615,
-      "recall": 0.6141732283464567,
-      "fpr": 0.648936170212766,
-      "stress_excess": -1.8420649730584004
+      "lift": 0.9909758768057076,
+      "recall": 0.9782608695652174,
+      "fpr": 0.9882777276825969,
+      "stress_excess": -7.949956325060185
     },
     {
-      "rule_id": "b4ffd6ad19dd628c35f01bbf04151e1b626bfefef63c2edbcc44913c9eb47525",
+      "rule_id": "50bd082e6c864feb0d5d5d251e1d3dc97408c2bdffa7da428e9c1500c448b320",
+      "lane": "synthesis",
+      "rule": {
+        "market": "US",
+        "direction": "DOWN",
+        "terms": [
+          [
+            "e_4b00e0eb1aeb",
+            true
+          ],
+          [
+            "e_8502a2a2b7aa",
+            true
+          ]
+        ],
+        "operator": "all"
+      },
+      "reason": "FALSE_ALARMS",
+      "rows": 1262,
+      "lift": 1.0027703210565875,
+      "recall": 0.26618705035971224,
+      "fpr": 0.2653606411398041,
+      "stress_excess": -0.09792558479414361
+    },
+    {
+      "rule_id": "43a8e80b389d4ad4cd0316bfb2762207405cc12c50ced0bcc893654f395953e7",
       "lane": "synthesis",
       "rule": {
         "market": "US",
         "direction": "UP",
         "terms": [
           [
-            "e_f5fada13be32",
-            false
+            "e_3a0a6db267d8",
+            true
           ],
           [
             "e_f77365b1b601",
+            true
+          ]
+        ],
+        "operator": "any"
+      },
+      "reason": "FALSE_ALARMS",
+      "rows": 1262,
+      "lift": 1.0071661778540204,
+      "recall": 0.8725490196078431,
+      "fpr": 0.8657777777777778,
+      "stress_excess": -1.2688848674657993
+    },
+    {
+      "rule_id": "410eb659d8853f7c24eaad2d9c3e7d3ac87deceafbf85664cb815a46d265f2c8",
+      "lane": "synthesis",
+      "rule": {
+        "market": "US",
+        "direction": "UP",
+        "terms": [
+          [
+            "e_b505f28bfd1a",
+            true
+          ],
+          [
+            "e_cf9dc26ef822",
             false
           ]
         ],
@@ -3421,18 +3173,362 @@
       },
       "reason": "FALSE_ALARMS",
       "rows": 1262,
-      "lift": 1.023809523809524,
-      "recall": 0.8431372549019608,
-      "fpr": 0.82174688057041,
-      "stress_excess": 0.002544600698727894
+      "lift": 0.8983791481104022,
+      "recall": 0.7951807228915663,
+      "fpr": 0.8934977578475336,
+      "stress_excess": -2.5809396577606214
+    },
+    {
+      "rule_id": "53742eecf47e39b77c54d61331c8986be59d66c10ead262a0187368a967b347e",
+      "lane": "synthesis",
+      "rule": {
+        "market": "US",
+        "direction": "DOWN",
+        "terms": [
+          [
+            "e_9ae7d5d05344",
+            false
+          ],
+          [
+            "e_be80945ef769",
+            true
+          ]
+        ],
+        "operator": "all"
+      },
+      "reason": "FALSE_ALARMS",
+      "rows": 1262,
+      "lift": 0.9700551615445232,
+      "recall": 0.14814814814814814,
+      "fpr": 0.15328467153284672,
+      "stress_excess": -2.7478127124975047
+    },
+    {
+      "rule_id": "fcbbdd9a7875f32114f990b5522effef7e6913cedbd27ee023a1619896619cec",
+      "lane": "synthesis",
+      "rule": {
+        "market": "US",
+        "direction": "UP",
+        "terms": [
+          [
+            "e_1091fb0fc112",
+            true
+          ],
+          [
+            "e_7a0a2497007c",
+            false
+          ]
+        ],
+        "operator": "any"
+      },
+      "reason": "FALSE_ALARMS",
+      "rows": 1262,
+      "lift": 0.9894837476099426,
+      "recall": 0.9574468085106383,
+      "fpr": 0.9685916919959473,
+      "stress_excess": 1.646734289245511
+    },
+    {
+      "rule_id": "3f5ea6eb0737c020f2cad30671374c6d5d2b0dbd1a1b516ae4dd69f5dfc12310",
+      "lane": "missed",
+      "rule": {
+        "market": "US",
+        "direction": "DOWN",
+        "terms": [
+          [
+            "e_1476938efa9f",
+            true
+          ],
+          [
+            "e_5c5f92600323",
+            true
+          ],
+          [
+            "e_7a0a2497007c",
+            true
+          ],
+          [
+            "e_b656ac1c7a2d",
+            true
+          ]
+        ],
+        "operator": "any"
+      },
+      "reason": "FALSE_ALARMS",
+      "rows": 1262,
+      "lift": 0.9991068238656663,
+      "recall": 0.4722222222222222,
+      "fpr": 0.4726962457337884,
+      "stress_excess": -0.42281808552867955
+    },
+    {
+      "rule_id": "e622e7928115c244291e6796c9fbba72720fd6c198d0ce7d93c8c04498c2f78d",
+      "lane": "missed",
+      "rule": {
+        "market": "US",
+        "direction": "DOWN",
+        "terms": [
+          [
+            "e_5c5f92600323",
+            true
+          ],
+          [
+            "e_7a0a2497007c",
+            true
+          ],
+          [
+            "e_92c66d38697c",
+            true
+          ],
+          [
+            "e_b656ac1c7a2d",
+            true
+          ]
+        ],
+        "operator": "any"
+      },
+      "reason": "FALSE_ALARMS",
+      "rows": 1262,
+      "lift": 0.9823561346362649,
+      "recall": 0.4583333333333333,
+      "fpr": 0.46757679180887374,
+      "stress_excess": -1.1464548988327983
+    },
+    {
+      "rule_id": "9c10bb04aa08b23446a81a547494957586ef34ea03b6783bb4bacdaf6e600b7a",
+      "lane": "missed",
+      "rule": {
+        "market": "US",
+        "direction": "DOWN",
+        "terms": [
+          [
+            "e_5c5f92600323",
+            true
+          ],
+          [
+            "e_7a0a2497007c",
+            true
+          ],
+          [
+            "e_98eded9e32d5",
+            true
+          ],
+          [
+            "e_b656ac1c7a2d",
+            true
+          ]
+        ],
+        "operator": "any"
+      },
+      "reason": "FALSE_ALARMS",
+      "rows": 1262,
+      "lift": 0.9873673925181462,
+      "recall": 0.5972222222222222,
+      "fpr": 0.60580204778157,
+      "stress_excess": 0.7952503497377977
+    },
+    {
+      "rule_id": "e7852943b31bbc36799ec6fa33816a29934c26d35313a5bad313afdce93290bb",
+      "lane": "missed",
+      "rule": {
+        "market": "US",
+        "direction": "DOWN",
+        "terms": [
+          [
+            "e_3d72ab2849a4",
+            true
+          ],
+          [
+            "e_5c5f92600323",
+            true
+          ],
+          [
+            "e_7a0a2497007c",
+            true
+          ],
+          [
+            "e_b656ac1c7a2d",
+            true
+          ]
+        ],
+        "operator": "any"
+      },
+      "reason": "FALSE_ALARMS",
+      "rows": 1262,
+      "lift": 1.0684295987009973,
+      "recall": 0.7777777777777778,
+      "fpr": 0.7218430034129693,
+      "stress_excess": 1.170691601786449
+    },
+    {
+      "rule_id": "ffd43296b523ec7c62d59752145532093c9feb4a7835213df5ed284f23509cc4",
+      "lane": "missed",
+      "rule": {
+        "market": "US",
+        "direction": "DOWN",
+        "terms": [
+          [
+            "e_5c5f92600323",
+            true
+          ],
+          [
+            "e_7a0a2497007c",
+            true
+          ],
+          [
+            "e_adca2b2f2fe9",
+            true
+          ],
+          [
+            "e_b656ac1c7a2d",
+            true
+          ]
+        ],
+        "operator": "any"
+      },
+      "reason": "FALSE_ALARMS",
+      "rows": 1262,
+      "lift": 0.9683590875643856,
+      "recall": 0.4444444444444444,
+      "fpr": 0.46075085324232085,
+      "stress_excess": -0.6601861238503788
+    },
+    {
+      "rule_id": "97072217d0e57c31e084ae59ea96a1a78b2ac9e5b917a5717805905f5d893ab2",
+      "lane": "reverse",
+      "rule": {
+        "market": "US",
+        "direction": "DOWN",
+        "terms": [
+          [
+            "e_0bd673c09908",
+            true
+          ],
+          [
+            "e_5c5f92600323",
+            true
+          ],
+          [
+            "e_b656ac1c7a2d",
+            true
+          ],
+          [
+            "e_fddb1732af80",
+            true
+          ]
+        ],
+        "operator": "all"
+      },
+      "reason": "MISSED_EVENTS",
+      "rows": 1262,
+      "lift": 0.0,
+      "recall": 0.0,
+      "fpr": 0.006825938566552901,
+      "stress_excess": -12.79739728386111
+    },
+    {
+      "rule_id": "4b17d77296cd3cea8391606a20983b2bb4a6b6664f4e83a197597c1fdb90bc6d",
+      "lane": "reverse",
+      "rule": {
+        "market": "US",
+        "direction": "UP",
+        "terms": [
+          [
+            "e_64999ccc6bb7",
+            true
+          ],
+          [
+            "e_6807e9e9ec94",
+            true
+          ]
+        ],
+        "operator": "all"
+      },
+      "reason": "FALSE_ALARMS",
+      "rows": 1262,
+      "lift": 1.0298480353575106,
+      "recall": 0.42168674698795183,
+      "fpr": 0.40832395950506184,
+      "stress_excess": 0.6644441498073408
+    },
+    {
+      "rule_id": "f2feabb5deaff4dd23588689093ce7358693c1449dc90526531116e759436137",
+      "lane": "reverse",
+      "rule": {
+        "market": "US",
+        "direction": "DOWN",
+        "terms": [
+          [
+            "e_e5b8244c53d2",
+            true
+          ]
+        ],
+        "operator": "all"
+      },
+      "reason": "FALSE_ALARMS",
+      "rows": 1262,
+      "lift": 0.8870420904655586,
+      "recall": 0.2446043165467626,
+      "fpr": 0.27960819234194123,
+      "stress_excess": -1.0626409580524834
+    },
+    {
+      "rule_id": "1655bc7283ffeae87f3f2915e0d485d9b109694dbc2f41985a96588b0aeb7c35",
+      "lane": "synthesis",
+      "rule": {
+        "market": "US",
+        "direction": "DOWN",
+        "terms": [
+          [
+            "e_018a7acf7548",
+            true
+          ],
+          [
+            "e_195d4312dc37",
+            false
+          ]
+        ],
+        "operator": "all"
+      },
+      "reason": "FALSE_ALARMS",
+      "rows": 1262,
+      "lift": 0.8535688005886682,
+      "recall": 0.2222222222222222,
+      "fpr": 0.26499032882011603,
+      "stress_excess": -1.6318248262848383
+    },
+    {
+      "rule_id": "806080940bf3e278d0196ade6f3a4a3b89dcfc391a3d4dabb15aee8c77494ad1",
+      "lane": "synthesis",
+      "rule": {
+        "market": "US",
+        "direction": "UP",
+        "terms": [
+          [
+            "breakout",
+            true
+          ],
+          [
+            "e_1394aa203636",
+            false
+          ]
+        ],
+        "operator": "all"
+      },
+      "reason": "MISSED_EVENTS",
+      "rows": 1262,
+      "lift": 3.0047619047619047,
+      "recall": 0.009523809523809525,
+      "fpr": 0.0025929127052722557,
+      "stress_excess": 9.382853319833334
     }
   ],
   "rule_statuses": {
-    "INSUFFICIENT_EVIDENCE": 314,
-    "FALSE_ALARMS": 524,
-    "MISSED_EVENTS": 280,
+    "INSUFFICIENT_EVIDENCE": 349,
+    "FALSE_ALARMS": 564,
+    "MISSED_EVENTS": 306,
     "COST_OR_CONTROL_FAILURE": 20,
-    "DISCOVERY_PROMISING": 42
+    "DISCOVERY_PROMISING": 48
   },
   "event_audits": [
     {
@@ -3440,10 +3536,10 @@
       "direction": "UP",
       "rule_id": "41c0082ad4a405586b1ff06d0ba411ad21fa4b832eab38a759e50a24840415fe",
       "counts": {
-        "UNKNOWN": 5297,
-        "FALSE_ALARM": 5,
-        "MISSED": 4,
-        "LATE": 1
+        "UNKNOWN": 5334,
+        "MISSED": 8,
+        "FALSE_ALARM": 6,
+        "LATE": 2
       },
       "examples": {
         "UNKNOWN": [
@@ -3496,6 +3592,48 @@
             "symbol": "BANUSDT",
             "anchor": "2026-11-29T13:30:00+00:00",
             "id": "991e34ccff4072863fa8cd0f6d1750993d2211187dea2c3f877f50b3146c17d8"
+          }
+        ],
+        "MISSED": [
+          {
+            "symbol": "LABUSDT",
+            "anchor": "2026-11-28T12:00:00+00:00",
+            "id": "7a885231687a1459f4b1b377fb92e6da58a2de6fd44a63614eb6a49a54b73b3c"
+          },
+          {
+            "symbol": "ICNTUSDT",
+            "anchor": "2026-11-29T04:00:00+00:00",
+            "id": "2c341e1f311b3503e17ffc465da93ebd3e0fa31f5a580a3be8e45e5c3efbafe0"
+          },
+          {
+            "symbol": "FIGHTUSDT",
+            "anchor": "2026-11-29T12:00:00+00:00",
+            "id": "06d0cfd4d779da69ff3f9a08456b95332c0536b33f97c9557178f3c8a0894edf"
+          },
+          {
+            "symbol": "MELANIAUSDT",
+            "anchor": "2026-11-29T12:00:00+00:00",
+            "id": "368e3b46bb8e73f2096f302fee85917fc80988e2ac5bc5f25c7cacd0a09a664c"
+          },
+          {
+            "symbol": "CVCUSDT",
+            "anchor": "2026-11-29T12:00:00+00:00",
+            "id": "546b7202ebf196b2a7069ca1058850f4b1d274c990b1817384f5aa2a88a24e6e"
+          },
+          {
+            "symbol": "LYNUSDT",
+            "anchor": "2026-11-29T12:00:00+00:00",
+            "id": "a5962f09a65d830285d65b29f11b0d0f869ce4187ccaa0cde510b8151120062c"
+          },
+          {
+            "symbol": "ICNTUSDT",
+            "anchor": "2026-11-29T12:00:00+00:00",
+            "id": "bfc0fb9fd7247575673462c647ce93c82a5af454beb419011da6b79b751e0036"
+          },
+          {
+            "symbol": "MARSCOINUSDT",
+            "anchor": "2026-11-29T12:00:00+00:00",
+            "id": "e618ecd752d6180a96e7dc778f36cff006c6b49967da4bbd91d8a284c0ea237c"
           }
         ],
         "FALSE_ALARM": [
@@ -3520,34 +3658,22 @@
             "id": "b40f080442506ba8ee288199e15480d41c2eadb110f2f8e11b536e01c7cad8e7"
           },
           {
+            "symbol": "LISTAUSDT",
+            "anchor": "2026-11-29T04:00:00+00:00",
+            "id": "f11306c1a6ca76776880d18629418f5e31ff70cede2af41978b23286f9151a7a"
+          },
+          {
             "symbol": "GRVTUSDT",
             "anchor": "2026-11-29T04:00:00+00:00",
             "id": "fdb67b0e05b06e4c838b966d6db01c51c347633078b3e79445bcd5e5a2f3bc55"
           }
         ],
-        "MISSED": [
-          {
-            "symbol": "ICNTUSDT",
-            "anchor": "2026-11-29T04:00:00+00:00",
-            "id": "2c341e1f311b3503e17ffc465da93ebd3e0fa31f5a580a3be8e45e5c3efbafe0"
-          },
-          {
-            "symbol": "FIGHTUSDT",
-            "anchor": "2026-11-29T12:00:00+00:00",
-            "id": "06d0cfd4d779da69ff3f9a08456b95332c0536b33f97c9557178f3c8a0894edf"
-          },
-          {
-            "symbol": "CVCUSDT",
-            "anchor": "2026-11-29T12:00:00+00:00",
-            "id": "546b7202ebf196b2a7069ca1058850f4b1d274c990b1817384f5aa2a88a24e6e"
-          },
-          {
-            "symbol": "ICNTUSDT",
-            "anchor": "2026-11-29T12:00:00+00:00",
-            "id": "bfc0fb9fd7247575673462c647ce93c82a5af454beb419011da6b79b751e0036"
-          }
-        ],
         "LATE": [
+          {
+            "symbol": "LISTAUSDT",
+            "anchor": "2026-11-29T12:00:00+00:00",
+            "id": "b809c187653d68ff71d6b6e9dd834fa9c8256a62a1f2e00b2e839ab7635111cd"
+          },
           {
             "symbol": "DNAUSDT",
             "anchor": "2026-11-29T12:00:00+00:00",
@@ -3559,12 +3685,13 @@
     {
       "market": "CRYPTO",
       "direction": "DOWN",
-      "rule_id": "60aa6fba446bb55bbfc2fef610de55c8219350e5012f39ff0c2aee2eb6084f42",
+      "rule_id": "4d843940ddaa5038f7980f6d03eb16cab7b3d5780a959cfa7978457c4b14f1ef",
       "counts": {
-        "UNKNOWN": 5136,
-        "FALSE_ALARM": 23,
-        "MISSED": 4,
-        "CORRECT": 1
+        "UNKNOWN": 5247,
+        "LATE": 3,
+        "FALSE_ALARM": 24,
+        "CORRECT": 1,
+        "MISSED": 1
       },
       "examples": {
         "UNKNOWN": [
@@ -3619,31 +3746,33 @@
             "id": "991e34ccff4072863fa8cd0f6d1750993d2211187dea2c3f877f50b3146c17d8"
           }
         ],
+        "LATE": [
+          {
+            "symbol": "HAEDALUSDT",
+            "anchor": "2026-11-28T04:00:00+00:00",
+            "id": "2b96a905c1ff6445b8ca86d64a932f5f68c37488f5f7e6a031188f3bbce9e2f0"
+          },
+          {
+            "symbol": "LABUSDT",
+            "anchor": "2026-11-29T04:00:00+00:00",
+            "id": "46381a83d9e6cc15f8d0cd4b31aa58efad1f26284f3c2010c8a93ce614f3a627"
+          },
+          {
+            "symbol": "EVAAUSDT",
+            "anchor": "2026-11-29T04:00:00+00:00",
+            "id": "5f5c005b74aa2a5aee91bae03efa72139eff775cf5557ee141181a6afe1e3113"
+          }
+        ],
         "FALSE_ALARM": [
           {
             "symbol": "DNAUSDT",
-            "anchor": "2026-11-29T00:00:00+00:00",
-            "id": "120b625046c8d36739425c65e8bd381e24bfe77de279aa6a68f6c9dba3cba08c"
-          },
-          {
-            "symbol": "IDOLUSDT",
-            "anchor": "2026-11-29T00:00:00+00:00",
-            "id": "451352db829a1d40674da8b2214f1692b5d60d955a783d395ae056717e273d84"
-          },
-          {
-            "symbol": "HAEDALUSDT",
-            "anchor": "2026-11-29T00:00:00+00:00",
-            "id": "8ebc81efe0a36a3676b1524c6e65cf1a16232c169dc1825f6fdd2ddb6b7e90c8"
-          },
-          {
-            "symbol": "CVCUSDT",
-            "anchor": "2026-11-29T00:00:00+00:00",
-            "id": "a766d2cc937d1fda8f200319976a488f18d68b1f286500bd30eec786de5c7876"
-          },
-          {
-            "symbol": "ERAUSDT",
             "anchor": "2026-11-29T04:00:00+00:00",
-            "id": "8124b7c321dcc897346d1507868bfa3a78df13ce4b52cbc83f28adfd75229486"
+            "id": "9e3958d9fb4716d62963a52adf27a3a98273a6b4b6bf8a080ea550e92955ca66"
+          },
+          {
+            "symbol": "LISTAUSDT",
+            "anchor": "2026-11-29T04:00:00+00:00",
+            "id": "f11306c1a6ca76776880d18629418f5e31ff70cede2af41978b23286f9151a7a"
           },
           {
             "symbol": "JCTUSDT",
@@ -3666,31 +3795,24 @@
             "id": "5ab995fa65463047128bd6e029791c95b765ab383dcfc2eace701aad455ec111"
           },
           {
+            "symbol": "IDOLUSDT",
+            "anchor": "2026-11-29T12:00:00+00:00",
+            "id": "78a4603e661a4dea43403302bbb0e6f9f6f71022cddb528cdc2b7e78f5c8f69c"
+          },
+          {
+            "symbol": "LABUSDT",
+            "anchor": "2026-11-29T12:00:00+00:00",
+            "id": "9ea6f7c34d60d3b51edafd4994536cb40073a3262e18234d4e85f1e197f3783d"
+          },
+          {
+            "symbol": "LISTAUSDT",
+            "anchor": "2026-11-29T12:00:00+00:00",
+            "id": "b809c187653d68ff71d6b6e9dd834fa9c8256a62a1f2e00b2e839ab7635111cd"
+          },
+          {
             "symbol": "ICNTUSDT",
             "anchor": "2026-11-29T12:00:00+00:00",
             "id": "bfc0fb9fd7247575673462c647ce93c82a5af454beb419011da6b79b751e0036"
-          }
-        ],
-        "MISSED": [
-          {
-            "symbol": "INITUSDT",
-            "anchor": "2026-11-27T16:00:00+00:00",
-            "id": "22e30bcf989404c71914616d0d72364c89a4cc689f700cb947256b4e49ca422e"
-          },
-          {
-            "symbol": "HAEDALUSDT",
-            "anchor": "2026-11-28T04:00:00+00:00",
-            "id": "2b96a905c1ff6445b8ca86d64a932f5f68c37488f5f7e6a031188f3bbce9e2f0"
-          },
-          {
-            "symbol": "EVAAUSDT",
-            "anchor": "2026-11-29T04:00:00+00:00",
-            "id": "5f5c005b74aa2a5aee91bae03efa72139eff775cf5557ee141181a6afe1e3113"
-          },
-          {
-            "symbol": "GRVTUSDT",
-            "anchor": "2026-11-29T12:00:00+00:00",
-            "id": "b322ab7155d78f4d4a89d8fbe19d9188b7ba3acd3fef815a22d2bc84af18412b"
           }
         ],
         "CORRECT": [
@@ -3698,6 +3820,13 @@
             "symbol": "EVAAUSDT",
             "anchor": "2026-11-29T00:00:00+00:00",
             "id": "9718a53dd768ac693a2040e645b8b2d6818315924f1976f6fb3cb786d036de24"
+          }
+        ],
+        "MISSED": [
+          {
+            "symbol": "GRVTUSDT",
+            "anchor": "2026-11-29T12:00:00+00:00",
+            "id": "b322ab7155d78f4d4a89d8fbe19d9188b7ba3acd3fef815a22d2bc84af18412b"
           }
         ]
       }
@@ -3944,13 +4073,13 @@
     {
       "market": "US",
       "direction": "UP",
-      "rule_id": "e4f16840c6af9b86eb688d41df8e9a1cfcabbb334d00ee1a3eec81946c235f48",
+      "rule_id": "7bb93e306d88b0307e1e72f47494888ce5a837f3d41d84583a17b76e7fe1df10",
       "counts": {
         "UNKNOWN": 604,
-        "MISSED": 45,
-        "LATE": 5,
-        "FALSE_ALARM": 6,
-        "CORRECT": 3
+        "MISSED": 46,
+        "FALSE_ALARM": 4,
+        "CORRECT": 3,
+        "LATE": 4
       },
       "examples": {
         "UNKNOWN": [
@@ -4057,43 +4186,11 @@
             "id": "3846fa52b0135e94b868955dda70d5992f667bb80235cb5388b06fe4e82f51c6"
           }
         ],
-        "LATE": [
-          {
-            "symbol": "BSEM",
-            "anchor": "2023-12-09T00:00:00+00:00",
-            "id": "298ec608a4e2fbdce0585ca1ebbb4960b826705551f51e3b4d538a39a28e713c"
-          },
-          {
-            "symbol": "HTCO",
-            "anchor": "2024-11-30T00:00:00+00:00",
-            "id": "1c7378440a57e075c840de8c0940a5a231d017fcff6aeaef08a863d1a5136420"
-          },
-          {
-            "symbol": "MOB",
-            "anchor": "2025-08-30T00:00:00+00:00",
-            "id": "0b4978fc491df7970cf2cc1ab77a76ae122fb908b76c17929b05e86cadbf2771"
-          },
-          {
-            "symbol": "MOB",
-            "anchor": "2025-11-29T00:00:00+00:00",
-            "id": "508a41f9c937486a095838fdff4c22dcf82b31f8e5791e140b8ccb7e00292179"
-          },
-          {
-            "symbol": "MOB",
-            "anchor": "2026-01-17T00:00:00+00:00",
-            "id": "1a69068a643567c3b8e3126829a86962c57e53a304faa6b75fefd59247e80353"
-          }
-        ],
         "FALSE_ALARM": [
           {
             "symbol": "BSEM",
             "anchor": "2024-02-17T00:00:00+00:00",
             "id": "926ad94cf53d9eb98de15d6b436cbb9d9160dbb371145aec83670c552a9c8c7b"
-          },
-          {
-            "symbol": "MRKR",
-            "anchor": "2024-07-13T00:00:00+00:00",
-            "id": "4a031daf83e4f6249e910c130524a358212d534c0a16497aa4b1314e0ed80697"
           },
           {
             "symbol": "HTCO",
@@ -4104,11 +4201,6 @@
             "symbol": "IHT",
             "anchor": "2025-02-08T00:00:00+00:00",
             "id": "5ed0a00bbb1599a1d636d7d4c42d71b601addbb825d3aeae663dfc4f85ef4506"
-          },
-          {
-            "symbol": "BSEM",
-            "anchor": "2025-05-03T00:00:00+00:00",
-            "id": "e26e19334a0bba619758cc4caff9dc46c49d5b2a1d550afd3581bb2bd744a079"
           },
           {
             "symbol": "SPRU",
@@ -4131,6 +4223,28 @@
             "symbol": "GRNQ",
             "anchor": "2026-03-21T00:00:00+00:00",
             "id": "7b2ee92f4656db4cbf903d379f25b715aa27f09e58b3da63aa81f89cedc7e6be"
+          }
+        ],
+        "LATE": [
+          {
+            "symbol": "HTCO",
+            "anchor": "2024-11-30T00:00:00+00:00",
+            "id": "1c7378440a57e075c840de8c0940a5a231d017fcff6aeaef08a863d1a5136420"
+          },
+          {
+            "symbol": "MOB",
+            "anchor": "2025-08-30T00:00:00+00:00",
+            "id": "0b4978fc491df7970cf2cc1ab77a76ae122fb908b76c17929b05e86cadbf2771"
+          },
+          {
+            "symbol": "MOB",
+            "anchor": "2025-11-29T00:00:00+00:00",
+            "id": "508a41f9c937486a095838fdff4c22dcf82b31f8e5791e140b8ccb7e00292179"
+          },
+          {
+            "symbol": "MOB",
+            "anchor": "2026-01-17T00:00:00+00:00",
+            "id": "1a69068a643567c3b8e3126829a86962c57e53a304faa6b75fefd59247e80353"
           }
         ]
       }
@@ -4336,7 +4450,7 @@
     }
   },
   "v8_recovery_total": {
-    "COMPLETE_MARK_ONLY": 287,
+    "COMPLETE_MARK_ONLY": 303,
     "SOURCE_FAILED": 1
   },
   "new_locks": [],
