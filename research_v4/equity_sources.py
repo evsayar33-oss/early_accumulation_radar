@@ -7,7 +7,7 @@ certain reuse. Unverified float or holder concentration is never guessed.
 from __future__ import annotations
 import argparse
 from datetime import datetime, timezone
-from html.parser import HTMLParser
+from html import unescape
 import json
 import math
 import os
@@ -20,7 +20,7 @@ from urllib.request import Request, urlopen
 from research_v4.us_fallback import TV_URL, tv_payload, parse_tv, sec_universe, sec_sample
 
 NASDAQ = "https://api.nasdaq.com/api/screener/stocks"
-KAP = "https://kap.org.tr/tr/bist-sirketler"
+KAP = "https://www.kap.org.tr/tr/Pazarlar"
 SEC_MAP = "https://www.sec.gov/files/company_tickers_exchange.json"
 SEC_FACTS = "https://data.sec.gov/api/xbrl/companyfacts/"
 YAHOO = ("https://query1.finance.yahoo.com/v8/finance/chart/",
@@ -62,34 +62,37 @@ def download(url, headers=None, *, as_text=False, payload=None):
         raise ValueError("RESPONSE_TOO_LARGE")
     return raw.decode("utf8", errors="replace") if as_text else json.loads(raw)
 
-class KapTables(HTMLParser):
-    def __init__(self):
-        super().__init__()
-        self.stack = 0
-        self.buffer = []
-        self.symbols = []
-    def handle_starttag(self, tag, attrs):
-        if tag.lower() == "td":
-            self.stack += 1
-            if self.stack == 1:
-                self.buffer = []
-    def handle_data(self, data):
-        if self.stack:
-            self.buffer.append(data)
-    def handle_endtag(self, tag):
-        if tag.lower() == "td" and self.stack:
-            self.stack -= 1
-            if not self.stack:
-                s = "".join(self.buffer).strip()
-                if re.fullmatch(r"[A-Z]{3,6}", s):
-                    self.symbols.append(s)
-
 def parse_kap(html):
+    """Only company shares from the official equity market table.
+
+    The issuer directory also contains brokers, bond issuers and company
+    names that look like ticker codes. They are not a share universe.
+    """
     if not isinstance(html, str):
         raise ValueError("KAP_NOT_HTML")
-    p = KapTables()
-    p.feed(html)
-    return sorted(set(p.symbols))
+    markets = {"YILDIZ PAZAR", "ANA PAZAR", "ALT PAZAR", "YAKIN İZLEME PAZARI",
+               "PİYASA ÖNCESİ İŞLEM PLATFORMU", "GİRİŞİM SERMAYESİ PAZARI"}
+
+    def plain(value):
+        return " ".join(unescape(re.sub(r"<[^>]+>", " ", value)).split())
+
+    symbols, groups, market = set(), set(), None
+    for row in re.findall(r"<tr(?:\s[^>]*)?>(.*?)</tr>", html, re.S | re.I):
+        cells = re.findall(r"<td(?:\s[^>]*)?>(.*?)</td>", row, re.S | re.I)
+        if len(cells) == 1:
+            title = plain(cells[0])
+            market = next((name for name in markets
+                           if re.fullmatch(re.escape(name) + r" \d+ Şirket / Fon Bulundu", title)), None)
+            if market:
+                groups.add(market)
+        elif market and len(cells) >= 3 and plain(cells[0]).isdigit():
+            code = plain(cells[1])
+            if ("/tr/sirket-bilgileri/ozet/" in cells[1]
+                    and re.fullmatch(r"[A-Z][A-Z0-9]{1,9}", code)):
+                symbols.add(code)
+    if not {"YILDIZ PAZAR", "ANA PAZAR", "ALT PAZAR"}.issubset(groups):
+        raise ValueError("KAP_EQUITY_MARKET_HEADINGS_MISSING")
+    return sorted(symbols)
 
 def parse_nasdaq(raw, exchange):
     if not isinstance(raw, dict) or not isinstance(raw.get("data"), dict):
@@ -336,7 +339,7 @@ def probe_market(market, get=download, now_ms=None, sec_agent=None, cedar_key=No
         symbols = safe_call(errors,"kap_parse",lambda:parse_kap(text)) if text is not None else None
         if symbols:
             chosen=[s for s in BIST_SEEDS if s in symbols]
-            out["sources"].append({"provider":"KAP_PUBLIC_COMPANY_DIRECTORY","symbols_extracted":len(symbols),
+            out["sources"].append({"provider":"KAP_PUBLIC_EQUITY_MARKETS","symbols_extracted":len(symbols),
                                    "ticker_membership_only":True})
             out["ticker_source"]="KAP_MATCHED_SAMPLE"
         else:

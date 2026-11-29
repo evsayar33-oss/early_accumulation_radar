@@ -17,10 +17,23 @@ def chart(symbol):
         "timestamp":[int(ST/1000)],"indicators":{"quote":[{"open":[1.],"high":[1.1],
         "low":[.9],"close":[1.0],"volume":[100000.]}]}}],"error":None}}
 
+def kap_page(*codes):
+    rows = "".join(f'<tr><td>{i}</td><td><a href="/tr/sirket-bilgileri/ozet/{code}">{code}</a></td><td>KAFEIN</td></tr>'
+                   for i, code in enumerate(codes, 1))
+    return ('<table><tr><td>YILDIZ PAZAR ' + str(len(codes)) + ' Şirket / Fon Bulundu</td></tr>'
+            + rows + '<tr><td>ANA PAZAR 0 Şirket / Fon Bulundu</td></tr>'
+            '<tr><td>ALT PAZAR 0 Şirket / Fon Bulundu</td></tr>'
+            '<tr><td>YAPILANDIRILMIŞ ÜRÜNLER VE FON PAZARI 1 Şirket / Fon Bulundu</td></tr>'
+            '<tr><td>1</td><td><a href="/tr/fon-bilgileri/ozet/ETF">ETF</a></td><td>ETF</td></tr>'
+            '<tr><td>BORÇLANMA ARAÇLARI PAZARI 1 Şirket / Fon Bulundu</td></tr>'
+            '<tr><td>1</td><td><a href="/tr/sirket-bilgileri/ozet/MEKMD">MEKMD</a></td><td>BROKER</td></tr></table>')
+
+
 class SourceContract(unittest.TestCase):
     def test_kap_listing_and_non_company_text(self):
-        self.assertEqual(parse_kap("<table><tr><td>KFEIN</td><td>KAFEIN</td><td>İSTANBUL</td></tr></table>"),
-                         ["KAFEIN","KFEIN"])
+        self.assertEqual(parse_kap(kap_page("KFEIN", "JANTS")), ["JANTS", "KFEIN"])
+        with self.assertRaisesRegex(ValueError, "MARKET_HEADINGS_MISSING"):
+            parse_kap("<table><tr><td>KFEIN</td><td>KAFEIN</td></tr></table>")
 
     def test_nasdaq_screen_has_no_verified_float(self):
         data={"data":{"rows":[{"symbol":"TEST","name":"Test Co","marketCap":"$120,000,000",
@@ -56,7 +69,7 @@ class SourceContract(unittest.TestCase):
     def test_bist_source_probe_one_valid_price_no_float(self):
         def get(url, headers=None, as_text=False):
             if url==KAP:
-                return "<table><tr><td>KFEIN</td><td>COMPANY NAME</td></tr></table>"
+                return kap_page("KFEIN")
             if "chart/" in url:
                 return chart("KFEIN.IS")
             raise AssertionError(url)

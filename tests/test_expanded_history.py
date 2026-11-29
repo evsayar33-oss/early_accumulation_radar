@@ -1,6 +1,7 @@
 """No-network regression tests for expanded historical universe selection."""
 import tempfile
 import unittest
+from test_v4_equities import kap_page
 from pathlib import Path
 from unittest.mock import patch
 from datetime import datetime,timezone,timedelta
@@ -30,7 +31,7 @@ class ExpandedUniverseTests(unittest.TestCase):
         self.assertEqual({x["symbol"] for x in got},{"ALPHAUSDT","BETAUSDT"})
     def test_bist_source_declares_unverified_size(self):
         # KAP parser accepts strict table cells only; no synthetic current cap
-        html="<table><tr><td>ABCD</td><td>EFGH</td></tr></table>"
+        html=kap_page("ABCD", "EFGH")
         result=bist_symbols(html,limit=2)
         self.assertEqual(len(result),2)
         self.assertTrue(all(r["cap_snapshot_usd"] is None for r in result))
@@ -51,7 +52,7 @@ class ExpandedUniverseTests(unittest.TestCase):
     def test_fetch_partial_keeps_explicit_outage_count(self):
         def get_equity(url,**kwargs):
             if "kap.org" in url:
-                return "<td>ABCD</td><td>EFGH</td>"
+                return kap_page("ABCD", "EFGH")
             return {"data":[
                 {"s":"NASDAQ:ABCD","d":["ABCD","Example",40000000,5,200000,"NASDAQ","stock"]},
                 {"s":"NYSE:WXYZ","d":["WXYZ","Example",30000000,2,180000,"NYSE","stock"]}]}
