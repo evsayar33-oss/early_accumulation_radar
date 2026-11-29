@@ -1,11 +1,11 @@
 {
   "repository": "evsayar33-oss/early_accumulation_radar",
-  "observed_at": "2026-11-28T15:29:26.908344+00:00",
+  "observed_at": "2026-11-29T15:30:44.775496+00:00",
   "metrics": {
-    "repository_bytes": 14963712,
+    "repository_bytes": 26113024,
     "cache_bytes": 0,
-    "artifact_bytes": 92245843,
-    "artifact_count": 589,
+    "artifact_bytes": 95858305,
+    "artifact_count": 636,
     "release_count": 10,
     "release_asset_bytes": 41560
   },
