@@ -19,8 +19,8 @@ from radar.ledger import canonical, digest, read_verify
 import base64
 import zlib
 from research_v4 import v18_sources as source
-from research_v4 import v18_asset_coverage as asset_coverage
-from research_v4 import v18_asset_forward as asset_forward
+from research_v4 import v18_strategy_coverage as strategy_coverage
+from research_v4 import v18_strategy_forward as strategy_forward
 from research_v4.multimarket_exploratory import COST
 
 VERSION = "EAR.adaptive.v18.1"
@@ -372,6 +372,10 @@ def restore(batches):
             if lock and lock["rule_id"] in attempts and x["status"]=="FORWARD_FAILED_OR_INSUFFICIENT":
                 attempts[lock["rule_id"]]={**attempts[lock["rule_id"]],"forward_failed":True,
                     "forward_checks":x["receipt"]["checks"]}
+        for x in b.get("strategy_forward_decisions",[]):
+            if x["status"]=="STRATEGY_FORWARD_NOT_REPLICATED" and x["rule_id"] in attempts:
+                attempts[x["rule_id"]]={**attempts[x["rule_id"]],"forward_failed":True,
+                    "forward_checks":(x.get("independent_receipt") or {}).get("checks",{})}
         for x in b.get("shadows",[]):shadows[x["lock_id"]]=x
         cursor=b["cursor"]
     return observations,settlements,attempts,locks,decisions,shadows,cursor
@@ -447,6 +451,7 @@ def evaluate(rows,r):
         reason="COST_OR_CONTROL_FAILURE"
     else:reason="DISCOVERY_PROMISING"
     s["reason"]=reason
+    s["transfer"]=strategy_forward.transfer(rows,r,predicate,COST[r["market"]])
     return s
 
 def proposals(market,specs,attempts,rows,seed,budget=MAX_EXPERIMENTS):
@@ -617,7 +622,8 @@ def run(state,panels,settle,asof,metadata,macro,specs_by_market,cursor=None,allo
         if o:
             outcomes[i]=o;new_out.append({"id":i,"outcome":o})
     new_attempts=[];new_locks=[];new_decisions=[];new_shadows=[];event_audits=[]
-    asset_states=asset_coverage.restore(old);asset_scans=[]
+    strategy_states=strategy_coverage.restore(old);strategy_scans=[]
+    thin_active_ids=strategy_forward.active_rule_ids(old)
     from research_v4.v18_validation import validate
     total_attempts=sum(len(b["attempts"]) for b in old)
     for market in MARKETS:
@@ -638,15 +644,22 @@ def run(state,panels,settle,asof,metadata,macro,specs_by_market,cursor=None,allo
         rows=[r for r in historical if not any(a<r["outcome"]["end"] and r["outcome"]["entry"]<b
                                              for a,b in intervals[r["symbol"]])]+forward
         if not rows:continue
-        scoped=asset_coverage.scan(market,rows,asset_states,asof,COST[market],specs_by_market[market])
-        if scoped is not None:asset_scans.append(scoped)
+        def record_attempt(lane,r,scoped,dataset):
+            rid=rule_id(r)
+            stats=evaluate(scoped,r)
+            a={"rule_id":rid,"rule":r,"lane":lane,"dataset":dataset,"stats":stats,
+               "cohort":source.COHORT if market=="CRYPTO" else None,"tested_at":asof,
+               "latest_anchor":max(x["anchor"] for x in scoped)}
+            if attempts.get(rid,{}).get("forward_failed"):
+                a["forward_failed"]=True;a["forward_checks"]=attempts[rid].get("forward_checks",{})
+            return a
+        ranked,fresh=strategy_coverage.scan(market,rows,strategy_states,asof,specs_by_market[market],attempts,
+            rows_for_rule=rows_for_rule,rule_id=rule_id,record_attempt=record_attempt)
+        if ranked is not None:strategy_scans.append(ranked)
+        new_attempts.extend(fresh)
         batches=proposals(market,specs_by_market[market],attempts,rows,digest([market,len(rows),len(attempts)]))
         for lane,rid,r,data in batches:
-            stats=evaluate(rows,r)
-            a={"rule_id":rid,"rule":r,"lane":lane,"dataset":data,"stats":stats,"cohort":source.COHORT if market=="CRYPTO" else None,"tested_at":asof,"latest_anchor":max(x["anchor"] for x in rows_for_rule(rows,r))}
-            if attempts.get(rid,{}).get("forward_failed"):
-                a["forward_failed"]=True
-                a["forward_checks"]=attempts[rid].get("forward_checks",{})
+            a=record_attempt(lane,r,rows_for_rule(rows,r),data)
             attempts[rid]=a;new_attempts.append(a)
         # Report actual missed, false-positive and late cases with identifiers;
         # they remain research labels, never Telegram advice.
@@ -670,13 +683,16 @@ def run(state,panels,settle,asof,metadata,macro,specs_by_market,cursor=None,allo
         # Freeze at most one per market per 30-day cycle; don't relock a failed rule.
         if not active and not any(asof-x["created"]<TRIAL_DAYS*DAY for x in locks.values() if x["rule"]["market"]==market):
             prior={x["rule_id"] for x in locks.values()}
-            possible=[a for a in new_attempts if a["rule"]["market"]==market and a["stats"]["reason"]=="DISCOVERY_PROMISING" and a["rule_id"] not in prior]
+            possible=[a for a in new_attempts if a["rule"]["market"]==market and a["stats"]["reason"]=="DISCOVERY_PROMISING" and a["rule_id"] not in prior
+                      and a["rule_id"] not in thin_active_ids and not a.get("forward_failed")
+                      and strategy_forward.qualifies(a["stats"])]
             for a in sorted(possible,key=lambda x:-(x["stats"]["matched_stress_excess"] or 0))[:3]:
                 receipt=validate(a["rule"],rows_for_rule(rows,a["rule"]),stage="DISCOVERY",n_trials=max(1,total_attempts+len(new_attempts)))
                 if receipt["verdict"]!="SCREEN_PASSED":continue
                 lock={"id":digest([a["rule_id"],asof]),"rule":a["rule"],"rule_id":a["rule_id"],
                       "cohort":source.COHORT if market=="CRYPTO" else None,"created":asof,"start":((asof//DAY)+1)*DAY,"end":((asof//DAY)+1+TRIAL_DAYS)*DAY,
-                      "discovery_receipt":receipt,"n_trials":max(1,total_attempts+len(new_attempts))}
+                      "discovery_receipt":receipt,"n_trials":max(1,total_attempts+len(new_attempts)),
+                      "strategy_scope":strategy_forward.VERSION,"transfer":a["stats"]["transfer"]}
                 locks[lock["id"]]=lock;new_locks.append(lock);break
     for lock in list(locks.values()):
         if lock["id"] in decisions or asof<lock["end"]+GRACE_DAYS*DAY:continue
@@ -684,8 +700,11 @@ def run(state,panels,settle,asof,metadata,macro,specs_by_market,cursor=None,allo
         population=[r for r in obs.values() if r["kind"]=="FIRST_SEEN" and r["market"]==lock["rule"]["market"] and lock["start"]<=r["seen"]<lock["end"]]
         receipt=validate(lock["rule"],rows,stage="FORWARD",n_trials=lock["n_trials"],lock=lock)
         coverage=len(rows)/len(population) if population else 0
-        status="FORWARD_REPLICATED_RESEARCH_ONLY" if receipt["verdict"]=="SCREEN_PASSED" and coverage>=.8 else "FORWARD_FAILED_OR_INSUFFICIENT"
-        record={"lock_id":lock["id"],"rule":lock["rule"],"evaluated_at":asof,"status":status,"coverage":coverage,"receipt":receipt}
+        transfer_stats=evaluate(rows,lock["rule"]) if lock.get("strategy_scope")==strategy_forward.VERSION else None
+        transfer_ok=transfer_stats is None or strategy_forward.qualifies(transfer_stats)
+        status="FORWARD_REPLICATED_RESEARCH_ONLY" if receipt["verdict"]=="SCREEN_PASSED" and coverage>=.8 and transfer_ok else "FORWARD_FAILED_OR_INSUFFICIENT"
+        record={"lock_id":lock["id"],"rule":lock["rule"],"evaluated_at":asof,"status":status,"coverage":coverage,"receipt":receipt,
+                "strategy_transfer":None if transfer_stats is None else transfer_stats["transfer"]}
         decisions[lock["id"]]=record;new_decisions.append(record)
         # A research-only shadow candidate, NOT official Quant Superlab ACCEPT.
         # Long-only mark paper excludes unknown short borrow/liquidation and
@@ -734,11 +753,12 @@ def run(state,panels,settle,asof,metadata,macro,specs_by_market,cursor=None,allo
                    "scope":"VALIDATED_ASSOCIATION_RESEARCH_ALERT_NOT_ORDER"}
             alerts.append(alert)
     alerts=alerts[:5]
-    asset_new,asset_decisions,asset_active=asset_forward.run(old,asset_scans,obs,outcomes,asof,COST)
+    strategy_new,strategy_decisions,strategy_active=strategy_forward.run(old,new_attempts,locks,obs,outcomes,asof,
+        evaluate=evaluate,rows_for_rule=rows_for_rule,validate=validate,n_trials=total_attempts+len(new_attempts))
     batch={"schema":VERSION,"observed_ms":asof,"cursor":prior_cursor if cursor is None else cursor,
            "observations":new,"settlements":new_out,"attempts":new_attempts,"locks":new_locks,
-           "decisions":new_decisions,"shadows":new_shadows,"source":metadata,"macro":macro,"v8_recovery":legacy or [],"catalog":specs_by_market,"alerts":alerts,"asset_scan":[{k:v for k,v in x.items() if k!="forward_proposals"} for x in asset_scans],
-           "asset_forward_new":asset_new,"asset_forward_decisions":asset_decisions}
+           "decisions":new_decisions,"shadows":new_shadows,"source":metadata,"macro":macro,"v8_recovery":legacy or [],"catalog":specs_by_market,"alerts":alerts,"strategy_scan":strategy_scans,
+           "strategy_forward_new":strategy_new,"strategy_forward_decisions":strategy_decisions}
     append_batch(path,old,batch)
     counts=Counter(r["outcome"]["label"] for r in obs.values() if r["kind"]=="HISTORICAL_DISCOVERY")
     counts.update(o["label"] for o in outcomes.values() if o["status"]=="COMPLETE_MARK_ONLY")
@@ -771,15 +791,15 @@ def run(state,panels,settle,asof,metadata,macro,specs_by_market,cursor=None,allo
                                 for a in new_attempts],
             "rule_statuses":dict(Counter(a["stats"]["reason"] for a in attempts.values())),
             "event_audits":event_audits,
-            "asset_exact_coverage":{"version":asset_coverage.VERSION,"scope":"Separate per-symbol research; not market-wide locks",
-                                    "assets_previously_visited":len(asset_states),
-                                    "latest":[{k:v for k,v in scan.items() if k not in ("new_features","receipts","forward_proposals")} for scan in asset_scans],
-                                    "actual_new_evaluations":sum(r["status"]=="EVALUATED_DESCRIPTIVE" for scan in asset_scans for r in scan["receipts"]),
-                                    "paper_approved":False},
-            "asset_forward":{"new":asset_new,"active":asset_active[:250],"active_count":len(asset_active),
-                             "active_report_truncated":len(asset_active)>250,"decisions":asset_decisions,
-                             "registry":"append-only V18 evidence; report displays up to 250 active watches",
-                             "paper_approved":False},
+            "strategy_exact_coverage":{"version":strategy_coverage.VERSION,"scope":"MARKET_WIDE_RULE_NOT_SYMBOL",
+                "latest":[{k:v for k,v in x.items() if k not in ("new_features","receipts")} for x in strategy_scans],
+                "actual_new_evaluations":sum(r["fresh_test"] for x in strategy_scans for r in x["receipts"])},
+            "strategy_forward":{"new":strategy_new,"active":strategy_active[:250],"active_count":len(strategy_active),
+                "active_report_truncated":len(strategy_active)>250,"decisions":strategy_decisions,"paper_approved":False},
+            "legacy_asset_research":{"status":"ARCHIVED_READ_ONLY_STRATEGY_SCOPE_CORRECTION",
+                "scan_records":sum(len(b.get("asset_scan",[])) for b in old),
+                "registrations":sum(len(b.get("asset_forward_new",[])) for b in old),
+                "new_asset_registrations":0},
             "coverage_audit":coverage,
             "v8_recovery_total":dict(Counter(r["status"] for b in old+[batch] for r in b.get("v8_recovery",[]))),
             "new_locks":new_locks,"new_decisions":new_decisions,"new_shadows":new_shadows,"new_alerts":alerts,
@@ -801,7 +821,7 @@ def main():
     if prior and not any(b.get("source",{}).get("CRYPTO",{}).get("cohort")==source.COHORT for b in prior):cursor=0
     panels={};settle={};meta={}
     if not a.skip_crypto:
-        panels,settle,cursor,meta["CRYPTO"]=source.collect_crypto(obs,pending,asof=t,cursor=cursor,limit=a.symbols,priority=asset_forward.active_crypto(prior,t)+source.read_forward_priority(a.forward_priority,t),preferred_venues=asset_forward.preferred_venues(prior,t))
+        panels,settle,cursor,meta["CRYPTO"]=source.collect_crypto(obs,pending,asof=t,cursor=cursor,limit=a.symbols,priority=source.read_forward_priority(a.forward_priority,t))
     if a.equity_csv and a.equity_quality:
         ep=source.equity_panels(a.equity_csv,a.equity_quality,t)
         panels.update(ep);settle.update({k:v["bars"] for k,v in ep.items()})
@@ -844,7 +864,8 @@ def main():
     last_catalog=prior[-1].get("catalog",{}) if prior else {}
     keep={k for x in locks.values() if x["id"] not in decisions for k,_ in x["rule"]["terms"]}
     keep.update(k for x in shadows.values() if seen<x["start"]+(90+GRACE_DAYS)*DAY for k,_ in x["rule"]["terms"])
-    keep.update(asset_forward.active_keys(prior))
+    keep.update(strategy_forward.active_keys(prior))
+    keep.update(strategy_coverage.planned_keys(prior))
     # Restore the exact historical feature definition of an active rule, even
     # when a weekly proposal had previously left the rotating live catalogue.
     retained={m:dict(last_catalog.get(m,{})) for m in MARKETS}
