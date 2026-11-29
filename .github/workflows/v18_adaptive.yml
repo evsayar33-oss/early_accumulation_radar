@@ -186,7 +186,7 @@ jobs:
           import json
           r=json.load(open("out/v18_adaptive/report.json"))
           print("# EAR V18 · Evidence-driven research")
-          for k in ("historical_observations","first_seen_observations","event_labels","settlement_statuses","unique_rules","total_actual_tests","new_tests","rule_statuses","official_gate"):
+          for k in ("historical_observations","first_seen_observations","event_labels","settlement_statuses","unique_rules","total_actual_tests","new_tests","rule_statuses","coverage_audit","official_gate"):
               print(f"- **{k}**: {r[k]}")
           PY
       - name: Preserve all V18 new evidence before notification

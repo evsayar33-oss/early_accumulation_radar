@@ -87,6 +87,23 @@ class Sources(unittest.TestCase):
         r=a.rule("CRYPTO","UP",[("volume_high",False)])
         self.assertIsNone(a.predicate({},r))
         self.assertTrue(a.predicate({"volume_high":False},r))
+    @unittest.skipUnless(importlib.util.find_spec("pandas") and importlib.util.find_spec("numpy"),
+                         "requires V18 numeric dependencies")
+    def test_ordered_event_features_are_causal(self):
+        b=bars(100)
+        # A completed compressed precursor followed by a wide upper close.
+        for i in range(20,98):
+            b[i].update({"high":102+i*.01,"low":98+i*.01,"close":100.5+i*.01})
+        for i in range(95,99):
+            b[i].update({"high":100.35+i*.01,"low":100.15+i*.01,"close":100.3+i*.01})
+        b[99].update({"high":108,"low":99,"close":107.9,"volume":9000})
+        flags,errors=a.compute_flags(b,"CRYPTO",{})
+        self.assertFalse(errors)
+        self.assertTrue(flags["compression_release_up"][-1])
+        # Adding later bars cannot change an earlier ordered-event decision.
+        later=bars(110);later[:100]=b
+        flags2,_=a.compute_flags(later,"CRYPTO",{})
+        self.assertEqual(flags["compression_release_up"],flags2["compression_release_up"][:100])
     def test_telegram_silent(self):
         self.assertIsNone(message({"schema":a.VERSION,"new_decisions":[{"status":"FORWARD_FAILED_OR_INSUFFICIENT"}],"new_shadows":[]}))
     def test_weekly_digest_explains_actual_tests(self):
@@ -104,8 +121,8 @@ class Sources(unittest.TestCase):
 class Research(unittest.TestCase):
     def test_catalog_actual_multiframe_and_causal(self):
         specs=a.catalog("CRYPTO")
-        self.assertEqual({v["frame"] for v in specs.values()},{"15m","1h","4h"})
-        self.assertEqual(len(specs),144)
+        self.assertEqual({v["frame"] for v in specs.values()},{"15m","30m","1h","2h","4h"})
+        self.assertEqual(len(specs),240)
         b=bars(300)
         f1,e1=a.compute_flags(b[:200],"CRYPTO",specs)
         f2,e2=a.compute_flags(b,"CRYPTO",specs)

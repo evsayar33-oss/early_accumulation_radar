@@ -43,7 +43,7 @@ Yeni token/ücretli kaynak gerekmez.
 ## Öğrenme
 
 Eaverse indicator_bank'in 24 gösterge ailesinin ikişer başlangıç parametresi:
-kripto 15dk/1s/4s, hisse 1G/1H (haftalık). Haftalık yeni parametre denemeleri
+kripto 15dk/30dk/1s/2s/4s, hisse 1G/1H (haftalık). Haftalık yeni parametre denemeleri
 ve anlamlı AND/OR, ters yön, ters koşul, hacim/oynaklık ve mikro yapı
 kombinasyonları; eski dondurulmuş parametreler saklanır. Takipteki
 OI değişimi yalnız aynı borsanın gerçek iki gözlemiyle; funding, basis,
@@ -52,10 +52,12 @@ zamanda. Makro akış yalnız gerçekten yayımlanmış kaynaktan ve as-of
 anında, alternatif kaynak/provenance ayrı; geçmiş makro geri doldurulmaz.
 Eksik gösterge FALSE değildir.
 
-20 yeni/süreç bazında anlamlı yeni veriyle tekrar sınanan gerçek deney
+36 yeni/süreç bazında anlamlı yeni veriyle tekrar sınanan gerçek deney
 piyasa başına/tur. Başlangıç bütçesi %40 iyileştirme, %30 yeni,
 %20 kaçırılan/yanlış olaylar, %10 ters mantık; boş kulvar bütçesi diğerlerine
-dağılır. Benzersiz kural ve veri SHA, deneme sayısı, hata nedeniyle
+dağılır. Sıkışma sonrası kırılım, hacim absorpsiyonu, başarısız kırılım ve
+sessiz birikim/dağıtım sıralı olayları geçmiş tamamlanmış barlardan nedensel
+olarak üretilir; sentezler en fazla dört koşul taşır. Benzersiz kural ve veri SHA, deneme sayısı, hata nedeniyle
 kullanılan araştırma kulvarı ve sonuçlar kalıcı. Yetersiz kanıt, düşük
 duyarlılık, yanlış alarm ve maliyet/kontrol başarısızlığı ayrı. Aynı veri +
 aynı kural yeniden sınanmaz; anlamlı yeni gözlem veya yeni dönem gerekir.

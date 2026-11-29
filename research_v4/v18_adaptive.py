@@ -27,7 +27,7 @@ HORIZON = {"CRYPTO":16,"BIST":5,"US":5}
 THRESHOLD = {"CRYPTO":12.0,"BIST":12.0,"US":15.0}
 MARKETS = tuple(HORIZON)
 DIRECTIONS = ("UP","DOWN")
-MAX_EXPERIMENTS = 20
+MAX_EXPERIMENTS = 36
 HISTORICAL_WINDOWS = {"CRYPTO":12,"BIST":48,"US":48}
 MIN_CASES = 30
 MIN_CONTROLS = 200
@@ -36,10 +36,16 @@ GRACE_DAYS = 14
 MAX_HISTORY_ROWS = 30_000
 MAX_SHARD_BYTES = 8 * 1024 * 1024
 MAX_COMPRESSED_STATE = 96 * 1024 * 1024
-NATIVE = ("volume_high","volume_z2","quiet","compression","upper_close","lower_close",
-          "range_expansion","prior_drawdown","breakout","breakdown","taker_buy","taker_sell",
+NATIVE = ("volume_high","volume_z2","volume_ratio_125","volume_ratio_300","quiet","compression",
+          "upper_close","lower_close","range_expansion","range_ratio_150","range_ratio_300",
+          "prior_drawdown","breakout","breakdown","taker_buy","taker_sell",
+          "compression_release_up","compression_release_down","volume_absorption",
+          "failed_breakout","failed_breakdown","quiet_accumulation","quiet_distribution",
           "oi_rise","funding_positive","basis_positive","tight_spread")
 MACRO = tuple("macro_"+s+"_inflow" for s in ("SPY","IWM","IBIT","ETHA","GLD","SGOV"))
+FRAMES = {"CRYPTO":("15m","30m","1h","2h","4h"),"BIST":("1d","1w"),"US":("1d","1w")}
+FRAME_WIDTH = {"30m":1_800_000,"1h":3_600_000,"2h":7_200_000,"4h":14_400_000}
+MAX_TERMS = 4
 
 def utc(ms):
     return datetime.fromtimestamp(ms/1000,timezone.utc).isoformat()
@@ -53,7 +59,7 @@ def catalog(market,generation=0,retained=None,keep=None):
     """
     from eaverse import indicator_bank as bank
     result={}
-    frames=("1d","1w") if market!="CRYPTO" else ("15m","1h","4h")
+    frames=FRAMES[market]
     for frame in frames:
         for name in bank.FAMILIES:
             for i in range(2):
@@ -61,7 +67,7 @@ def catalog(market,generation=0,retained=None,keep=None):
                 spec=bank.choose(name,random.Random(seed),default=i==0,frame=frame)
                 result["e_"+digest([frame,spec])[:12]]={"frame":frame,"rule":spec}
     if generation:
-        for slot in range(6):
+        for slot in range(12):
             frame=frames[(generation+slot)%len(frames)]
             name=bank.FAMILIES[(generation*6+slot)%len(bank.FAMILIES)]
             spec=bank.choose(name,random.Random(digest([VERSION,market,generation,slot])),frame=frame)
@@ -87,14 +93,20 @@ def compute_flags(bars, market, specs):
     location=(c-l)/(h-l).where(h>l)
     def compare(series, op):
         return [(bool(op(x)) if np.isfinite(x) else None) for x in series]
+    volume_ratio=v/prior_vol.median().where(prior_vol.median()>0)
+    range_ratio=rng/prior_rng.where(prior_rng>0)
     flags={
-        "volume_high":compare(v/prior_vol.median().where(prior_vol.median()>0),lambda x:x>=1.8),
+        "volume_high":compare(volume_ratio,lambda x:x>=1.8),
         "volume_z2":compare((v-prior_vol.mean())/prior_vol.std().where(prior_vol.std()>0),lambda x:x>=2),
+        "volume_ratio_125":compare(volume_ratio,lambda x:x>=1.25),
+        "volume_ratio_300":compare(volume_ratio,lambda x:x>=3),
         "quiet":compare(ret,lambda x:abs(x)<=.03),
         "compression":compare(rng.rolling(4).median()/prior_rng.where(prior_rng>0),lambda x:x<=.65),
         "upper_close":compare(location,lambda x:x>=.8),
         "lower_close":compare(location,lambda x:x<=.2),
-        "range_expansion":compare(rng/prior_rng.where(prior_rng>0),lambda x:x>=2),
+        "range_expansion":compare(range_ratio,lambda x:x>=2),
+        "range_ratio_150":compare(range_ratio,lambda x:x>=1.5),
+        "range_ratio_300":compare(range_ratio,lambda x:x>=3),
         "prior_drawdown":compare(c/c.shift(1).rolling(20).max()-1,lambda x:x<=-.1),
         "breakout":compare(c/h.shift(1).rolling(20).max()-1,lambda x:x>0),
         "breakdown":compare(c/l.shift(1).rolling(20).min()-1,lambda x:x<0),
@@ -102,6 +114,18 @@ def compute_flags(bars, market, specs):
     buy=frame.get("buy_fraction",pd.Series(np.nan,index=frame.index))
     flags["taker_buy"]=compare(buy,lambda x:x>.65)
     flags["taker_sell"]=compare(buy,lambda x:x<.35)
+    def prior_any(name,i,n=8):
+        values=flags[name][max(0,i-n):i]
+        return any(x is True for x in values) if values else False
+    # Ordered mechanisms are evaluated causally: the precursor must exist on a
+    # completed earlier bar and the release/confirmation on the current bar.
+    flags["compression_release_up"]=[prior_any("compression",i) and flags["range_expansion"][i] is True and flags["upper_close"][i] is True for i in range(len(frame))]
+    flags["compression_release_down"]=[prior_any("compression",i) and flags["range_expansion"][i] is True and flags["lower_close"][i] is True for i in range(len(frame))]
+    flags["volume_absorption"]=[flags["volume_z2"][i] is True and flags["quiet"][i] is True for i in range(len(frame))]
+    flags["failed_breakout"]=[prior_any("breakout",i,4) and flags["lower_close"][i] is True for i in range(len(frame))]
+    flags["failed_breakdown"]=[prior_any("breakdown",i,4) and flags["upper_close"][i] is True for i in range(len(frame))]
+    flags["quiet_accumulation"]=[flags["quiet"][i] is True and flags["volume_ratio_125"][i] is True and flags["upper_close"][i] is True for i in range(len(frame))]
+    flags["quiet_distribution"]=[flags["quiet"][i] is True and flags["volume_ratio_125"][i] is True and flags["lower_close"][i] is True for i in range(len(frame))]
     errors={}
     aggregated={}
     for key,spec in specs.items():
@@ -113,7 +137,7 @@ def compute_flags(bars, market, specs):
             else:
                 if tf not in aggregated:
                     groups=defaultdict(list)
-                    width={"1h":3600000,"4h":14400000}.get(tf)
+                    width=FRAME_WIDTH.get(tf)
                     for i,b in enumerate(bars):
                         if width:
                             bucket=b["start"]//width
@@ -422,12 +446,12 @@ def proposals(market,specs,attempts,rows,seed,budget=MAX_EXPERIMENTS):
     for a in (positives+prior)[:80]:
         r=a["rule"]
         for k in rng.sample(features,min(6,len(features))):
-            if k not in {x[0] for x in r["terms"]} and len(r["terms"])<3:
+            if k not in {x[0] for x in r["terms"]} and len(r["terms"])<MAX_TERMS:
                 candidates["exploit"].append(rule(market,r["direction"],r["terms"]+[[k,True]]))
     for a in failing[-80:]:
         r=a["rule"]
         for k in rng.sample(features,min(5,len(features))):
-            if k not in {x[0] for x in r["terms"]} and len(r["terms"])<3:
+            if k not in {x[0] for x in r["terms"]} and len(r["terms"])<MAX_TERMS:
                 # Misses: broaden with OR; false alarms: tighten with AND.
                 candidates["missed"].append(rule(market,r["direction"],r["terms"]+[[k,True]],
                                       "any" if a["stats"]["reason"]=="MISSED_EVENTS" else "all"))
@@ -638,6 +662,17 @@ def run(state,panels,settle,asof,metadata,macro,specs_by_market,cursor=None,allo
     append_batch(path,old,batch)
     counts=Counter(r["outcome"]["label"] for r in obs.values() if r["kind"]=="HISTORICAL_DISCOVERY")
     counts.update(o["label"] for o in outcomes.values() if o["status"]=="COMPLETE_MARK_ONLY")
+    coverage={}
+    for market in MARKETS:
+        frame_counts=Counter(x["frame"] for x in specs_by_market[market].values())
+        observed=set().union(*(set(r.get("features",{})) for r in obs.values() if r["market"]==market)) if any(r["market"]==market for r in obs.values()) else set()
+        coverage[market]={"requested_frames":list(FRAMES[market]),"catalog_by_frame":dict(frame_counts),
+                          "observed_feature_keys":len(observed),
+                          "status":"ACTIVE" if observed else "NO_USABLE_OBSERVATION"}
+    coverage["not_imputed"]={
+        "status":"UNAVAILABLE_UNTIL_TIMESTAMPED_SOURCE_EXISTS",
+        "families":["full_depth_l2","native_cvd_all_venues","liquidation_tape","options_surface",
+                    "point_in_time_float_ownership","kap_sec_event_clock","broad_onchain_history"]}
     report={"schema":VERSION,"asof":utc(asof),"source":metadata,"macro":macro,"indicator_errors":errors,
             "historical_observations":sum(r["kind"]=="HISTORICAL_DISCOVERY" for r in obs.values()),
             "first_seen_observations":sum(r["kind"]=="FIRST_SEEN" for r in obs.values()),
@@ -653,6 +688,7 @@ def run(state,panels,settle,asof,metadata,macro,specs_by_market,cursor=None,allo
                                 for a in new_attempts],
             "rule_statuses":dict(Counter(a["stats"]["reason"] for a in attempts.values())),
             "event_audits":event_audits,
+            "coverage_audit":coverage,
             "v8_recovery_total":dict(Counter(r["status"] for b in old+[batch] for r in b.get("v8_recovery",[]))),
             "new_locks":new_locks,"new_decisions":new_decisions,"new_shadows":new_shadows,"new_alerts":alerts,
             "active_locks":[x for x in locks.values() if x["id"] not in decisions],"mark_paper":shadow_reports,
