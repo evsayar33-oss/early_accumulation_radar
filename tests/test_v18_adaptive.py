@@ -126,7 +126,7 @@ class Research(unittest.TestCase):
         numeric=[v for v in specs.values() if v.get("kind")=="numeric"]
         self.assertEqual({v["family"] for v in numeric},{"return_pct","log_return","price_z","volume_z","range_z",
             "robust_price_z","robust_volume_z","sma_distance","ema_distance","rolling_vwap_distance",
-            "slope_pct","acceleration","price_percentile","volume_percentile","realized_vol_z"})
+            "slope_pct","acceleration","price_percentile","volume_percentile","realized_vol_z","robust_dollar_volume","atr_normalized_gap","return_efficiency","parkinson_ratio"})
         b=bars(300)
         f1,e1=a.compute_flags(b[:200],"CRYPTO",specs)
         f2,e2=a.compute_flags(b,"CRYPTO",specs)

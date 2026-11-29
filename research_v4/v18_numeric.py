@@ -45,6 +45,14 @@ def catalog(frame):
         for op,threshold in (("above",1.0),("above",2.0)):
             specs.append({"kind":"numeric","family":"realized_vol_z","window":window,
                           "operator":op,"threshold":threshold})
+    # Append-only numeric families; existing frozen IDs are unchanged.
+    specs.extend(_two_sided("robust_dollar_volume",(20,50),ROBUST_Z_THRESHOLDS))
+    specs.extend(_two_sided("atr_normalized_gap",(14,20),(.25,.5,1.,1.5)))
+    specs.extend(_two_sided("return_efficiency",(10,20,50),(.2,.4,.6)))
+    for n in (20,50):
+        for op,t in (("below",.5),("below",.75),("above",1.25),("above",1.5)):
+            specs.append({"kind":"numeric","family":"parkinson_ratio","window":n,
+                          "operator":op,"threshold":t})
     return [{**s,"frame":frame,"average_cost_claim":False,
              "rolling_vwap_is_observable_cost_proxy":s["family"]=="rolling_vwap_distance"}
             for s in specs]
@@ -107,6 +115,20 @@ def values(frame,spec,cache=None):
     elif family=="volume_percentile":result=_percentile(v,n)
     elif family=="realized_vol_z":
         realized=c.pct_change().rolling(max(2,n//4)).std();result=_prior_z(realized,n)
+    elif family=="robust_dollar_volume":
+        import numpy as np
+        result=_robust_z(np.log((c*v).where(v>0)),n)
+    elif family=="atr_normalized_gap":
+        import pandas as pd
+        tr=pd.concat([frame.high-frame.low,(frame.high-c.shift()).abs(),(frame.low-c.shift()).abs()],axis=1).max(axis=1)
+        base=tr.shift().rolling(n).mean();result=(frame.open-c.shift())/base.where(base>1e-12)
+    elif family=="return_efficiency":
+        base=c.diff().abs().rolling(n).sum();result=(c-c.shift(n))/base.where(base>1e-12)
+    elif family=="parkinson_ratio":
+        import numpy as np
+        v2=np.log(frame.high/frame.low).pow(2)
+        base=v2.shift().rolling(n).mean()
+        result=v2.rolling(max(3,n//4)).mean()/base.where(base>1e-12)
     else:raise ValueError("UNKNOWN_NUMERIC_FAMILY")
     cache[key]=result
     return result

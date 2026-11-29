@@ -19,6 +19,7 @@ from radar.ledger import canonical, digest, read_verify
 import base64
 import zlib
 from research_v4 import v18_sources as source
+from research_v4 import v18_asset_coverage as asset_coverage
 from research_v4.multimarket_exploratory import COST
 
 VERSION = "EAR.adaptive.v18.1"
@@ -602,6 +603,7 @@ def run(state,panels,settle,asof,metadata,macro,specs_by_market,cursor=None,allo
         if o:
             outcomes[i]=o;new_out.append({"id":i,"outcome":o})
     new_attempts=[];new_locks=[];new_decisions=[];new_shadows=[];event_audits=[]
+    asset_states=asset_coverage.restore(old);asset_scans=[]
     from research_v4.v18_validation import validate
     total_attempts=sum(len(b["attempts"]) for b in old)
     for market in MARKETS:
@@ -622,6 +624,8 @@ def run(state,panels,settle,asof,metadata,macro,specs_by_market,cursor=None,allo
         rows=[r for r in historical if not any(a<r["outcome"]["end"] and r["outcome"]["entry"]<b
                                              for a,b in intervals[r["symbol"]])]+forward
         if not rows:continue
+        scoped=asset_coverage.scan(market,rows,asset_states,asof,COST[market],specs_by_market[market])
+        if scoped is not None:asset_scans.append(scoped)
         batches=proposals(market,specs_by_market[market],attempts,rows,digest([market,len(rows),len(attempts)]))
         for lane,rid,r,data in batches:
             stats=evaluate(rows,r)
@@ -718,7 +722,7 @@ def run(state,panels,settle,asof,metadata,macro,specs_by_market,cursor=None,allo
     alerts=alerts[:5]
     batch={"schema":VERSION,"observed_ms":asof,"cursor":prior_cursor if cursor is None else cursor,
            "observations":new,"settlements":new_out,"attempts":new_attempts,"locks":new_locks,
-           "decisions":new_decisions,"shadows":new_shadows,"source":metadata,"macro":macro,"v8_recovery":legacy or [],"catalog":specs_by_market,"alerts":alerts}
+           "decisions":new_decisions,"shadows":new_shadows,"source":metadata,"macro":macro,"v8_recovery":legacy or [],"catalog":specs_by_market,"alerts":alerts,"asset_scan":asset_scans}
     append_batch(path,old,batch)
     counts=Counter(r["outcome"]["label"] for r in obs.values() if r["kind"]=="HISTORICAL_DISCOVERY")
     counts.update(o["label"] for o in outcomes.values() if o["status"]=="COMPLETE_MARK_ONLY")
@@ -751,6 +755,11 @@ def run(state,panels,settle,asof,metadata,macro,specs_by_market,cursor=None,allo
                                 for a in new_attempts],
             "rule_statuses":dict(Counter(a["stats"]["reason"] for a in attempts.values())),
             "event_audits":event_audits,
+            "asset_exact_coverage":{"version":asset_coverage.VERSION,"scope":"Separate per-symbol research; not market-wide locks",
+                                    "assets_previously_visited":len(asset_states),
+                                    "latest":[{k:v for k,v in scan.items() if k not in ("new_features","receipts")} for scan in asset_scans],
+                                    "actual_new_evaluations":sum(r["status"]=="EVALUATED_DESCRIPTIVE" for scan in asset_scans for r in scan["receipts"]),
+                                    "paper_approved":False},
             "coverage_audit":coverage,
             "v8_recovery_total":dict(Counter(r["status"] for b in old+[batch] for r in b.get("v8_recovery",[]))),
             "new_locks":new_locks,"new_decisions":new_decisions,"new_shadows":new_shadows,"new_alerts":alerts,

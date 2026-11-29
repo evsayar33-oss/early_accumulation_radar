@@ -14,7 +14,7 @@ class NumericTransforms(unittest.TestCase):
         from research_v4.v18_numeric import catalog
         specs=catalog("15m")
         families={x["family"] for x in specs}
-        self.assertEqual(len(families),15)
+        self.assertEqual(len(families),19)
         self.assertTrue(any(x["family"]=="rolling_vwap_distance" and
             x["rolling_vwap_is_observable_cost_proxy"] and not x["average_cost_claim"] for x in specs))
 
