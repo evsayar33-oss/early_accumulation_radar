@@ -81,8 +81,11 @@ V8/V5 trusted main bitişi ve 2 saatte bir yedek cron tetikler. GitHub
 cron gerçek zamanlı değildir. Kanıt zinciri sıkıştırılmış 8 MiB parçalara
 ayrılır; 96 MiB aktif kayıt kapasitesi aşılırsa güvenli duruş/archiving gerekir,
 eski kayıt silinmez. Sadece doğrulanmış ileri keşif ve yeni güçlü araştırma
-olayı Telegram; normal tur ve başarısızlıkta mesaj yok. Başarılı teslim
-makbuzu kalıcı; kayıt sonrası teslim, başarısız teslim sonraki turda denenir.
+olayı Telegram; ham V8 fiyat-eşik gözlemleri Telegram'a gönderilmez. Ayrıca
+en fazla haftada bir, benzersiz test sayısı, araştırma kulvarları, elenme
+nedenleri ve ileri testteki dondurulmuş kuralları gösteren kısa bir araştırma
+özeti gönderilir. Normal tarama turları mesaj üretmez. Başarılı teslim makbuzu
+kalıcıdır; kayıt sonrası teslim, başarısız teslim sonraki turda denenir.
 
 Kapsam gerçek derinlik/order-book/CVD, tasfiye, tüm zaman dilimleri,
 tüm PIT/delist evreni ve gerçek maliyetler değildir. 1/5dk tam akış ve

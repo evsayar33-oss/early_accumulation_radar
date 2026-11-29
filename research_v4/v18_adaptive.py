@@ -645,6 +645,12 @@ def run(state,panels,settle,asof,metadata,macro,specs_by_market,cursor=None,allo
             "event_labels":dict(counts),"new_observations":len(new),"new_settlements":len(new_out),"quarantined_legacy_mixed_underlying":quarantined,
             "unique_rules":len(attempts),"total_actual_tests":total_attempts+len(new_attempts),
             "new_tests":len(new_attempts),"test_lanes":dict(Counter(a["lane"] for a in new_attempts)),
+            "new_test_summary":[{"rule_id":a["rule_id"],"lane":a["lane"],"rule":a["rule"],
+                                 "reason":a["stats"]["reason"],"rows":a["stats"]["rows"],
+                                 "lift":a["stats"]["lift"],"recall":a["stats"]["recall"],
+                                 "fpr":a["stats"]["fpr"],
+                                 "stress_excess":a["stats"]["matched_stress_excess"]}
+                                for a in new_attempts],
             "rule_statuses":dict(Counter(a["stats"]["reason"] for a in attempts.values())),
             "event_audits":event_audits,
             "v8_recovery_total":dict(Counter(r["status"] for b in old+[batch] for r in b.get("v8_recovery",[]))),

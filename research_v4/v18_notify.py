@@ -6,6 +6,8 @@ import argparse,json,os
 from pathlib import Path
 from research_v4.v13_notify import deliver
 
+DIGEST_MS=7*86_400_000
+
 def events(report):
     entries=[]
     for d in report["new_decisions"]:
@@ -21,6 +23,31 @@ def events(report):
 def format_lines(lines):
     if not lines:return None
     return "EAR V18 | YENİ ARAŞTIRMA KANITI\n"+"\n".join(lines)+"\nGerçek emir, kesin kazanç veya Superlab ACCEPT değildir."
+
+def _rule_text(rule):
+    joiner=" VE " if rule.get("operator","all")=="all" else " VEYA "
+    return f"{rule.get('market','?')} {rule.get('direction','?')}: "+joiner.join(
+        ("" if wanted else "DEĞİL ")+name for name,wanted in rule.get("terms",[]))
+
+def digest_message(report):
+    """A compact weekly audit, not a market alert or routine scan message."""
+    tests=report.get("new_test_summary",[])
+    if not tests and not report.get("active_locks"):return None
+    reasons={}
+    for item in tests:reasons[item["reason"]]=reasons.get(item["reason"],0)+1
+    lines=["EAR V18 | HAFTALIK ARAŞTIRMA ÖZETİ",
+           f"Yeni benzersiz test: {len(tests)} · Toplam gerçek test: {report.get('total_actual_tests',0)}",
+           "Kulvarlar: "+", ".join(f"{k}={v}" for k,v in sorted(report.get("test_lanes",{}).items())),
+           "Sonuçlar: "+", ".join(f"{k}={v}" for k,v in sorted(reasons.items()))]
+    for item in tests[:3]:
+        lift="?" if item.get("lift") is None else f"{item['lift']:.2f}"
+        lines.append(f"• {_rule_text(item['rule'])} · {item['reason']} · lift {lift} · n={item['rows']}")
+    locks=report.get("active_locks",[])
+    if locks:
+        lines.append("İleri testte: "+" | ".join(_rule_text(x["rule"]) for x in locks[:2]))
+    lines.append("Aynı kural + aynı veri yeniden test edilmez; başarısızlık yeni hipotez kulvarını değiştirir.")
+    lines.append("Bu araştırma raporudur; AL/SAT, PAPER onayı veya gerçek emir değildir.")
+    return "\n".join(x for x in lines if not x.endswith(": "))
 
 def message(report):
     if report.get("schema")!="EAR.adaptive.v18.1":raise ValueError("V18_REPORT_SCHEMA")
@@ -42,10 +69,17 @@ def main():
            "new_alerts":[x for x in b.get("alerts",[]) if ledger[-1]["observed_ms"]-x["seen"]<=DAY]}
         queue.extend((key,txt) for key,txt in events(r) if key not in delivered)
     queue=list(dict(queue).items())[:8]
-    status=deliver(format_lines([v for _,v in queue]),os.environ.get("TELEGRAM_BOT_TOKEN"),os.environ.get("TELEGRAM_CHAT_ID"))
+    milestone=format_lines([v for _,v in queue])
+    last_digest=int(delivered.get("weekly-digest",0))
+    weekly=None
+    if ledger[-1]["observed_ms"]-last_digest>=DIGEST_MS:
+        weekly=digest_message(current)
+    body="\n\n".join(x for x in (milestone,weekly) if x) or None
+    status=deliver(body,os.environ.get("TELEGRAM_BOT_TOKEN"),os.environ.get("TELEGRAM_CHAT_ID"))
     print(status)
     if status=="ALPHA_RESEARCH_MILESTONE_DELIVERED":
         delivered.update({k:ledger[-1]["observed_ms"] for k,_ in queue})
+        if weekly:delivered["weekly-digest"]=ledger[-1]["observed_ms"]
         tmp=path.with_suffix(".tmp");tmp.write_text(json.dumps(delivered,sort_keys=True,indent=2)+"\n");tmp.replace(path)
 
 if __name__=="__main__":main()
