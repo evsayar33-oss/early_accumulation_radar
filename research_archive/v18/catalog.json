@@ -1730,6 +1730,16 @@
       "threshold": 0.0,
       "window": 50
     },
+    "n_08f9a2a4c690": {
+      "average_cost_claim": false,
+      "family": "robust_dollar_volume",
+      "frame": "1w",
+      "kind": "numeric",
+      "operator": "below",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": -3.0,
+      "window": 50
+    },
     "n_0938b58167e7": {
       "average_cost_claim": false,
       "family": "price_percentile",
@@ -1810,6 +1820,16 @@
       "threshold": 0.01,
       "window": 4
     },
+    "n_0dd25f354112": {
+      "average_cost_claim": false,
+      "family": "parkinson_ratio",
+      "frame": "1d",
+      "kind": "numeric",
+      "operator": "above",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": 1.25,
+      "window": 20
+    },
     "n_0e106231543a": {
       "average_cost_claim": false,
       "family": "log_return",
@@ -1869,6 +1889,16 @@
       "rolling_vwap_is_observable_cost_proxy": false,
       "threshold": 0.03,
       "window": 2
+    },
+    "n_1183602a04a3": {
+      "average_cost_claim": false,
+      "family": "return_efficiency",
+      "frame": "1d",
+      "kind": "numeric",
+      "operator": "below",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": -0.2,
+      "window": 20
     },
     "n_11b46dfdf30d": {
       "average_cost_claim": false,
@@ -1990,6 +2020,16 @@
       "threshold": -2.0,
       "window": 20
     },
+    "n_1551fa1c9ba4": {
+      "average_cost_claim": false,
+      "family": "return_efficiency",
+      "frame": "1w",
+      "kind": "numeric",
+      "operator": "above",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": 0.2,
+      "window": 20
+    },
     "n_155b1ed5038c": {
       "average_cost_claim": false,
       "family": "log_return",
@@ -1999,6 +2039,26 @@
       "rolling_vwap_is_observable_cost_proxy": false,
       "threshold": 0.0,
       "window": 8
+    },
+    "n_155f8e6f4a27": {
+      "average_cost_claim": false,
+      "family": "return_efficiency",
+      "frame": "1w",
+      "kind": "numeric",
+      "operator": "below",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": -0.6,
+      "window": 20
+    },
+    "n_15a2f1f63638": {
+      "average_cost_claim": false,
+      "family": "robust_dollar_volume",
+      "frame": "1d",
+      "kind": "numeric",
+      "operator": "above",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": 1.5,
+      "window": 20
     },
     "n_15dae1183295": {
       "average_cost_claim": false,
@@ -2030,6 +2090,16 @@
       "threshold": 0.8,
       "window": 20
     },
+    "n_16450eddf5a9": {
+      "average_cost_claim": false,
+      "family": "atr_normalized_gap",
+      "frame": "1w",
+      "kind": "numeric",
+      "operator": "above",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": 0.25,
+      "window": 14
+    },
     "n_1767646410f2": {
       "average_cost_claim": false,
       "family": "sma_distance",
@@ -2059,6 +2129,16 @@
       "rolling_vwap_is_observable_cost_proxy": false,
       "threshold": -0.0,
       "window": 1
+    },
+    "n_181fca87d905": {
+      "average_cost_claim": false,
+      "family": "atr_normalized_gap",
+      "frame": "1d",
+      "kind": "numeric",
+      "operator": "above",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": 0.25,
+      "window": 20
     },
     "n_1826543ba187": {
       "average_cost_claim": false,
@@ -2119,6 +2199,16 @@
       "rolling_vwap_is_observable_cost_proxy": false,
       "threshold": -0.03,
       "window": 2
+    },
+    "n_1a0505128e17": {
+      "average_cost_claim": false,
+      "family": "robust_dollar_volume",
+      "frame": "1d",
+      "kind": "numeric",
+      "operator": "below",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": -1.5,
+      "window": 20
     },
     "n_1ad2219305b7": {
       "average_cost_claim": false,
@@ -2230,6 +2320,16 @@
       "threshold": 0.01,
       "window": 20
     },
+    "n_1feacf14a2f6": {
+      "average_cost_claim": false,
+      "family": "atr_normalized_gap",
+      "frame": "1w",
+      "kind": "numeric",
+      "operator": "above",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": 1.0,
+      "window": 14
+    },
     "n_2035020dfb81": {
       "average_cost_claim": false,
       "family": "realized_vol_z",
@@ -2259,6 +2359,16 @@
       "rolling_vwap_is_observable_cost_proxy": false,
       "threshold": -0.01,
       "window": 2
+    },
+    "n_208e52f6fce3": {
+      "average_cost_claim": false,
+      "family": "atr_normalized_gap",
+      "frame": "1d",
+      "kind": "numeric",
+      "operator": "below",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": -0.25,
+      "window": 14
     },
     "n_209eff6e0206": {
       "average_cost_claim": false,
@@ -2380,6 +2490,16 @@
       "threshold": -0.0,
       "window": 20
     },
+    "n_242d659a9f6d": {
+      "average_cost_claim": false,
+      "family": "robust_dollar_volume",
+      "frame": "1w",
+      "kind": "numeric",
+      "operator": "below",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": -3.0,
+      "window": 20
+    },
     "n_243e26cf1842": {
       "average_cost_claim": false,
       "family": "log_return",
@@ -2440,6 +2560,16 @@
       "threshold": 0.05,
       "window": 20
     },
+    "n_26e3d627a146": {
+      "average_cost_claim": false,
+      "family": "parkinson_ratio",
+      "frame": "1w",
+      "kind": "numeric",
+      "operator": "below",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": 0.5,
+      "window": 50
+    },
     "n_26e599be728f": {
       "average_cost_claim": false,
       "family": "volume_percentile",
@@ -2489,6 +2619,16 @@
       "rolling_vwap_is_observable_cost_proxy": false,
       "threshold": 0.0,
       "window": 16
+    },
+    "n_2b9f11d2be1c": {
+      "average_cost_claim": false,
+      "family": "return_efficiency",
+      "frame": "1d",
+      "kind": "numeric",
+      "operator": "below",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": -0.2,
+      "window": 10
     },
     "n_2c4f2b2fe478": {
       "average_cost_claim": false,
@@ -2620,6 +2760,16 @@
       "threshold": 0.01,
       "window": 1
     },
+    "n_350130608ee0": {
+      "average_cost_claim": false,
+      "family": "atr_normalized_gap",
+      "frame": "1d",
+      "kind": "numeric",
+      "operator": "above",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": 0.5,
+      "window": 20
+    },
     "n_35569122f529": {
       "average_cost_claim": false,
       "family": "volume_percentile",
@@ -2660,6 +2810,16 @@
       "threshold": 3.0,
       "window": 20
     },
+    "n_3676331d7fbe": {
+      "average_cost_claim": false,
+      "family": "atr_normalized_gap",
+      "frame": "1d",
+      "kind": "numeric",
+      "operator": "below",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": -1.0,
+      "window": 20
+    },
     "n_368cbaf92962": {
       "average_cost_claim": false,
       "family": "rolling_vwap_distance",
@@ -2669,6 +2829,16 @@
       "rolling_vwap_is_observable_cost_proxy": true,
       "threshold": -0.05,
       "window": 10
+    },
+    "n_36dfd1f0186b": {
+      "average_cost_claim": false,
+      "family": "atr_normalized_gap",
+      "frame": "1w",
+      "kind": "numeric",
+      "operator": "below",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": -0.5,
+      "window": 20
     },
     "n_36fbef4e79d2": {
       "average_cost_claim": false,
@@ -2700,6 +2870,16 @@
       "threshold": -0.03,
       "window": 8
     },
+    "n_3779815e9767": {
+      "average_cost_claim": false,
+      "family": "return_efficiency",
+      "frame": "1w",
+      "kind": "numeric",
+      "operator": "above",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": 0.2,
+      "window": 50
+    },
     "n_37840a922ee2": {
       "average_cost_claim": false,
       "family": "robust_price_z",
@@ -2718,6 +2898,16 @@
       "operator": "above",
       "rolling_vwap_is_observable_cost_proxy": false,
       "threshold": 3.0,
+      "window": 50
+    },
+    "n_385d63c82d65": {
+      "average_cost_claim": false,
+      "family": "return_efficiency",
+      "frame": "1w",
+      "kind": "numeric",
+      "operator": "below",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": -0.2,
       "window": 50
     },
     "n_38d0d6c27f43": {
@@ -2790,6 +2980,16 @@
       "threshold": -0.02,
       "window": 20
     },
+    "n_3a1a7dc92dc0": {
+      "average_cost_claim": false,
+      "family": "parkinson_ratio",
+      "frame": "1w",
+      "kind": "numeric",
+      "operator": "above",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": 1.5,
+      "window": 50
+    },
     "n_3ae8f765eba5": {
       "average_cost_claim": false,
       "family": "rolling_vwap_distance",
@@ -2820,6 +3020,16 @@
       "threshold": -0.06,
       "window": 16
     },
+    "n_3bc2b089f846": {
+      "average_cost_claim": false,
+      "family": "parkinson_ratio",
+      "frame": "1d",
+      "kind": "numeric",
+      "operator": "below",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": 0.5,
+      "window": 50
+    },
     "n_3bc33aba40fa": {
       "average_cost_claim": false,
       "family": "sma_distance",
@@ -2829,6 +3039,16 @@
       "rolling_vwap_is_observable_cost_proxy": false,
       "threshold": 0.05,
       "window": 20
+    },
+    "n_3c4eb797fcfe": {
+      "average_cost_claim": false,
+      "family": "return_efficiency",
+      "frame": "1w",
+      "kind": "numeric",
+      "operator": "above",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": 0.4,
+      "window": 50
     },
     "n_3cab6e237b2c": {
       "average_cost_claim": false,
@@ -2849,6 +3069,16 @@
       "rolling_vwap_is_observable_cost_proxy": false,
       "threshold": -0.0,
       "window": 4
+    },
+    "n_3d67923e3245": {
+      "average_cost_claim": false,
+      "family": "return_efficiency",
+      "frame": "1d",
+      "kind": "numeric",
+      "operator": "above",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": 0.6,
+      "window": 20
     },
     "n_3db3808f5fec": {
       "average_cost_claim": false,
@@ -2909,6 +3139,16 @@
       "rolling_vwap_is_observable_cost_proxy": false,
       "threshold": 0.03,
       "window": 4
+    },
+    "n_3fc1dfd93bcd": {
+      "average_cost_claim": false,
+      "family": "atr_normalized_gap",
+      "frame": "1d",
+      "kind": "numeric",
+      "operator": "below",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": -1.5,
+      "window": 14
     },
     "n_3fe0bac3a1a3": {
       "average_cost_claim": false,
@@ -2990,6 +3230,16 @@
       "threshold": 0.0,
       "window": 1
     },
+    "n_4167486e0251": {
+      "average_cost_claim": false,
+      "family": "return_efficiency",
+      "frame": "1d",
+      "kind": "numeric",
+      "operator": "below",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": -0.4,
+      "window": 10
+    },
     "n_41bdbc0eaf3c": {
       "average_cost_claim": false,
       "family": "robust_volume_z",
@@ -2998,6 +3248,36 @@
       "operator": "below",
       "rolling_vwap_is_observable_cost_proxy": false,
       "threshold": -3.0,
+      "window": 50
+    },
+    "n_4234ccd1de0f": {
+      "average_cost_claim": false,
+      "family": "robust_dollar_volume",
+      "frame": "1d",
+      "kind": "numeric",
+      "operator": "above",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": 1.5,
+      "window": 50
+    },
+    "n_42bde2d308e9": {
+      "average_cost_claim": false,
+      "family": "robust_dollar_volume",
+      "frame": "1w",
+      "kind": "numeric",
+      "operator": "above",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": 3.0,
+      "window": 50
+    },
+    "n_43000f1390f5": {
+      "average_cost_claim": false,
+      "family": "parkinson_ratio",
+      "frame": "1w",
+      "kind": "numeric",
+      "operator": "above",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": 1.25,
       "window": 50
     },
     "n_432c9b4e4649": {
@@ -3030,6 +3310,16 @@
       "threshold": 0.05,
       "window": 10
     },
+    "n_43e1e231af51": {
+      "average_cost_claim": false,
+      "family": "robust_dollar_volume",
+      "frame": "1d",
+      "kind": "numeric",
+      "operator": "above",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": 3.0,
+      "window": 20
+    },
     "n_44c257be211a": {
       "average_cost_claim": false,
       "family": "slope_pct",
@@ -3039,6 +3329,16 @@
       "rolling_vwap_is_observable_cost_proxy": false,
       "threshold": 0.03,
       "window": 20
+    },
+    "n_455f9aa69bcb": {
+      "average_cost_claim": false,
+      "family": "atr_normalized_gap",
+      "frame": "1w",
+      "kind": "numeric",
+      "operator": "below",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": -0.5,
+      "window": 14
     },
     "n_459fa6a07dfe": {
       "average_cost_claim": false,
@@ -3080,6 +3380,26 @@
       "threshold": 1.0,
       "window": 50
     },
+    "n_47a14679dd56": {
+      "average_cost_claim": false,
+      "family": "atr_normalized_gap",
+      "frame": "1d",
+      "kind": "numeric",
+      "operator": "above",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": 0.25,
+      "window": 14
+    },
+    "n_487bfb7c0aad": {
+      "average_cost_claim": false,
+      "family": "atr_normalized_gap",
+      "frame": "1w",
+      "kind": "numeric",
+      "operator": "above",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": 0.5,
+      "window": 14
+    },
     "n_4937aaf1739b": {
       "average_cost_claim": false,
       "family": "acceleration",
@@ -3089,6 +3409,16 @@
       "rolling_vwap_is_observable_cost_proxy": false,
       "threshold": -0.03,
       "window": 8
+    },
+    "n_499fbe2b11ec": {
+      "average_cost_claim": false,
+      "family": "atr_normalized_gap",
+      "frame": "1d",
+      "kind": "numeric",
+      "operator": "below",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": -0.5,
+      "window": 20
     },
     "n_49b2f17b4073": {
       "average_cost_claim": false,
@@ -3109,6 +3439,16 @@
       "rolling_vwap_is_observable_cost_proxy": false,
       "threshold": -0.03,
       "window": 1
+    },
+    "n_4af40b7c1d1a": {
+      "average_cost_claim": false,
+      "family": "robust_dollar_volume",
+      "frame": "1d",
+      "kind": "numeric",
+      "operator": "above",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": 3.0,
+      "window": 50
     },
     "n_4b26c5a4ff3d": {
       "average_cost_claim": false,
@@ -3200,6 +3540,16 @@
       "threshold": -0.01,
       "window": 2
     },
+    "n_4e9c019835cd": {
+      "average_cost_claim": false,
+      "family": "return_efficiency",
+      "frame": "1d",
+      "kind": "numeric",
+      "operator": "below",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": -0.2,
+      "window": 50
+    },
     "n_4efdbfa76d20": {
       "average_cost_claim": false,
       "family": "log_return",
@@ -3279,6 +3629,16 @@
       "rolling_vwap_is_observable_cost_proxy": false,
       "threshold": -0.03,
       "window": 4
+    },
+    "n_5375d57cf25d": {
+      "average_cost_claim": false,
+      "family": "return_efficiency",
+      "frame": "1d",
+      "kind": "numeric",
+      "operator": "above",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": 0.4,
+      "window": 50
     },
     "n_5431b5d501c3": {
       "average_cost_claim": false,
@@ -3390,6 +3750,26 @@
       "threshold": 0.01,
       "window": 1
     },
+    "n_583fbd3b2ec4": {
+      "average_cost_claim": false,
+      "family": "atr_normalized_gap",
+      "frame": "1d",
+      "kind": "numeric",
+      "operator": "below",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": -1.5,
+      "window": 20
+    },
+    "n_586814300ee7": {
+      "average_cost_claim": false,
+      "family": "robust_dollar_volume",
+      "frame": "1w",
+      "kind": "numeric",
+      "operator": "above",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": 1.5,
+      "window": 50
+    },
     "n_58ad063ede08": {
       "average_cost_claim": false,
       "family": "log_return",
@@ -3410,6 +3790,16 @@
       "threshold": 0.01,
       "window": 4
     },
+    "n_5924e3158881": {
+      "average_cost_claim": false,
+      "family": "robust_dollar_volume",
+      "frame": "1d",
+      "kind": "numeric",
+      "operator": "below",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": -3.0,
+      "window": 50
+    },
     "n_59e1ce227974": {
       "average_cost_claim": false,
       "family": "ema_distance",
@@ -3429,6 +3819,16 @@
       "rolling_vwap_is_observable_cost_proxy": false,
       "threshold": -0.03,
       "window": 2
+    },
+    "n_5a28f485943e": {
+      "average_cost_claim": false,
+      "family": "return_efficiency",
+      "frame": "1w",
+      "kind": "numeric",
+      "operator": "below",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": -0.2,
+      "window": 10
     },
     "n_5a75139f66e9": {
       "average_cost_claim": false,
@@ -3480,6 +3880,16 @@
       "threshold": -3.0,
       "window": 50
     },
+    "n_5c1e180e0a61": {
+      "average_cost_claim": false,
+      "family": "return_efficiency",
+      "frame": "1w",
+      "kind": "numeric",
+      "operator": "above",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": 0.2,
+      "window": 10
+    },
     "n_5c20ac380675": {
       "average_cost_claim": false,
       "family": "log_return",
@@ -3489,6 +3899,16 @@
       "rolling_vwap_is_observable_cost_proxy": false,
       "threshold": 0.01,
       "window": 32
+    },
+    "n_5ca313f5fa1f": {
+      "average_cost_claim": false,
+      "family": "return_efficiency",
+      "frame": "1w",
+      "kind": "numeric",
+      "operator": "below",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": -0.6,
+      "window": 10
     },
     "n_5e03e451d505": {
       "average_cost_claim": false,
@@ -3540,6 +3960,16 @@
       "threshold": -0.05,
       "window": 50
     },
+    "n_610fa427b779": {
+      "average_cost_claim": false,
+      "family": "parkinson_ratio",
+      "frame": "1w",
+      "kind": "numeric",
+      "operator": "below",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": 0.5,
+      "window": 20
+    },
     "n_6146131fa08e": {
       "average_cost_claim": false,
       "family": "ema_distance",
@@ -3589,6 +4019,16 @@
       "rolling_vwap_is_observable_cost_proxy": false,
       "threshold": -0.03,
       "window": 32
+    },
+    "n_61ad9dd580c1": {
+      "average_cost_claim": false,
+      "family": "parkinson_ratio",
+      "frame": "1w",
+      "kind": "numeric",
+      "operator": "above",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": 1.5,
+      "window": 20
     },
     "n_61f74ccc6515": {
       "average_cost_claim": false,
@@ -3720,6 +4160,16 @@
       "threshold": -0.01,
       "window": 8
     },
+    "n_664baaaaefb9": {
+      "average_cost_claim": false,
+      "family": "return_efficiency",
+      "frame": "1d",
+      "kind": "numeric",
+      "operator": "below",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": -0.6,
+      "window": 20
+    },
     "n_66b362c9c32b": {
       "average_cost_claim": false,
       "family": "return_pct",
@@ -3769,6 +4219,16 @@
       "rolling_vwap_is_observable_cost_proxy": false,
       "threshold": -0.0,
       "window": 20
+    },
+    "n_6805b1bd9ccb": {
+      "average_cost_claim": false,
+      "family": "return_efficiency",
+      "frame": "1d",
+      "kind": "numeric",
+      "operator": "above",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": 0.2,
+      "window": 50
     },
     "n_6807b7bbb68d": {
       "average_cost_claim": false,
@@ -3860,6 +4320,16 @@
       "threshold": -0.0,
       "window": 10
     },
+    "n_6bcb76f54053": {
+      "average_cost_claim": false,
+      "family": "atr_normalized_gap",
+      "frame": "1d",
+      "kind": "numeric",
+      "operator": "below",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": -1.0,
+      "window": 14
+    },
     "n_6bf487e838ab": {
       "average_cost_claim": false,
       "family": "log_return",
@@ -3920,6 +4390,16 @@
       "threshold": -2.0,
       "window": 50
     },
+    "n_6dbd995bbf20": {
+      "average_cost_claim": false,
+      "family": "robust_dollar_volume",
+      "frame": "1w",
+      "kind": "numeric",
+      "operator": "below",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": -1.5,
+      "window": 20
+    },
     "n_6eb99ad7773f": {
       "average_cost_claim": false,
       "family": "log_return",
@@ -3939,6 +4419,16 @@
       "rolling_vwap_is_observable_cost_proxy": false,
       "threshold": 2.0,
       "window": 50
+    },
+    "n_6f5d647ed313": {
+      "average_cost_claim": false,
+      "family": "parkinson_ratio",
+      "frame": "1d",
+      "kind": "numeric",
+      "operator": "above",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": 1.5,
+      "window": 20
     },
     "n_6f82ec79dc4f": {
       "average_cost_claim": false,
@@ -3960,6 +4450,16 @@
       "threshold": 0.02,
       "window": 10
     },
+    "n_70d45957a667": {
+      "average_cost_claim": false,
+      "family": "parkinson_ratio",
+      "frame": "1d",
+      "kind": "numeric",
+      "operator": "above",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": 1.5,
+      "window": 50
+    },
     "n_713092997a7d": {
       "average_cost_claim": false,
       "family": "sma_distance",
@@ -3969,6 +4469,16 @@
       "rolling_vwap_is_observable_cost_proxy": false,
       "threshold": -0.02,
       "window": 10
+    },
+    "n_719394ecdda5": {
+      "average_cost_claim": false,
+      "family": "atr_normalized_gap",
+      "frame": "1d",
+      "kind": "numeric",
+      "operator": "below",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": -0.5,
+      "window": 14
     },
     "n_7201a5d0ede5": {
       "average_cost_claim": false,
@@ -4050,6 +4560,16 @@
       "threshold": 0.03,
       "window": 1
     },
+    "n_768893735d97": {
+      "average_cost_claim": false,
+      "family": "return_efficiency",
+      "frame": "1d",
+      "kind": "numeric",
+      "operator": "above",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": 0.4,
+      "window": 10
+    },
     "n_76c5469812d9": {
       "average_cost_claim": false,
       "family": "acceleration",
@@ -4090,6 +4610,16 @@
       "threshold": 0.03,
       "window": 32
     },
+    "n_7813a0214cc8": {
+      "average_cost_claim": false,
+      "family": "atr_normalized_gap",
+      "frame": "1w",
+      "kind": "numeric",
+      "operator": "above",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": 1.5,
+      "window": 14
+    },
     "n_78188c0a7534": {
       "average_cost_claim": false,
       "family": "return_pct",
@@ -4099,6 +4629,26 @@
       "rolling_vwap_is_observable_cost_proxy": false,
       "threshold": 0.0,
       "window": 2
+    },
+    "n_7886b2d2738b": {
+      "average_cost_claim": false,
+      "family": "robust_dollar_volume",
+      "frame": "1w",
+      "kind": "numeric",
+      "operator": "above",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": 1.5,
+      "window": 20
+    },
+    "n_790cf6344a7f": {
+      "average_cost_claim": false,
+      "family": "return_efficiency",
+      "frame": "1d",
+      "kind": "numeric",
+      "operator": "above",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": 0.2,
+      "window": 20
     },
     "n_79188847be6e": {
       "average_cost_claim": false,
@@ -4119,6 +4669,26 @@
       "rolling_vwap_is_observable_cost_proxy": false,
       "threshold": -0.03,
       "window": 16
+    },
+    "n_79ab9908a0ca": {
+      "average_cost_claim": false,
+      "family": "atr_normalized_gap",
+      "frame": "1d",
+      "kind": "numeric",
+      "operator": "above",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": 1.5,
+      "window": 14
+    },
+    "n_7a328083f736": {
+      "average_cost_claim": false,
+      "family": "parkinson_ratio",
+      "frame": "1w",
+      "kind": "numeric",
+      "operator": "below",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": 0.75,
+      "window": 20
     },
     "n_7aa9f44d3513": {
       "average_cost_claim": false,
@@ -4300,6 +4870,16 @@
       "threshold": 0.0,
       "window": 10
     },
+    "n_818b1c62e754": {
+      "average_cost_claim": false,
+      "family": "return_efficiency",
+      "frame": "1w",
+      "kind": "numeric",
+      "operator": "above",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": 0.6,
+      "window": 10
+    },
     "n_82170759d1a2": {
       "average_cost_claim": false,
       "family": "sma_distance",
@@ -4339,6 +4919,16 @@
       "rolling_vwap_is_observable_cost_proxy": false,
       "threshold": -0.03,
       "window": 2
+    },
+    "n_8300509693d5": {
+      "average_cost_claim": false,
+      "family": "return_efficiency",
+      "frame": "1d",
+      "kind": "numeric",
+      "operator": "below",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": -0.4,
+      "window": 20
     },
     "n_8340e6c6ea79": {
       "average_cost_claim": false,
@@ -4399,6 +4989,16 @@
       "rolling_vwap_is_observable_cost_proxy": false,
       "threshold": -0.03,
       "window": 4
+    },
+    "n_85ee4d5007f0": {
+      "average_cost_claim": false,
+      "family": "return_efficiency",
+      "frame": "1w",
+      "kind": "numeric",
+      "operator": "below",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": -0.2,
+      "window": 20
     },
     "n_868f64fd356d": {
       "average_cost_claim": false,
@@ -4560,6 +5160,26 @@
       "threshold": 0.9,
       "window": 50
     },
+    "n_8f02d7d6d75c": {
+      "average_cost_claim": false,
+      "family": "return_efficiency",
+      "frame": "1w",
+      "kind": "numeric",
+      "operator": "below",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": -0.4,
+      "window": 20
+    },
+    "n_905a0d1129cd": {
+      "average_cost_claim": false,
+      "family": "atr_normalized_gap",
+      "frame": "1w",
+      "kind": "numeric",
+      "operator": "below",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": -1.0,
+      "window": 14
+    },
     "n_91a427169b18": {
       "average_cost_claim": false,
       "family": "ema_distance",
@@ -4578,6 +5198,16 @@
       "operator": "below",
       "rolling_vwap_is_observable_cost_proxy": false,
       "threshold": 0.2,
+      "window": 20
+    },
+    "n_926e2e43ad35": {
+      "average_cost_claim": false,
+      "family": "atr_normalized_gap",
+      "frame": "1w",
+      "kind": "numeric",
+      "operator": "below",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": -1.0,
       "window": 20
     },
     "n_930de2b2e7ee": {
@@ -4710,6 +5340,16 @@
       "threshold": 0.1,
       "window": 20
     },
+    "n_985d8a0076ec": {
+      "average_cost_claim": false,
+      "family": "atr_normalized_gap",
+      "frame": "1d",
+      "kind": "numeric",
+      "operator": "below",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": -0.25,
+      "window": 20
+    },
     "n_986377f3e496": {
       "average_cost_claim": false,
       "family": "acceleration",
@@ -4780,6 +5420,16 @@
       "threshold": -3.0,
       "window": 20
     },
+    "n_9cedf63ccf2c": {
+      "average_cost_claim": false,
+      "family": "return_efficiency",
+      "frame": "1w",
+      "kind": "numeric",
+      "operator": "above",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": 0.6,
+      "window": 20
+    },
     "n_9d579d631e7c": {
       "average_cost_claim": false,
       "family": "log_return",
@@ -4810,6 +5460,36 @@
       "threshold": -0.0,
       "window": 1
     },
+    "n_9fc2493ba909": {
+      "average_cost_claim": false,
+      "family": "robust_dollar_volume",
+      "frame": "1d",
+      "kind": "numeric",
+      "operator": "below",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": -1.5,
+      "window": 50
+    },
+    "n_9fef0fa497ff": {
+      "average_cost_claim": false,
+      "family": "atr_normalized_gap",
+      "frame": "1d",
+      "kind": "numeric",
+      "operator": "above",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": 1.0,
+      "window": 14
+    },
+    "n_a0f73489834d": {
+      "average_cost_claim": false,
+      "family": "parkinson_ratio",
+      "frame": "1d",
+      "kind": "numeric",
+      "operator": "below",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": 0.5,
+      "window": 20
+    },
     "n_a183a9e428eb": {
       "average_cost_claim": false,
       "family": "return_pct",
@@ -4838,6 +5518,16 @@
       "operator": "above",
       "rolling_vwap_is_observable_cost_proxy": true,
       "threshold": 0.02,
+      "window": 20
+    },
+    "n_a400246aa75c": {
+      "average_cost_claim": false,
+      "family": "atr_normalized_gap",
+      "frame": "1w",
+      "kind": "numeric",
+      "operator": "above",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": 0.5,
       "window": 20
     },
     "n_a54ddf89c162": {
@@ -4910,6 +5600,26 @@
       "threshold": -0.05,
       "window": 10
     },
+    "n_a6d2d3abfb62": {
+      "average_cost_claim": false,
+      "family": "return_efficiency",
+      "frame": "1d",
+      "kind": "numeric",
+      "operator": "below",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": -0.6,
+      "window": 10
+    },
+    "n_a75da4772052": {
+      "average_cost_claim": false,
+      "family": "return_efficiency",
+      "frame": "1w",
+      "kind": "numeric",
+      "operator": "above",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": 0.4,
+      "window": 10
+    },
     "n_a769f6572482": {
       "average_cost_claim": false,
       "family": "sma_distance",
@@ -4920,6 +5630,16 @@
       "threshold": -0.0,
       "window": 10
     },
+    "n_a7798a346480": {
+      "average_cost_claim": false,
+      "family": "atr_normalized_gap",
+      "frame": "1w",
+      "kind": "numeric",
+      "operator": "above",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": 1.5,
+      "window": 20
+    },
     "n_a789b2c8be68": {
       "average_cost_claim": false,
       "family": "range_z",
@@ -4928,6 +5648,16 @@
       "operator": "above",
       "rolling_vwap_is_observable_cost_proxy": false,
       "threshold": 1.0,
+      "window": 50
+    },
+    "n_a7909685a22b": {
+      "average_cost_claim": false,
+      "family": "robust_dollar_volume",
+      "frame": "1w",
+      "kind": "numeric",
+      "operator": "below",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": -1.5,
       "window": 50
     },
     "n_a797ae9adfaa": {
@@ -4949,6 +5679,16 @@
       "rolling_vwap_is_observable_cost_proxy": true,
       "threshold": 0.02,
       "window": 50
+    },
+    "n_a7d56c72b348": {
+      "average_cost_claim": false,
+      "family": "atr_normalized_gap",
+      "frame": "1w",
+      "kind": "numeric",
+      "operator": "below",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": -0.25,
+      "window": 20
     },
     "n_a7f3089d7063": {
       "average_cost_claim": false,
@@ -5090,6 +5830,16 @@
       "threshold": -0.0,
       "window": 8
     },
+    "n_ae79e7abb48e": {
+      "average_cost_claim": false,
+      "family": "return_efficiency",
+      "frame": "1d",
+      "kind": "numeric",
+      "operator": "below",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": -0.6,
+      "window": 50
+    },
     "n_aeb84ec0bf2e": {
       "average_cost_claim": false,
       "family": "log_return",
@@ -5108,6 +5858,16 @@
       "operator": "below",
       "rolling_vwap_is_observable_cost_proxy": false,
       "threshold": -0.03,
+      "window": 20
+    },
+    "n_afc595a3ed98": {
+      "average_cost_claim": false,
+      "family": "robust_dollar_volume",
+      "frame": "1w",
+      "kind": "numeric",
+      "operator": "above",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": 3.0,
       "window": 20
     },
     "n_b04870f41332": {
@@ -5180,6 +5940,26 @@
       "threshold": -0.03,
       "window": 4
     },
+    "n_b30263b8899e": {
+      "average_cost_claim": false,
+      "family": "return_efficiency",
+      "frame": "1d",
+      "kind": "numeric",
+      "operator": "below",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": -0.4,
+      "window": 50
+    },
+    "n_b316a4a8ce80": {
+      "average_cost_claim": false,
+      "family": "atr_normalized_gap",
+      "frame": "1w",
+      "kind": "numeric",
+      "operator": "below",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": -1.5,
+      "window": 14
+    },
     "n_b3de11927ea3": {
       "average_cost_claim": false,
       "family": "price_z",
@@ -5250,6 +6030,16 @@
       "threshold": -0.03,
       "window": 4
     },
+    "n_b8258de61813": {
+      "average_cost_claim": false,
+      "family": "return_efficiency",
+      "frame": "1w",
+      "kind": "numeric",
+      "operator": "below",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": -0.6,
+      "window": 50
+    },
     "n_baa1baeb0190": {
       "average_cost_claim": false,
       "family": "volume_percentile",
@@ -5258,6 +6048,16 @@
       "operator": "above",
       "rolling_vwap_is_observable_cost_proxy": false,
       "threshold": 0.9,
+      "window": 50
+    },
+    "n_bac31a55f0db": {
+      "average_cost_claim": false,
+      "family": "return_efficiency",
+      "frame": "1w",
+      "kind": "numeric",
+      "operator": "below",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": -0.4,
       "window": 50
     },
     "n_bb051e585c8a": {
@@ -5289,6 +6089,16 @@
       "rolling_vwap_is_observable_cost_proxy": false,
       "threshold": 0.02,
       "window": 10
+    },
+    "n_bb85f03b98b5": {
+      "average_cost_claim": false,
+      "family": "parkinson_ratio",
+      "frame": "1d",
+      "kind": "numeric",
+      "operator": "below",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": 0.75,
+      "window": 50
     },
     "n_bd50f4eddfc8": {
       "average_cost_claim": false,
@@ -5540,6 +6350,16 @@
       "threshold": 0.0,
       "window": 20
     },
+    "n_c545c17663e1": {
+      "average_cost_claim": false,
+      "family": "atr_normalized_gap",
+      "frame": "1d",
+      "kind": "numeric",
+      "operator": "above",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": 0.5,
+      "window": 14
+    },
     "n_c5a5b070307d": {
       "average_cost_claim": false,
       "family": "robust_price_z",
@@ -5558,6 +6378,16 @@
       "operator": "above",
       "rolling_vwap_is_observable_cost_proxy": false,
       "threshold": 0.0,
+      "window": 20
+    },
+    "n_c767f9fbaa23": {
+      "average_cost_claim": false,
+      "family": "robust_dollar_volume",
+      "frame": "1d",
+      "kind": "numeric",
+      "operator": "below",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": -3.0,
       "window": 20
     },
     "n_c775ffd34e89": {
@@ -5630,6 +6460,26 @@
       "threshold": 1.0,
       "window": 20
     },
+    "n_c9a1dcb0281d": {
+      "average_cost_claim": false,
+      "family": "atr_normalized_gap",
+      "frame": "1w",
+      "kind": "numeric",
+      "operator": "above",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": 0.25,
+      "window": 20
+    },
+    "n_c9c290e01ed8": {
+      "average_cost_claim": false,
+      "family": "return_efficiency",
+      "frame": "1d",
+      "kind": "numeric",
+      "operator": "above",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": 0.2,
+      "window": 10
+    },
     "n_cccb3b3480f0": {
       "average_cost_claim": false,
       "family": "return_pct",
@@ -5639,6 +6489,16 @@
       "rolling_vwap_is_observable_cost_proxy": false,
       "threshold": -0.03,
       "window": 32
+    },
+    "n_ccded293685c": {
+      "average_cost_claim": false,
+      "family": "parkinson_ratio",
+      "frame": "1w",
+      "kind": "numeric",
+      "operator": "below",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": 0.75,
+      "window": 50
     },
     "n_cd6f23cbe5ca": {
       "average_cost_claim": false,
@@ -5658,6 +6518,16 @@
       "operator": "below",
       "rolling_vwap_is_observable_cost_proxy": false,
       "threshold": -3.0,
+      "window": 20
+    },
+    "n_ce68f0a80f14": {
+      "average_cost_claim": false,
+      "family": "parkinson_ratio",
+      "frame": "1w",
+      "kind": "numeric",
+      "operator": "above",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": 1.25,
       "window": 20
     },
     "n_ce7ef015dcec": {
@@ -5960,6 +6830,26 @@
       "threshold": -0.06,
       "window": 1
     },
+    "n_d87ebd052739": {
+      "average_cost_claim": false,
+      "family": "parkinson_ratio",
+      "frame": "1d",
+      "kind": "numeric",
+      "operator": "above",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": 1.25,
+      "window": 50
+    },
+    "n_d9f56e2bf30a": {
+      "average_cost_claim": false,
+      "family": "return_efficiency",
+      "frame": "1d",
+      "kind": "numeric",
+      "operator": "above",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": 0.4,
+      "window": 20
+    },
     "n_daa14a979e56": {
       "average_cost_claim": false,
       "family": "range_z",
@@ -5990,6 +6880,16 @@
       "threshold": 0.03,
       "window": 8
     },
+    "n_db8981e74f9a": {
+      "average_cost_claim": false,
+      "family": "return_efficiency",
+      "frame": "1d",
+      "kind": "numeric",
+      "operator": "above",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": 0.6,
+      "window": 10
+    },
     "n_dc9b7cd5011d": {
       "average_cost_claim": false,
       "family": "log_return",
@@ -5999,6 +6899,16 @@
       "rolling_vwap_is_observable_cost_proxy": false,
       "threshold": 0.06,
       "window": 1
+    },
+    "n_dcb1654a21ce": {
+      "average_cost_claim": false,
+      "family": "atr_normalized_gap",
+      "frame": "1w",
+      "kind": "numeric",
+      "operator": "below",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": -1.5,
+      "window": 20
     },
     "n_de71b0dc32f9": {
       "average_cost_claim": false,
@@ -6120,6 +7030,16 @@
       "threshold": -0.0,
       "window": 16
     },
+    "n_e253fd2f984a": {
+      "average_cost_claim": false,
+      "family": "atr_normalized_gap",
+      "frame": "1d",
+      "kind": "numeric",
+      "operator": "above",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": 1.0,
+      "window": 20
+    },
     "n_e323e1d15179": {
       "average_cost_claim": false,
       "family": "return_pct",
@@ -6139,6 +7059,16 @@
       "rolling_vwap_is_observable_cost_proxy": false,
       "threshold": -0.03,
       "window": 16
+    },
+    "n_e36e7dd148d5": {
+      "average_cost_claim": false,
+      "family": "return_efficiency",
+      "frame": "1w",
+      "kind": "numeric",
+      "operator": "above",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": 0.6,
+      "window": 50
     },
     "n_e3d35d32e139": {
       "average_cost_claim": false,
@@ -6230,6 +7160,16 @@
       "threshold": 0.03,
       "window": 16
     },
+    "n_e828c6251e40": {
+      "average_cost_claim": false,
+      "family": "parkinson_ratio",
+      "frame": "1d",
+      "kind": "numeric",
+      "operator": "below",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": 0.75,
+      "window": 20
+    },
     "n_e8484e5b6fd1": {
       "average_cost_claim": false,
       "family": "rolling_vwap_distance",
@@ -6280,6 +7220,16 @@
       "threshold": -0.01,
       "window": 20
     },
+    "n_e93c8b1422ae": {
+      "average_cost_claim": false,
+      "family": "return_efficiency",
+      "frame": "1w",
+      "kind": "numeric",
+      "operator": "above",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": 0.4,
+      "window": 20
+    },
     "n_e97c0603d94b": {
       "average_cost_claim": false,
       "family": "volume_z",
@@ -6309,6 +7259,16 @@
       "rolling_vwap_is_observable_cost_proxy": false,
       "threshold": -0.0,
       "window": 8
+    },
+    "n_eac6a3bc4248": {
+      "average_cost_claim": false,
+      "family": "return_efficiency",
+      "frame": "1d",
+      "kind": "numeric",
+      "operator": "above",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": 0.6,
+      "window": 50
     },
     "n_eb57fae91019": {
       "average_cost_claim": false,
@@ -6379,6 +7339,26 @@
       "rolling_vwap_is_observable_cost_proxy": false,
       "threshold": -0.0,
       "window": 8
+    },
+    "n_ee2e9a8c14f0": {
+      "average_cost_claim": false,
+      "family": "return_efficiency",
+      "frame": "1w",
+      "kind": "numeric",
+      "operator": "below",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": -0.4,
+      "window": 10
+    },
+    "n_ef211ce8e20f": {
+      "average_cost_claim": false,
+      "family": "atr_normalized_gap",
+      "frame": "1w",
+      "kind": "numeric",
+      "operator": "below",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": -0.25,
+      "window": 14
     },
     "n_f02ede13c20e": {
       "average_cost_claim": false,
@@ -6570,6 +7550,16 @@
       "threshold": 0.02,
       "window": 10
     },
+    "n_fc33946bb55c": {
+      "average_cost_claim": false,
+      "family": "atr_normalized_gap",
+      "frame": "1w",
+      "kind": "numeric",
+      "operator": "above",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": 1.0,
+      "window": 20
+    },
     "n_fcb4dd369574": {
       "average_cost_claim": false,
       "family": "range_z",
@@ -6599,6 +7589,16 @@
       "rolling_vwap_is_observable_cost_proxy": false,
       "threshold": -3.0,
       "window": 50
+    },
+    "n_fcf3a912d298": {
+      "average_cost_claim": false,
+      "family": "atr_normalized_gap",
+      "frame": "1d",
+      "kind": "numeric",
+      "operator": "above",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": 1.5,
+      "window": 20
     },
     "n_fd96f002d1e7": {
       "average_cost_claim": false,
@@ -10187,6 +11187,16 @@
       "threshold": 0.01,
       "window": 1
     },
+    "n_00e397a8de24": {
+      "average_cost_claim": false,
+      "family": "atr_normalized_gap",
+      "frame": "30m",
+      "kind": "numeric",
+      "operator": "above",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": 0.5,
+      "window": 20
+    },
     "n_01017854a62e": {
       "average_cost_claim": false,
       "family": "ema_distance",
@@ -10267,6 +11277,16 @@
       "threshold": 3.0,
       "window": 50
     },
+    "n_01f3216eb5fb": {
+      "average_cost_claim": false,
+      "family": "atr_normalized_gap",
+      "frame": "4h",
+      "kind": "numeric",
+      "operator": "above",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": 1.0,
+      "window": 20
+    },
     "n_0223724c3c45": {
       "average_cost_claim": false,
       "family": "acceleration",
@@ -10276,6 +11296,16 @@
       "rolling_vwap_is_observable_cost_proxy": false,
       "threshold": -0.03,
       "window": 8
+    },
+    "n_02535c906f1a": {
+      "average_cost_claim": false,
+      "family": "atr_normalized_gap",
+      "frame": "15m",
+      "kind": "numeric",
+      "operator": "below",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": -0.5,
+      "window": 20
     },
     "n_027ea4f608eb": {
       "average_cost_claim": false,
@@ -10296,6 +11326,16 @@
       "rolling_vwap_is_observable_cost_proxy": false,
       "threshold": 0.06,
       "window": 16
+    },
+    "n_02a9086cb1b6": {
+      "average_cost_claim": false,
+      "family": "return_efficiency",
+      "frame": "4h",
+      "kind": "numeric",
+      "operator": "above",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": 0.4,
+      "window": 10
     },
     "n_02acae669e04": {
       "average_cost_claim": false,
@@ -10347,6 +11387,16 @@
       "threshold": 0.02,
       "window": 20
     },
+    "n_0364a690d046": {
+      "average_cost_claim": false,
+      "family": "return_efficiency",
+      "frame": "15m",
+      "kind": "numeric",
+      "operator": "below",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": -0.4,
+      "window": 50
+    },
     "n_037e7cff9769": {
       "average_cost_claim": false,
       "family": "return_pct",
@@ -10356,6 +11406,26 @@
       "rolling_vwap_is_observable_cost_proxy": false,
       "threshold": 0.0,
       "window": 32
+    },
+    "n_03b2edf5f8de": {
+      "average_cost_claim": false,
+      "family": "atr_normalized_gap",
+      "frame": "1h",
+      "kind": "numeric",
+      "operator": "above",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": 0.5,
+      "window": 14
+    },
+    "n_03d5218c1f11": {
+      "average_cost_claim": false,
+      "family": "return_efficiency",
+      "frame": "15m",
+      "kind": "numeric",
+      "operator": "above",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": 0.6,
+      "window": 50
     },
     "n_03f51ec7ead0": {
       "average_cost_claim": false,
@@ -10477,6 +11547,16 @@
       "threshold": 0.01,
       "window": 32
     },
+    "n_05f928adf514": {
+      "average_cost_claim": false,
+      "family": "return_efficiency",
+      "frame": "1h",
+      "kind": "numeric",
+      "operator": "below",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": -0.6,
+      "window": 10
+    },
     "n_067265bca5da": {
       "average_cost_claim": false,
       "family": "return_pct",
@@ -10577,6 +11657,26 @@
       "threshold": 0.01,
       "window": 4
     },
+    "n_080f4d2010fa": {
+      "average_cost_claim": false,
+      "family": "parkinson_ratio",
+      "frame": "2h",
+      "kind": "numeric",
+      "operator": "above",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": 1.25,
+      "window": 20
+    },
+    "n_0868cc999bd8": {
+      "average_cost_claim": false,
+      "family": "parkinson_ratio",
+      "frame": "2h",
+      "kind": "numeric",
+      "operator": "below",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": 0.5,
+      "window": 20
+    },
     "n_088ae971343c": {
       "average_cost_claim": false,
       "family": "robust_price_z",
@@ -10656,6 +11756,16 @@
       "rolling_vwap_is_observable_cost_proxy": false,
       "threshold": 0.06,
       "window": 8
+    },
+    "n_0a0a06ee8089": {
+      "average_cost_claim": false,
+      "family": "atr_normalized_gap",
+      "frame": "4h",
+      "kind": "numeric",
+      "operator": "below",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": -0.25,
+      "window": 14
     },
     "n_0a0d52be1520": {
       "average_cost_claim": false,
@@ -10747,6 +11857,16 @@
       "threshold": 0.01,
       "window": 16
     },
+    "n_0b87bf047a46": {
+      "average_cost_claim": false,
+      "family": "atr_normalized_gap",
+      "frame": "1h",
+      "kind": "numeric",
+      "operator": "above",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": 1.5,
+      "window": 20
+    },
     "n_0ba401c133b2": {
       "average_cost_claim": false,
       "family": "range_z",
@@ -10837,6 +11957,16 @@
       "threshold": -0.03,
       "window": 32
     },
+    "n_0d116d3cdb66": {
+      "average_cost_claim": false,
+      "family": "atr_normalized_gap",
+      "frame": "1h",
+      "kind": "numeric",
+      "operator": "below",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": -1.0,
+      "window": 20
+    },
     "n_0d633c83839e": {
       "average_cost_claim": false,
       "family": "log_return",
@@ -10877,6 +12007,16 @@
       "threshold": -1.5,
       "window": 20
     },
+    "n_0f03e0f03549": {
+      "average_cost_claim": false,
+      "family": "atr_normalized_gap",
+      "frame": "30m",
+      "kind": "numeric",
+      "operator": "above",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": 0.25,
+      "window": 20
+    },
     "n_0f04184e4f74": {
       "average_cost_claim": false,
       "family": "sma_distance",
@@ -10896,6 +12036,16 @@
       "rolling_vwap_is_observable_cost_proxy": false,
       "threshold": 0.06,
       "window": 4
+    },
+    "n_0f78594eaf5a": {
+      "average_cost_claim": false,
+      "family": "return_efficiency",
+      "frame": "15m",
+      "kind": "numeric",
+      "operator": "above",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": 0.2,
+      "window": 20
     },
     "n_0f90acb944df": {
       "average_cost_claim": false,
@@ -10956,6 +12106,16 @@
       "rolling_vwap_is_observable_cost_proxy": false,
       "threshold": -0.03,
       "window": 8
+    },
+    "n_10ec44b2f039": {
+      "average_cost_claim": false,
+      "family": "return_efficiency",
+      "frame": "15m",
+      "kind": "numeric",
+      "operator": "above",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": 0.2,
+      "window": 10
     },
     "n_11398921a6db": {
       "average_cost_claim": false,
@@ -11047,6 +12207,16 @@
       "threshold": 0.01,
       "window": 32
     },
+    "n_12f40ee69438": {
+      "average_cost_claim": false,
+      "family": "return_efficiency",
+      "frame": "4h",
+      "kind": "numeric",
+      "operator": "below",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": -0.2,
+      "window": 20
+    },
     "n_130359f834e7": {
       "average_cost_claim": false,
       "family": "range_z",
@@ -11076,6 +12246,16 @@
       "rolling_vwap_is_observable_cost_proxy": true,
       "threshold": 0.05,
       "window": 10
+    },
+    "n_1377a360eb0a": {
+      "average_cost_claim": false,
+      "family": "robust_dollar_volume",
+      "frame": "30m",
+      "kind": "numeric",
+      "operator": "above",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": 1.5,
+      "window": 20
     },
     "n_1387d340f7d8": {
       "average_cost_claim": false,
@@ -11207,6 +12387,16 @@
       "threshold": -0.01,
       "window": 8
     },
+    "n_167c3498cf8e": {
+      "average_cost_claim": false,
+      "family": "atr_normalized_gap",
+      "frame": "2h",
+      "kind": "numeric",
+      "operator": "above",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": 0.25,
+      "window": 14
+    },
     "n_167ff58c4bf6": {
       "average_cost_claim": false,
       "family": "ema_distance",
@@ -11237,6 +12427,16 @@
       "threshold": 0.01,
       "window": 16
     },
+    "n_16fcec7110fd": {
+      "average_cost_claim": false,
+      "family": "atr_normalized_gap",
+      "frame": "30m",
+      "kind": "numeric",
+      "operator": "above",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": 1.0,
+      "window": 20
+    },
     "n_171f266d7af4": {
       "average_cost_claim": false,
       "family": "sma_distance",
@@ -11256,6 +12456,16 @@
       "rolling_vwap_is_observable_cost_proxy": false,
       "threshold": 0.2,
       "window": 20
+    },
+    "n_17ed28421770": {
+      "average_cost_claim": false,
+      "family": "robust_dollar_volume",
+      "frame": "30m",
+      "kind": "numeric",
+      "operator": "above",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": 1.5,
+      "window": 50
     },
     "n_17f314fe1d33": {
       "average_cost_claim": false,
@@ -11287,6 +12497,16 @@
       "threshold": 0.06,
       "window": 16
     },
+    "n_192da0a31de5": {
+      "average_cost_claim": false,
+      "family": "return_efficiency",
+      "frame": "2h",
+      "kind": "numeric",
+      "operator": "below",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": -0.4,
+      "window": 20
+    },
     "n_1932309e92c4": {
       "average_cost_claim": false,
       "family": "rolling_vwap_distance",
@@ -11297,6 +12517,16 @@
       "threshold": -0.02,
       "window": 10
     },
+    "n_1946af5a99e6": {
+      "average_cost_claim": false,
+      "family": "parkinson_ratio",
+      "frame": "30m",
+      "kind": "numeric",
+      "operator": "below",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": 0.5,
+      "window": 20
+    },
     "n_197e9f551e13": {
       "average_cost_claim": false,
       "family": "sma_distance",
@@ -11306,6 +12536,26 @@
       "rolling_vwap_is_observable_cost_proxy": false,
       "threshold": -0.0,
       "window": 10
+    },
+    "n_1a18761e6359": {
+      "average_cost_claim": false,
+      "family": "return_efficiency",
+      "frame": "1h",
+      "kind": "numeric",
+      "operator": "above",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": 0.4,
+      "window": 50
+    },
+    "n_1a2af4e68659": {
+      "average_cost_claim": false,
+      "family": "parkinson_ratio",
+      "frame": "1h",
+      "kind": "numeric",
+      "operator": "below",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": 0.5,
+      "window": 50
     },
     "n_1a2fed84634a": {
       "average_cost_claim": false,
@@ -11347,6 +12597,16 @@
       "threshold": 3.0,
       "window": 20
     },
+    "n_1b19cfd376cb": {
+      "average_cost_claim": false,
+      "family": "parkinson_ratio",
+      "frame": "1h",
+      "kind": "numeric",
+      "operator": "below",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": 0.5,
+      "window": 20
+    },
     "n_1b1ef4487b8d": {
       "average_cost_claim": false,
       "family": "price_percentile",
@@ -11367,6 +12627,16 @@
       "threshold": 0.0,
       "window": 20
     },
+    "n_1b37d5a23d52": {
+      "average_cost_claim": false,
+      "family": "atr_normalized_gap",
+      "frame": "30m",
+      "kind": "numeric",
+      "operator": "below",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": -1.5,
+      "window": 20
+    },
     "n_1b87dc3fe642": {
       "average_cost_claim": false,
       "family": "volume_percentile",
@@ -11376,6 +12646,46 @@
       "rolling_vwap_is_observable_cost_proxy": false,
       "threshold": 0.8,
       "window": 20
+    },
+    "n_1bbaabd2aeb6": {
+      "average_cost_claim": false,
+      "family": "parkinson_ratio",
+      "frame": "15m",
+      "kind": "numeric",
+      "operator": "below",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": 0.5,
+      "window": 20
+    },
+    "n_1bc0f5ed4727": {
+      "average_cost_claim": false,
+      "family": "atr_normalized_gap",
+      "frame": "4h",
+      "kind": "numeric",
+      "operator": "below",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": -1.0,
+      "window": 20
+    },
+    "n_1bcbb9e44d42": {
+      "average_cost_claim": false,
+      "family": "return_efficiency",
+      "frame": "1h",
+      "kind": "numeric",
+      "operator": "below",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": -0.6,
+      "window": 50
+    },
+    "n_1c451f5c100a": {
+      "average_cost_claim": false,
+      "family": "atr_normalized_gap",
+      "frame": "2h",
+      "kind": "numeric",
+      "operator": "above",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": 1.5,
+      "window": 14
     },
     "n_1c9d56174163": {
       "average_cost_claim": false,
@@ -11417,6 +12727,16 @@
       "threshold": 0.0,
       "window": 8
     },
+    "n_1cdb1dc865eb": {
+      "average_cost_claim": false,
+      "family": "return_efficiency",
+      "frame": "1h",
+      "kind": "numeric",
+      "operator": "below",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": -0.2,
+      "window": 10
+    },
     "n_1cdcbc159f82": {
       "average_cost_claim": false,
       "family": "rolling_vwap_distance",
@@ -11435,6 +12755,16 @@
       "operator": "above",
       "rolling_vwap_is_observable_cost_proxy": false,
       "threshold": 3.0,
+      "window": 50
+    },
+    "n_1cfc1e546da0": {
+      "average_cost_claim": false,
+      "family": "return_efficiency",
+      "frame": "30m",
+      "kind": "numeric",
+      "operator": "below",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": -0.4,
       "window": 50
     },
     "n_1cfe19ccd81a": {
@@ -11457,6 +12787,16 @@
       "threshold": 0.2,
       "window": 50
     },
+    "n_1d4a1e1ea344": {
+      "average_cost_claim": false,
+      "family": "atr_normalized_gap",
+      "frame": "1h",
+      "kind": "numeric",
+      "operator": "below",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": -1.5,
+      "window": 20
+    },
     "n_1d4b9e292857": {
       "average_cost_claim": false,
       "family": "price_z",
@@ -11476,6 +12816,16 @@
       "rolling_vwap_is_observable_cost_proxy": true,
       "threshold": 0.05,
       "window": 10
+    },
+    "n_1d9ca91bacd2": {
+      "average_cost_claim": false,
+      "family": "atr_normalized_gap",
+      "frame": "30m",
+      "kind": "numeric",
+      "operator": "below",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": -1.0,
+      "window": 14
     },
     "n_1db14f250b8b": {
       "average_cost_claim": false,
@@ -11506,6 +12856,26 @@
       "rolling_vwap_is_observable_cost_proxy": false,
       "threshold": 0.03,
       "window": 8
+    },
+    "n_1e65e40fa041": {
+      "average_cost_claim": false,
+      "family": "atr_normalized_gap",
+      "frame": "4h",
+      "kind": "numeric",
+      "operator": "above",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": 0.25,
+      "window": 20
+    },
+    "n_1e6e3921251e": {
+      "average_cost_claim": false,
+      "family": "robust_dollar_volume",
+      "frame": "4h",
+      "kind": "numeric",
+      "operator": "above",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": 3.0,
+      "window": 20
     },
     "n_1eb3f4872a3d": {
       "average_cost_claim": false,
@@ -11567,6 +12937,16 @@
       "threshold": -0.02,
       "window": 10
     },
+    "n_1ff370cdc448": {
+      "average_cost_claim": false,
+      "family": "atr_normalized_gap",
+      "frame": "30m",
+      "kind": "numeric",
+      "operator": "above",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": 1.5,
+      "window": 20
+    },
     "n_2039721f5aa0": {
       "average_cost_claim": false,
       "family": "price_percentile",
@@ -11605,6 +12985,16 @@
       "operator": "below",
       "rolling_vwap_is_observable_cost_proxy": false,
       "threshold": -0.0,
+      "window": 20
+    },
+    "n_209b24389cc6": {
+      "average_cost_claim": false,
+      "family": "robust_dollar_volume",
+      "frame": "2h",
+      "kind": "numeric",
+      "operator": "below",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": -3.0,
       "window": 20
     },
     "n_20a6fc953282": {
@@ -11687,6 +13077,16 @@
       "threshold": 2.0,
       "window": 20
     },
+    "n_22dd5992ac5d": {
+      "average_cost_claim": false,
+      "family": "parkinson_ratio",
+      "frame": "2h",
+      "kind": "numeric",
+      "operator": "above",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": 1.5,
+      "window": 20
+    },
     "n_23473e965763": {
       "average_cost_claim": false,
       "family": "realized_vol_z",
@@ -11717,6 +13117,26 @@
       "threshold": 0.01,
       "window": 16
     },
+    "n_23d7d880cee1": {
+      "average_cost_claim": false,
+      "family": "atr_normalized_gap",
+      "frame": "1h",
+      "kind": "numeric",
+      "operator": "above",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": 0.25,
+      "window": 20
+    },
+    "n_23db63c9195b": {
+      "average_cost_claim": false,
+      "family": "atr_normalized_gap",
+      "frame": "2h",
+      "kind": "numeric",
+      "operator": "below",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": -1.0,
+      "window": 14
+    },
     "n_240109886205": {
       "average_cost_claim": false,
       "family": "rolling_vwap_distance",
@@ -11726,6 +13146,16 @@
       "rolling_vwap_is_observable_cost_proxy": true,
       "threshold": -0.0,
       "window": 10
+    },
+    "n_2451e0bd8300": {
+      "average_cost_claim": false,
+      "family": "parkinson_ratio",
+      "frame": "4h",
+      "kind": "numeric",
+      "operator": "below",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": 0.5,
+      "window": 20
     },
     "n_245b8c09bb16": {
       "average_cost_claim": false,
@@ -12007,6 +13437,26 @@
       "threshold": -1.5,
       "window": 20
     },
+    "n_29232ea2898c": {
+      "average_cost_claim": false,
+      "family": "atr_normalized_gap",
+      "frame": "1h",
+      "kind": "numeric",
+      "operator": "above",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": 1.0,
+      "window": 20
+    },
+    "n_297f55707522": {
+      "average_cost_claim": false,
+      "family": "return_efficiency",
+      "frame": "15m",
+      "kind": "numeric",
+      "operator": "below",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": -0.4,
+      "window": 20
+    },
     "n_29e86aa7bc80": {
       "average_cost_claim": false,
       "family": "acceleration",
@@ -12036,6 +13486,26 @@
       "rolling_vwap_is_observable_cost_proxy": false,
       "threshold": 0.01,
       "window": 8
+    },
+    "n_2a465b7ec2d9": {
+      "average_cost_claim": false,
+      "family": "atr_normalized_gap",
+      "frame": "4h",
+      "kind": "numeric",
+      "operator": "above",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": 1.0,
+      "window": 14
+    },
+    "n_2a4a26860c55": {
+      "average_cost_claim": false,
+      "family": "return_efficiency",
+      "frame": "15m",
+      "kind": "numeric",
+      "operator": "above",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": 0.6,
+      "window": 20
     },
     "n_2a5513cc02d5": {
       "average_cost_claim": false,
@@ -12077,6 +13547,16 @@
       "threshold": 0.02,
       "window": 20
     },
+    "n_2b02b0c57b2b": {
+      "average_cost_claim": false,
+      "family": "return_efficiency",
+      "frame": "15m",
+      "kind": "numeric",
+      "operator": "above",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": 0.4,
+      "window": 10
+    },
     "n_2b0ab851cc04": {
       "average_cost_claim": false,
       "family": "log_return",
@@ -12117,6 +13597,16 @@
       "threshold": -0.03,
       "window": 8
     },
+    "n_2c7c1221173f": {
+      "average_cost_claim": false,
+      "family": "return_efficiency",
+      "frame": "30m",
+      "kind": "numeric",
+      "operator": "above",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": 0.2,
+      "window": 10
+    },
     "n_2d3439a28f75": {
       "average_cost_claim": false,
       "family": "return_pct",
@@ -12146,6 +13636,16 @@
       "rolling_vwap_is_observable_cost_proxy": false,
       "threshold": -0.01,
       "window": 8
+    },
+    "n_2e16fc8869f5": {
+      "average_cost_claim": false,
+      "family": "return_efficiency",
+      "frame": "2h",
+      "kind": "numeric",
+      "operator": "above",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": 0.2,
+      "window": 20
     },
     "n_2e91d1e98933": {
       "average_cost_claim": false,
@@ -12205,6 +13705,26 @@
       "operator": "above",
       "rolling_vwap_is_observable_cost_proxy": false,
       "threshold": 0.0,
+      "window": 20
+    },
+    "n_2eeb76dc1629": {
+      "average_cost_claim": false,
+      "family": "robust_dollar_volume",
+      "frame": "15m",
+      "kind": "numeric",
+      "operator": "above",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": 3.0,
+      "window": 20
+    },
+    "n_2efc8f643d46": {
+      "average_cost_claim": false,
+      "family": "robust_dollar_volume",
+      "frame": "30m",
+      "kind": "numeric",
+      "operator": "below",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": -3.0,
       "window": 20
     },
     "n_2f1775dafa7b": {
@@ -12527,6 +14047,16 @@
       "threshold": -3.0,
       "window": 20
     },
+    "n_33a94bc3620d": {
+      "average_cost_claim": false,
+      "family": "atr_normalized_gap",
+      "frame": "2h",
+      "kind": "numeric",
+      "operator": "above",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": 0.5,
+      "window": 20
+    },
     "n_33c246f81bf3": {
       "average_cost_claim": false,
       "family": "ema_distance",
@@ -12536,6 +14066,26 @@
       "rolling_vwap_is_observable_cost_proxy": false,
       "threshold": -0.02,
       "window": 50
+    },
+    "n_33e39d3418f3": {
+      "average_cost_claim": false,
+      "family": "atr_normalized_gap",
+      "frame": "4h",
+      "kind": "numeric",
+      "operator": "below",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": -1.0,
+      "window": 14
+    },
+    "n_342b8c0aa057": {
+      "average_cost_claim": false,
+      "family": "atr_normalized_gap",
+      "frame": "1h",
+      "kind": "numeric",
+      "operator": "above",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": 0.25,
+      "window": 14
     },
     "n_344058027f48": {
       "average_cost_claim": false,
@@ -12617,6 +14167,16 @@
       "threshold": -0.0,
       "window": 20
     },
+    "n_35677481a86c": {
+      "average_cost_claim": false,
+      "family": "atr_normalized_gap",
+      "frame": "15m",
+      "kind": "numeric",
+      "operator": "above",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": 1.5,
+      "window": 14
+    },
     "n_356791370364": {
       "average_cost_claim": false,
       "family": "return_pct",
@@ -12626,6 +14186,16 @@
       "rolling_vwap_is_observable_cost_proxy": false,
       "threshold": 0.0,
       "window": 8
+    },
+    "n_35991ba8fde5": {
+      "average_cost_claim": false,
+      "family": "return_efficiency",
+      "frame": "15m",
+      "kind": "numeric",
+      "operator": "above",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": 0.4,
+      "window": 20
     },
     "n_35a2bf9c2265": {
       "average_cost_claim": false,
@@ -12647,6 +14217,16 @@
       "threshold": 0.0,
       "window": 32
     },
+    "n_363d571d487f": {
+      "average_cost_claim": false,
+      "family": "return_efficiency",
+      "frame": "1h",
+      "kind": "numeric",
+      "operator": "below",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": -0.4,
+      "window": 50
+    },
     "n_364e9c170dbd": {
       "average_cost_claim": false,
       "family": "log_return",
@@ -12665,6 +14245,16 @@
       "operator": "above",
       "rolling_vwap_is_observable_cost_proxy": false,
       "threshold": 1.5,
+      "window": 20
+    },
+    "n_36b85b288faa": {
+      "average_cost_claim": false,
+      "family": "atr_normalized_gap",
+      "frame": "15m",
+      "kind": "numeric",
+      "operator": "below",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": -1.0,
       "window": 20
     },
     "n_36c80dae5dbe": {
@@ -12686,6 +14276,16 @@
       "rolling_vwap_is_observable_cost_proxy": false,
       "threshold": -0.0,
       "window": 1
+    },
+    "n_36dfd7c01f07": {
+      "average_cost_claim": false,
+      "family": "parkinson_ratio",
+      "frame": "1h",
+      "kind": "numeric",
+      "operator": "below",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": 0.75,
+      "window": 50
     },
     "n_36efa3ce5317": {
       "average_cost_claim": false,
@@ -12835,6 +14435,16 @@
       "operator": "below",
       "rolling_vwap_is_observable_cost_proxy": false,
       "threshold": -1.5,
+      "window": 50
+    },
+    "n_388236acf912": {
+      "average_cost_claim": false,
+      "family": "return_efficiency",
+      "frame": "30m",
+      "kind": "numeric",
+      "operator": "above",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": 0.6,
       "window": 50
     },
     "n_388d34c97f32": {
@@ -13007,6 +14617,16 @@
       "threshold": -0.02,
       "window": 10
     },
+    "n_3af1a04f5704": {
+      "average_cost_claim": false,
+      "family": "atr_normalized_gap",
+      "frame": "2h",
+      "kind": "numeric",
+      "operator": "above",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": 1.0,
+      "window": 20
+    },
     "n_3afbd9866b8f": {
       "average_cost_claim": false,
       "family": "volume_z",
@@ -13127,6 +14747,16 @@
       "threshold": 0.06,
       "window": 1
     },
+    "n_3d3192575be0": {
+      "average_cost_claim": false,
+      "family": "return_efficiency",
+      "frame": "1h",
+      "kind": "numeric",
+      "operator": "below",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": -0.4,
+      "window": 10
+    },
     "n_3d7d6f375786": {
       "average_cost_claim": false,
       "family": "volume_percentile",
@@ -13135,6 +14765,16 @@
       "operator": "above",
       "rolling_vwap_is_observable_cost_proxy": false,
       "threshold": 0.8,
+      "window": 20
+    },
+    "n_3d94176192ef": {
+      "average_cost_claim": false,
+      "family": "return_efficiency",
+      "frame": "2h",
+      "kind": "numeric",
+      "operator": "below",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": -0.2,
       "window": 20
     },
     "n_3dad59532690": {
@@ -13146,6 +14786,36 @@
       "rolling_vwap_is_observable_cost_proxy": false,
       "threshold": -0.01,
       "window": 16
+    },
+    "n_3df6377ff989": {
+      "average_cost_claim": false,
+      "family": "return_efficiency",
+      "frame": "2h",
+      "kind": "numeric",
+      "operator": "below",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": -0.4,
+      "window": 50
+    },
+    "n_3e1959bbeea4": {
+      "average_cost_claim": false,
+      "family": "return_efficiency",
+      "frame": "15m",
+      "kind": "numeric",
+      "operator": "below",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": -0.6,
+      "window": 10
+    },
+    "n_3e3e4091fbf6": {
+      "average_cost_claim": false,
+      "family": "atr_normalized_gap",
+      "frame": "1h",
+      "kind": "numeric",
+      "operator": "below",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": -1.0,
+      "window": 14
     },
     "n_3e6c43d49171": {
       "average_cost_claim": false,
@@ -13207,6 +14877,16 @@
       "threshold": 0.03,
       "window": 16
     },
+    "n_3f664ecfe049": {
+      "average_cost_claim": false,
+      "family": "robust_dollar_volume",
+      "frame": "2h",
+      "kind": "numeric",
+      "operator": "below",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": -1.5,
+      "window": 50
+    },
     "n_3fb8206e0c03": {
       "average_cost_claim": false,
       "family": "return_pct",
@@ -13226,6 +14906,16 @@
       "rolling_vwap_is_observable_cost_proxy": false,
       "threshold": -0.05,
       "window": 10
+    },
+    "n_402763ab6b5b": {
+      "average_cost_claim": false,
+      "family": "robust_dollar_volume",
+      "frame": "2h",
+      "kind": "numeric",
+      "operator": "above",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": 1.5,
+      "window": 20
     },
     "n_408d2571102a": {
       "average_cost_claim": false,
@@ -13296,6 +14986,16 @@
       "rolling_vwap_is_observable_cost_proxy": false,
       "threshold": -0.01,
       "window": 1
+    },
+    "n_41b1090b180d": {
+      "average_cost_claim": false,
+      "family": "parkinson_ratio",
+      "frame": "15m",
+      "kind": "numeric",
+      "operator": "above",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": 1.25,
+      "window": 50
     },
     "n_41e3fc4498ef": {
       "average_cost_claim": false,
@@ -13426,6 +15126,16 @@
       "rolling_vwap_is_observable_cost_proxy": false,
       "threshold": 0.2,
       "window": 50
+    },
+    "n_442b72822028": {
+      "average_cost_claim": false,
+      "family": "return_efficiency",
+      "frame": "15m",
+      "kind": "numeric",
+      "operator": "below",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": -0.6,
+      "window": 20
     },
     "n_4438e03d9d5c": {
       "average_cost_claim": false,
@@ -13587,6 +15297,16 @@
       "threshold": 2.0,
       "window": 50
     },
+    "n_46a8cfc2017f": {
+      "average_cost_claim": false,
+      "family": "robust_dollar_volume",
+      "frame": "15m",
+      "kind": "numeric",
+      "operator": "above",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": 1.5,
+      "window": 20
+    },
     "n_46a9ed241247": {
       "average_cost_claim": false,
       "family": "volume_z",
@@ -13646,6 +15366,16 @@
       "rolling_vwap_is_observable_cost_proxy": true,
       "threshold": 0.02,
       "window": 50
+    },
+    "n_486829fb33c9": {
+      "average_cost_claim": false,
+      "family": "return_efficiency",
+      "frame": "4h",
+      "kind": "numeric",
+      "operator": "above",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": 0.4,
+      "window": 20
     },
     "n_486f17ec0504": {
       "average_cost_claim": false,
@@ -13737,6 +15467,16 @@
       "threshold": -0.06,
       "window": 2
     },
+    "n_4939acb4de64": {
+      "average_cost_claim": false,
+      "family": "return_efficiency",
+      "frame": "4h",
+      "kind": "numeric",
+      "operator": "above",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": 0.6,
+      "window": 20
+    },
     "n_49439bb585d1": {
       "average_cost_claim": false,
       "family": "return_pct",
@@ -13787,6 +15527,16 @@
       "threshold": -0.0,
       "window": 4
     },
+    "n_49daa0616659": {
+      "average_cost_claim": false,
+      "family": "return_efficiency",
+      "frame": "2h",
+      "kind": "numeric",
+      "operator": "above",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": 0.6,
+      "window": 10
+    },
     "n_49e37f12af5f": {
       "average_cost_claim": false,
       "family": "ema_distance",
@@ -13796,6 +15546,26 @@
       "rolling_vwap_is_observable_cost_proxy": false,
       "threshold": 0.02,
       "window": 50
+    },
+    "n_4a69e91a92b5": {
+      "average_cost_claim": false,
+      "family": "parkinson_ratio",
+      "frame": "1h",
+      "kind": "numeric",
+      "operator": "above",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": 1.25,
+      "window": 50
+    },
+    "n_4b13a2f3e62c": {
+      "average_cost_claim": false,
+      "family": "atr_normalized_gap",
+      "frame": "30m",
+      "kind": "numeric",
+      "operator": "below",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": -0.25,
+      "window": 14
     },
     "n_4b30814999bd": {
       "average_cost_claim": false,
@@ -13837,6 +15607,16 @@
       "threshold": -0.06,
       "window": 1
     },
+    "n_4b60a2d8ec0f": {
+      "average_cost_claim": false,
+      "family": "parkinson_ratio",
+      "frame": "1h",
+      "kind": "numeric",
+      "operator": "above",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": 1.5,
+      "window": 50
+    },
     "n_4b8b94e274eb": {
       "average_cost_claim": false,
       "family": "rolling_vwap_distance",
@@ -13856,6 +15636,36 @@
       "rolling_vwap_is_observable_cost_proxy": false,
       "threshold": 0.05,
       "window": 50
+    },
+    "n_4bb8ac868029": {
+      "average_cost_claim": false,
+      "family": "robust_dollar_volume",
+      "frame": "2h",
+      "kind": "numeric",
+      "operator": "above",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": 3.0,
+      "window": 50
+    },
+    "n_4bc7c2b68217": {
+      "average_cost_claim": false,
+      "family": "return_efficiency",
+      "frame": "30m",
+      "kind": "numeric",
+      "operator": "above",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": 0.4,
+      "window": 50
+    },
+    "n_4be38a96c280": {
+      "average_cost_claim": false,
+      "family": "robust_dollar_volume",
+      "frame": "4h",
+      "kind": "numeric",
+      "operator": "below",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": -1.5,
+      "window": 20
     },
     "n_4bea825e4f89": {
       "average_cost_claim": false,
@@ -13886,6 +15696,16 @@
       "rolling_vwap_is_observable_cost_proxy": false,
       "threshold": 0.8,
       "window": 50
+    },
+    "n_4c2c3358576e": {
+      "average_cost_claim": false,
+      "family": "robust_dollar_volume",
+      "frame": "1h",
+      "kind": "numeric",
+      "operator": "above",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": 1.5,
+      "window": 20
     },
     "n_4c4e568d4fa7": {
       "average_cost_claim": false,
@@ -13936,6 +15756,16 @@
       "rolling_vwap_is_observable_cost_proxy": false,
       "threshold": -0.01,
       "window": 4
+    },
+    "n_4cb1441d3c06": {
+      "average_cost_claim": false,
+      "family": "robust_dollar_volume",
+      "frame": "4h",
+      "kind": "numeric",
+      "operator": "below",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": -1.5,
+      "window": 50
     },
     "n_4cb3e80a026d": {
       "average_cost_claim": false,
@@ -14037,6 +15867,16 @@
       "threshold": 1.5,
       "window": 50
     },
+    "n_4ebfa6c90566": {
+      "average_cost_claim": false,
+      "family": "atr_normalized_gap",
+      "frame": "4h",
+      "kind": "numeric",
+      "operator": "above",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": 1.5,
+      "window": 20
+    },
     "n_4eeffcd502d4": {
       "average_cost_claim": false,
       "family": "log_return",
@@ -14066,6 +15906,16 @@
       "rolling_vwap_is_observable_cost_proxy": false,
       "threshold": 3.0,
       "window": 50
+    },
+    "n_4f37bd73a22f": {
+      "average_cost_claim": false,
+      "family": "atr_normalized_gap",
+      "frame": "4h",
+      "kind": "numeric",
+      "operator": "above",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": 1.5,
+      "window": 14
     },
     "n_4f3b50a26589": {
       "average_cost_claim": false,
@@ -14107,6 +15957,16 @@
       "threshold": 0.01,
       "window": 4
     },
+    "n_4fec137b60b9": {
+      "average_cost_claim": false,
+      "family": "return_efficiency",
+      "frame": "4h",
+      "kind": "numeric",
+      "operator": "below",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": -0.6,
+      "window": 20
+    },
     "n_4ff5cd40deff": {
       "average_cost_claim": false,
       "family": "log_return",
@@ -14125,6 +15985,36 @@
       "operator": "below",
       "rolling_vwap_is_observable_cost_proxy": false,
       "threshold": -0.02,
+      "window": 50
+    },
+    "n_500eae9a8083": {
+      "average_cost_claim": false,
+      "family": "atr_normalized_gap",
+      "frame": "30m",
+      "kind": "numeric",
+      "operator": "above",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": 1.0,
+      "window": 14
+    },
+    "n_5035670ad3c4": {
+      "average_cost_claim": false,
+      "family": "return_efficiency",
+      "frame": "2h",
+      "kind": "numeric",
+      "operator": "above",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": 0.4,
+      "window": 20
+    },
+    "n_50b2e4ed3ab2": {
+      "average_cost_claim": false,
+      "family": "robust_dollar_volume",
+      "frame": "15m",
+      "kind": "numeric",
+      "operator": "below",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": -1.5,
       "window": 50
     },
     "n_50f49d3c4a27": {
@@ -14156,6 +16046,16 @@
       "rolling_vwap_is_observable_cost_proxy": false,
       "threshold": -0.06,
       "window": 16
+    },
+    "n_519e91eb668d": {
+      "average_cost_claim": false,
+      "family": "parkinson_ratio",
+      "frame": "15m",
+      "kind": "numeric",
+      "operator": "above",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": 1.5,
+      "window": 20
     },
     "n_51b740c0da21": {
       "average_cost_claim": false,
@@ -14277,6 +16177,16 @@
       "threshold": 0.06,
       "window": 2
     },
+    "n_54b651c1f5fc": {
+      "average_cost_claim": false,
+      "family": "robust_dollar_volume",
+      "frame": "4h",
+      "kind": "numeric",
+      "operator": "above",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": 1.5,
+      "window": 20
+    },
     "n_54ccfab0944b": {
       "average_cost_claim": false,
       "family": "price_percentile",
@@ -14297,6 +16207,16 @@
       "threshold": 0.03,
       "window": 8
     },
+    "n_55721a74a326": {
+      "average_cost_claim": false,
+      "family": "return_efficiency",
+      "frame": "2h",
+      "kind": "numeric",
+      "operator": "below",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": -0.6,
+      "window": 20
+    },
     "n_557280c2ba8c": {
       "average_cost_claim": false,
       "family": "price_percentile",
@@ -14306,6 +16226,16 @@
       "rolling_vwap_is_observable_cost_proxy": false,
       "threshold": 0.2,
       "window": 50
+    },
+    "n_55794439e1b3": {
+      "average_cost_claim": false,
+      "family": "robust_dollar_volume",
+      "frame": "30m",
+      "kind": "numeric",
+      "operator": "below",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": -1.5,
+      "window": 20
     },
     "n_55af3f6bf670": {
       "average_cost_claim": false,
@@ -14347,6 +16277,26 @@
       "threshold": 0.01,
       "window": 8
     },
+    "n_569d48d8c01e": {
+      "average_cost_claim": false,
+      "family": "atr_normalized_gap",
+      "frame": "15m",
+      "kind": "numeric",
+      "operator": "below",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": -1.5,
+      "window": 20
+    },
+    "n_56ca44a1217d": {
+      "average_cost_claim": false,
+      "family": "atr_normalized_gap",
+      "frame": "2h",
+      "kind": "numeric",
+      "operator": "below",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": -1.5,
+      "window": 14
+    },
     "n_57123ca870a1": {
       "average_cost_claim": false,
       "family": "price_percentile",
@@ -14377,6 +16327,16 @@
       "threshold": 0.05,
       "window": 50
     },
+    "n_580804ade33b": {
+      "average_cost_claim": false,
+      "family": "atr_normalized_gap",
+      "frame": "4h",
+      "kind": "numeric",
+      "operator": "above",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": 0.5,
+      "window": 14
+    },
     "n_584b10a8b80c": {
       "average_cost_claim": false,
       "family": "price_percentile",
@@ -14386,6 +16346,16 @@
       "rolling_vwap_is_observable_cost_proxy": false,
       "threshold": 0.9,
       "window": 50
+    },
+    "n_58803b000501": {
+      "average_cost_claim": false,
+      "family": "atr_normalized_gap",
+      "frame": "1h",
+      "kind": "numeric",
+      "operator": "below",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": -0.25,
+      "window": 14
     },
     "n_5881490020d5": {
       "average_cost_claim": false,
@@ -14406,6 +16376,16 @@
       "rolling_vwap_is_observable_cost_proxy": false,
       "threshold": 0.02,
       "window": 50
+    },
+    "n_589852d1c0e1": {
+      "average_cost_claim": false,
+      "family": "parkinson_ratio",
+      "frame": "4h",
+      "kind": "numeric",
+      "operator": "above",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": 1.25,
+      "window": 20
     },
     "n_58b0f92a50c3": {
       "average_cost_claim": false,
@@ -14497,6 +16477,16 @@
       "threshold": 0.03,
       "window": 8
     },
+    "n_5a79f85ae89e": {
+      "average_cost_claim": false,
+      "family": "return_efficiency",
+      "frame": "4h",
+      "kind": "numeric",
+      "operator": "below",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": -0.2,
+      "window": 50
+    },
     "n_5aaea2ed5b00": {
       "average_cost_claim": false,
       "family": "return_pct",
@@ -14516,6 +16506,16 @@
       "rolling_vwap_is_observable_cost_proxy": false,
       "threshold": 0.06,
       "window": 32
+    },
+    "n_5ad32c849170": {
+      "average_cost_claim": false,
+      "family": "return_efficiency",
+      "frame": "30m",
+      "kind": "numeric",
+      "operator": "below",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": -0.2,
+      "window": 20
     },
     "n_5ae165f95426": {
       "average_cost_claim": false,
@@ -14567,6 +16567,16 @@
       "threshold": -0.01,
       "window": 8
     },
+    "n_5b66f026b0d1": {
+      "average_cost_claim": false,
+      "family": "atr_normalized_gap",
+      "frame": "2h",
+      "kind": "numeric",
+      "operator": "below",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": -1.0,
+      "window": 20
+    },
     "n_5c9d8bbff7b7": {
       "average_cost_claim": false,
       "family": "log_return",
@@ -14577,6 +16587,16 @@
       "threshold": -0.06,
       "window": 2
     },
+    "n_5cd192ffcde4": {
+      "average_cost_claim": false,
+      "family": "atr_normalized_gap",
+      "frame": "15m",
+      "kind": "numeric",
+      "operator": "above",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": 1.0,
+      "window": 14
+    },
     "n_5cda01a6cafb": {
       "average_cost_claim": false,
       "family": "log_return",
@@ -14586,6 +16606,16 @@
       "rolling_vwap_is_observable_cost_proxy": false,
       "threshold": 0.0,
       "window": 2
+    },
+    "n_5cef184f812e": {
+      "average_cost_claim": false,
+      "family": "return_efficiency",
+      "frame": "15m",
+      "kind": "numeric",
+      "operator": "above",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": 0.2,
+      "window": 50
     },
     "n_5d1b63e0ea74": {
       "average_cost_claim": false,
@@ -14675,6 +16705,26 @@
       "operator": "below",
       "rolling_vwap_is_observable_cost_proxy": false,
       "threshold": -3.0,
+      "window": 20
+    },
+    "n_5e388896b802": {
+      "average_cost_claim": false,
+      "family": "atr_normalized_gap",
+      "frame": "4h",
+      "kind": "numeric",
+      "operator": "below",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": -1.5,
+      "window": 20
+    },
+    "n_5e5b1b23acbc": {
+      "average_cost_claim": false,
+      "family": "atr_normalized_gap",
+      "frame": "15m",
+      "kind": "numeric",
+      "operator": "above",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": 0.5,
       "window": 20
     },
     "n_5e64451e828a": {
@@ -14787,6 +16837,16 @@
       "threshold": 0.03,
       "window": 4
     },
+    "n_5f052078100f": {
+      "average_cost_claim": false,
+      "family": "robust_dollar_volume",
+      "frame": "1h",
+      "kind": "numeric",
+      "operator": "below",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": -1.5,
+      "window": 20
+    },
     "n_5f33f1544e90": {
       "average_cost_claim": false,
       "family": "slope_pct",
@@ -14816,6 +16876,16 @@
       "rolling_vwap_is_observable_cost_proxy": false,
       "threshold": 0.0,
       "window": 50
+    },
+    "n_5f84afc3b77e": {
+      "average_cost_claim": false,
+      "family": "return_efficiency",
+      "frame": "2h",
+      "kind": "numeric",
+      "operator": "below",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": -0.6,
+      "window": 10
     },
     "n_5fb773d4761e": {
       "average_cost_claim": false,
@@ -14847,6 +16917,16 @@
       "threshold": -0.01,
       "window": 8
     },
+    "n_5fd49cf7a60c": {
+      "average_cost_claim": false,
+      "family": "return_efficiency",
+      "frame": "1h",
+      "kind": "numeric",
+      "operator": "below",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": -0.6,
+      "window": 20
+    },
     "n_6029acb27114": {
       "average_cost_claim": false,
       "family": "rolling_vwap_distance",
@@ -14875,6 +16955,26 @@
       "operator": "below",
       "rolling_vwap_is_observable_cost_proxy": false,
       "threshold": -0.05,
+      "window": 20
+    },
+    "n_608979605a24": {
+      "average_cost_claim": false,
+      "family": "atr_normalized_gap",
+      "frame": "30m",
+      "kind": "numeric",
+      "operator": "above",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": 0.5,
+      "window": 14
+    },
+    "n_60b13e4b0700": {
+      "average_cost_claim": false,
+      "family": "parkinson_ratio",
+      "frame": "1h",
+      "kind": "numeric",
+      "operator": "above",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": 1.5,
       "window": 20
     },
     "n_60c98056e37e": {
@@ -15037,6 +17137,16 @@
       "threshold": -0.0,
       "window": 10
     },
+    "n_6457faf25638": {
+      "average_cost_claim": false,
+      "family": "parkinson_ratio",
+      "frame": "4h",
+      "kind": "numeric",
+      "operator": "below",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": 0.75,
+      "window": 50
+    },
     "n_645fe561fb9c": {
       "average_cost_claim": false,
       "family": "volume_z",
@@ -15067,6 +17177,16 @@
       "threshold": 3.0,
       "window": 50
     },
+    "n_64c248250b82": {
+      "average_cost_claim": false,
+      "family": "robust_dollar_volume",
+      "frame": "15m",
+      "kind": "numeric",
+      "operator": "below",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": -1.5,
+      "window": 20
+    },
     "n_64dad6a18d48": {
       "average_cost_claim": false,
       "family": "range_z",
@@ -15075,6 +17195,16 @@
       "operator": "above",
       "rolling_vwap_is_observable_cost_proxy": false,
       "threshold": 3.0,
+      "window": 50
+    },
+    "n_6540017023c8": {
+      "average_cost_claim": false,
+      "family": "return_efficiency",
+      "frame": "30m",
+      "kind": "numeric",
+      "operator": "below",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": -0.6,
       "window": 50
     },
     "n_654554af2528": {
@@ -15106,6 +17236,26 @@
       "rolling_vwap_is_observable_cost_proxy": false,
       "threshold": -3.0,
       "window": 20
+    },
+    "n_65b340f4ff02": {
+      "average_cost_claim": false,
+      "family": "robust_dollar_volume",
+      "frame": "2h",
+      "kind": "numeric",
+      "operator": "below",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": -1.5,
+      "window": 20
+    },
+    "n_6635c7c67065": {
+      "average_cost_claim": false,
+      "family": "robust_dollar_volume",
+      "frame": "4h",
+      "kind": "numeric",
+      "operator": "above",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": 3.0,
+      "window": 50
     },
     "n_663ae6e36695": {
       "average_cost_claim": false,
@@ -15155,6 +17305,16 @@
       "operator": "below",
       "rolling_vwap_is_observable_cost_proxy": true,
       "threshold": -0.05,
+      "window": 20
+    },
+    "n_6767372c348b": {
+      "average_cost_claim": false,
+      "family": "robust_dollar_volume",
+      "frame": "2h",
+      "kind": "numeric",
+      "operator": "above",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": 3.0,
       "window": 20
     },
     "n_6768943e3249": {
@@ -15317,6 +17477,16 @@
       "threshold": -0.03,
       "window": 32
     },
+    "n_6976a626a280": {
+      "average_cost_claim": false,
+      "family": "return_efficiency",
+      "frame": "30m",
+      "kind": "numeric",
+      "operator": "below",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": -0.4,
+      "window": 10
+    },
     "n_699d77b3c12c": {
       "average_cost_claim": false,
       "family": "log_return",
@@ -15326,6 +17496,16 @@
       "rolling_vwap_is_observable_cost_proxy": false,
       "threshold": 0.01,
       "window": 4
+    },
+    "n_69b4ee539d5f": {
+      "average_cost_claim": false,
+      "family": "atr_normalized_gap",
+      "frame": "30m",
+      "kind": "numeric",
+      "operator": "below",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": -0.25,
+      "window": 20
     },
     "n_69c064424c35": {
       "average_cost_claim": false,
@@ -15366,6 +17546,16 @@
       "rolling_vwap_is_observable_cost_proxy": false,
       "threshold": -0.05,
       "window": 10
+    },
+    "n_6a46b0cfbf9c": {
+      "average_cost_claim": false,
+      "family": "parkinson_ratio",
+      "frame": "30m",
+      "kind": "numeric",
+      "operator": "above",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": 1.5,
+      "window": 20
     },
     "n_6a59bf40f399": {
       "average_cost_claim": false,
@@ -15467,6 +17657,16 @@
       "threshold": -0.03,
       "window": 4
     },
+    "n_6bfba8a3747c": {
+      "average_cost_claim": false,
+      "family": "atr_normalized_gap",
+      "frame": "15m",
+      "kind": "numeric",
+      "operator": "above",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": 0.5,
+      "window": 14
+    },
     "n_6c20fba717f2": {
       "average_cost_claim": false,
       "family": "slope_pct",
@@ -15476,6 +17676,16 @@
       "rolling_vwap_is_observable_cost_proxy": false,
       "threshold": 0.01,
       "window": 20
+    },
+    "n_6c34468b6ce7": {
+      "average_cost_claim": false,
+      "family": "return_efficiency",
+      "frame": "2h",
+      "kind": "numeric",
+      "operator": "below",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": -0.4,
+      "window": 10
     },
     "n_6cb583134815": {
       "average_cost_claim": false,
@@ -15627,6 +17837,16 @@
       "threshold": 0.9,
       "window": 50
     },
+    "n_6f95ee02a3a4": {
+      "average_cost_claim": false,
+      "family": "return_efficiency",
+      "frame": "1h",
+      "kind": "numeric",
+      "operator": "above",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": 0.2,
+      "window": 20
+    },
     "n_6f9846ab155e": {
       "average_cost_claim": false,
       "family": "price_z",
@@ -15677,6 +17897,16 @@
       "threshold": 0.03,
       "window": 4
     },
+    "n_709e4b3c1620": {
+      "average_cost_claim": false,
+      "family": "parkinson_ratio",
+      "frame": "4h",
+      "kind": "numeric",
+      "operator": "below",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": 0.5,
+      "window": 50
+    },
     "n_70d602de3604": {
       "average_cost_claim": false,
       "family": "return_pct",
@@ -15696,6 +17926,16 @@
       "rolling_vwap_is_observable_cost_proxy": false,
       "threshold": -1.5,
       "window": 50
+    },
+    "n_710be400b8aa": {
+      "average_cost_claim": false,
+      "family": "return_efficiency",
+      "frame": "2h",
+      "kind": "numeric",
+      "operator": "above",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": 0.4,
+      "window": 10
     },
     "n_711bebfe5685": {
       "average_cost_claim": false,
@@ -15786,6 +18026,16 @@
       "rolling_vwap_is_observable_cost_proxy": false,
       "threshold": 0.03,
       "window": 8
+    },
+    "n_72cdf3276f67": {
+      "average_cost_claim": false,
+      "family": "return_efficiency",
+      "frame": "1h",
+      "kind": "numeric",
+      "operator": "above",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": 0.6,
+      "window": 50
     },
     "n_72d5324be410": {
       "average_cost_claim": false,
@@ -15897,6 +18147,16 @@
       "threshold": -0.03,
       "window": 4
     },
+    "n_749858ef935c": {
+      "average_cost_claim": false,
+      "family": "atr_normalized_gap",
+      "frame": "1h",
+      "kind": "numeric",
+      "operator": "below",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": -0.25,
+      "window": 20
+    },
     "n_74b0884a120f": {
       "average_cost_claim": false,
       "family": "price_percentile",
@@ -15906,6 +18166,26 @@
       "rolling_vwap_is_observable_cost_proxy": false,
       "threshold": 0.2,
       "window": 20
+    },
+    "n_74b5fbf1045f": {
+      "average_cost_claim": false,
+      "family": "atr_normalized_gap",
+      "frame": "2h",
+      "kind": "numeric",
+      "operator": "below",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": -1.5,
+      "window": 20
+    },
+    "n_74d73236a178": {
+      "average_cost_claim": false,
+      "family": "parkinson_ratio",
+      "frame": "4h",
+      "kind": "numeric",
+      "operator": "above",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": 1.5,
+      "window": 50
     },
     "n_74f1e1290e98": {
       "average_cost_claim": false,
@@ -16027,6 +18307,16 @@
       "threshold": 0.03,
       "window": 8
     },
+    "n_7654b7161663": {
+      "average_cost_claim": false,
+      "family": "return_efficiency",
+      "frame": "2h",
+      "kind": "numeric",
+      "operator": "above",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": 0.2,
+      "window": 50
+    },
     "n_766bb3daa38e": {
       "average_cost_claim": false,
       "family": "acceleration",
@@ -16067,6 +18357,16 @@
       "threshold": -2.0,
       "window": 20
     },
+    "n_76e7646a0241": {
+      "average_cost_claim": false,
+      "family": "atr_normalized_gap",
+      "frame": "1h",
+      "kind": "numeric",
+      "operator": "below",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": -1.5,
+      "window": 14
+    },
     "n_77382b59c9df": {
       "average_cost_claim": false,
       "family": "log_return",
@@ -16086,6 +18386,16 @@
       "rolling_vwap_is_observable_cost_proxy": false,
       "threshold": -0.0,
       "window": 4
+    },
+    "n_774c13050d77": {
+      "average_cost_claim": false,
+      "family": "atr_normalized_gap",
+      "frame": "2h",
+      "kind": "numeric",
+      "operator": "below",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": -0.25,
+      "window": 14
     },
     "n_7770b37d0c12": {
       "average_cost_claim": false,
@@ -16116,6 +18426,26 @@
       "rolling_vwap_is_observable_cost_proxy": false,
       "threshold": 3.0,
       "window": 20
+    },
+    "n_780ffa565e78": {
+      "average_cost_claim": false,
+      "family": "return_efficiency",
+      "frame": "2h",
+      "kind": "numeric",
+      "operator": "above",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": 0.6,
+      "window": 50
+    },
+    "n_78136a341ace": {
+      "average_cost_claim": false,
+      "family": "return_efficiency",
+      "frame": "15m",
+      "kind": "numeric",
+      "operator": "below",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": -0.4,
+      "window": 10
     },
     "n_781906e20013": {
       "average_cost_claim": false,
@@ -16217,6 +18547,26 @@
       "threshold": -0.03,
       "window": 4
     },
+    "n_79f5ef146161": {
+      "average_cost_claim": false,
+      "family": "parkinson_ratio",
+      "frame": "30m",
+      "kind": "numeric",
+      "operator": "above",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": 1.25,
+      "window": 50
+    },
+    "n_7a5eb26b094c": {
+      "average_cost_claim": false,
+      "family": "parkinson_ratio",
+      "frame": "30m",
+      "kind": "numeric",
+      "operator": "below",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": 0.5,
+      "window": 50
+    },
     "n_7a61771af88f": {
       "average_cost_claim": false,
       "family": "volume_percentile",
@@ -16227,6 +18577,16 @@
       "threshold": 0.8,
       "window": 50
     },
+    "n_7a6e4a12a0d9": {
+      "average_cost_claim": false,
+      "family": "return_efficiency",
+      "frame": "4h",
+      "kind": "numeric",
+      "operator": "above",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": 0.2,
+      "window": 10
+    },
     "n_7a841d353afa": {
       "average_cost_claim": false,
       "family": "price_z",
@@ -16236,6 +18596,16 @@
       "rolling_vwap_is_observable_cost_proxy": false,
       "threshold": 3.0,
       "window": 50
+    },
+    "n_7aae22b79fb5": {
+      "average_cost_claim": false,
+      "family": "parkinson_ratio",
+      "frame": "4h",
+      "kind": "numeric",
+      "operator": "above",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": 1.5,
+      "window": 20
     },
     "n_7acdc24d51b3": {
       "average_cost_claim": false,
@@ -16276,6 +18646,16 @@
       "rolling_vwap_is_observable_cost_proxy": false,
       "threshold": -0.02,
       "window": 20
+    },
+    "n_7b6c6b06263d": {
+      "average_cost_claim": false,
+      "family": "robust_dollar_volume",
+      "frame": "4h",
+      "kind": "numeric",
+      "operator": "below",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": -3.0,
+      "window": 50
     },
     "n_7b73bd45d5af": {
       "average_cost_claim": false,
@@ -16326,6 +18706,16 @@
       "rolling_vwap_is_observable_cost_proxy": false,
       "threshold": -0.03,
       "window": 16
+    },
+    "n_7cb577eb57cd": {
+      "average_cost_claim": false,
+      "family": "return_efficiency",
+      "frame": "4h",
+      "kind": "numeric",
+      "operator": "below",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": -0.4,
+      "window": 10
     },
     "n_7cb72e5ebb2e": {
       "average_cost_claim": false,
@@ -16427,6 +18817,16 @@
       "threshold": 0.05,
       "window": 10
     },
+    "n_7da527c910b3": {
+      "average_cost_claim": false,
+      "family": "atr_normalized_gap",
+      "frame": "2h",
+      "kind": "numeric",
+      "operator": "below",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": -0.5,
+      "window": 14
+    },
     "n_7dbdd9920c6f": {
       "average_cost_claim": false,
       "family": "return_pct",
@@ -16496,6 +18896,16 @@
       "rolling_vwap_is_observable_cost_proxy": false,
       "threshold": -1.5,
       "window": 20
+    },
+    "n_7f981e326240": {
+      "average_cost_claim": false,
+      "family": "atr_normalized_gap",
+      "frame": "30m",
+      "kind": "numeric",
+      "operator": "below",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": -0.5,
+      "window": 14
     },
     "n_7f9fac33018c": {
       "average_cost_claim": false,
@@ -16607,6 +19017,16 @@
       "threshold": 0.03,
       "window": 2
     },
+    "n_806fee2b7f7a": {
+      "average_cost_claim": false,
+      "family": "atr_normalized_gap",
+      "frame": "15m",
+      "kind": "numeric",
+      "operator": "above",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": 0.25,
+      "window": 20
+    },
     "n_807dae8529af": {
       "average_cost_claim": false,
       "family": "acceleration",
@@ -16616,6 +19036,16 @@
       "rolling_vwap_is_observable_cost_proxy": false,
       "threshold": -0.03,
       "window": 20
+    },
+    "n_8097c7838b96": {
+      "average_cost_claim": false,
+      "family": "parkinson_ratio",
+      "frame": "15m",
+      "kind": "numeric",
+      "operator": "below",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": 0.5,
+      "window": 50
     },
     "n_809ce03692f0": {
       "average_cost_claim": false,
@@ -16687,6 +19117,16 @@
       "threshold": 0.0,
       "window": 8
     },
+    "n_81da85bcdd62": {
+      "average_cost_claim": false,
+      "family": "return_efficiency",
+      "frame": "15m",
+      "kind": "numeric",
+      "operator": "above",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": 0.4,
+      "window": 50
+    },
     "n_81f765b353e3": {
       "average_cost_claim": false,
       "family": "volume_percentile",
@@ -16716,6 +19156,16 @@
       "rolling_vwap_is_observable_cost_proxy": false,
       "threshold": 0.01,
       "window": 20
+    },
+    "n_8294e1a4cece": {
+      "average_cost_claim": false,
+      "family": "atr_normalized_gap",
+      "frame": "2h",
+      "kind": "numeric",
+      "operator": "above",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": 0.5,
+      "window": 14
     },
     "n_82c3996b814c": {
       "average_cost_claim": false,
@@ -16806,6 +19256,26 @@
       "rolling_vwap_is_observable_cost_proxy": true,
       "threshold": -0.02,
       "window": 10
+    },
+    "n_83dcda53bd95": {
+      "average_cost_claim": false,
+      "family": "robust_dollar_volume",
+      "frame": "15m",
+      "kind": "numeric",
+      "operator": "below",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": -3.0,
+      "window": 20
+    },
+    "n_83dece16fefc": {
+      "average_cost_claim": false,
+      "family": "parkinson_ratio",
+      "frame": "15m",
+      "kind": "numeric",
+      "operator": "above",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": 1.5,
+      "window": 50
     },
     "n_84592bab1c3a": {
       "average_cost_claim": false,
@@ -16947,6 +19417,16 @@
       "threshold": -0.03,
       "window": 8
     },
+    "n_85f1d574a8c5": {
+      "average_cost_claim": false,
+      "family": "parkinson_ratio",
+      "frame": "1h",
+      "kind": "numeric",
+      "operator": "below",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": 0.75,
+      "window": 20
+    },
     "n_85fabb0b73a9": {
       "average_cost_claim": false,
       "family": "slope_pct",
@@ -16965,6 +19445,16 @@
       "operator": "below",
       "rolling_vwap_is_observable_cost_proxy": false,
       "threshold": -0.01,
+      "window": 20
+    },
+    "n_86533b43490e": {
+      "average_cost_claim": false,
+      "family": "return_efficiency",
+      "frame": "30m",
+      "kind": "numeric",
+      "operator": "below",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": -0.4,
       "window": 20
     },
     "n_86819d874d6e": {
@@ -17017,6 +19507,36 @@
       "threshold": 1.0,
       "window": 20
     },
+    "n_886e6257a308": {
+      "average_cost_claim": false,
+      "family": "return_efficiency",
+      "frame": "1h",
+      "kind": "numeric",
+      "operator": "above",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": 0.6,
+      "window": 20
+    },
+    "n_88f36565bfe2": {
+      "average_cost_claim": false,
+      "family": "robust_dollar_volume",
+      "frame": "2h",
+      "kind": "numeric",
+      "operator": "above",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": 1.5,
+      "window": 50
+    },
+    "n_891704449331": {
+      "average_cost_claim": false,
+      "family": "return_efficiency",
+      "frame": "30m",
+      "kind": "numeric",
+      "operator": "above",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": 0.4,
+      "window": 20
+    },
     "n_89d605531c11": {
       "average_cost_claim": false,
       "family": "rolling_vwap_distance",
@@ -17056,6 +19576,16 @@
       "rolling_vwap_is_observable_cost_proxy": false,
       "threshold": 0.8,
       "window": 20
+    },
+    "n_8ad1b139bb26": {
+      "average_cost_claim": false,
+      "family": "atr_normalized_gap",
+      "frame": "15m",
+      "kind": "numeric",
+      "operator": "below",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": -1.5,
+      "window": 14
     },
     "n_8adc057cc647": {
       "average_cost_claim": false,
@@ -17107,6 +19637,16 @@
       "threshold": -3.0,
       "window": 50
     },
+    "n_8b5b7dbd6b82": {
+      "average_cost_claim": false,
+      "family": "return_efficiency",
+      "frame": "30m",
+      "kind": "numeric",
+      "operator": "above",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": 0.6,
+      "window": 10
+    },
     "n_8bd217517494": {
       "average_cost_claim": false,
       "family": "log_return",
@@ -17137,6 +19677,16 @@
       "threshold": -0.03,
       "window": 2
     },
+    "n_8c9a2dbfc3d3": {
+      "average_cost_claim": false,
+      "family": "robust_dollar_volume",
+      "frame": "1h",
+      "kind": "numeric",
+      "operator": "above",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": 3.0,
+      "window": 20
+    },
     "n_8ca78417c5a2": {
       "average_cost_claim": false,
       "family": "range_z",
@@ -17146,6 +19696,16 @@
       "rolling_vwap_is_observable_cost_proxy": false,
       "threshold": -1.0,
       "window": 50
+    },
+    "n_8ccf2830ac57": {
+      "average_cost_claim": false,
+      "family": "atr_normalized_gap",
+      "frame": "15m",
+      "kind": "numeric",
+      "operator": "below",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": -0.5,
+      "window": 14
     },
     "n_8cedd0ecd1c5": {
       "average_cost_claim": false,
@@ -17206,6 +19766,16 @@
       "rolling_vwap_is_observable_cost_proxy": false,
       "threshold": -0.06,
       "window": 2
+    },
+    "n_8e6ffbee93ba": {
+      "average_cost_claim": false,
+      "family": "atr_normalized_gap",
+      "frame": "4h",
+      "kind": "numeric",
+      "operator": "below",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": -1.5,
+      "window": 14
     },
     "n_8ea114f5e265": {
       "average_cost_claim": false,
@@ -17287,6 +19857,36 @@
       "threshold": -1.0,
       "window": 20
     },
+    "n_8f708bab4f9d": {
+      "average_cost_claim": false,
+      "family": "parkinson_ratio",
+      "frame": "30m",
+      "kind": "numeric",
+      "operator": "above",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": 1.25,
+      "window": 20
+    },
+    "n_8fa09b5b0752": {
+      "average_cost_claim": false,
+      "family": "atr_normalized_gap",
+      "frame": "1h",
+      "kind": "numeric",
+      "operator": "below",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": -0.5,
+      "window": 20
+    },
+    "n_8fd7e67b5123": {
+      "average_cost_claim": false,
+      "family": "atr_normalized_gap",
+      "frame": "15m",
+      "kind": "numeric",
+      "operator": "above",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": 0.25,
+      "window": 14
+    },
     "n_8fd891720e69": {
       "average_cost_claim": false,
       "family": "return_pct",
@@ -17367,6 +19967,16 @@
       "threshold": -0.03,
       "window": 1
     },
+    "n_915368efcf25": {
+      "average_cost_claim": false,
+      "family": "return_efficiency",
+      "frame": "15m",
+      "kind": "numeric",
+      "operator": "below",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": -0.6,
+      "window": 50
+    },
     "n_9166ea5db080": {
       "average_cost_claim": false,
       "family": "return_pct",
@@ -17376,6 +19986,16 @@
       "rolling_vwap_is_observable_cost_proxy": false,
       "threshold": -0.06,
       "window": 2
+    },
+    "n_9191047d25bb": {
+      "average_cost_claim": false,
+      "family": "return_efficiency",
+      "frame": "4h",
+      "kind": "numeric",
+      "operator": "below",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": -0.4,
+      "window": 50
     },
     "n_91e1162184db": {
       "average_cost_claim": false,
@@ -17467,6 +20087,16 @@
       "threshold": -0.0,
       "window": 20
     },
+    "n_9303ee030ea5": {
+      "average_cost_claim": false,
+      "family": "parkinson_ratio",
+      "frame": "2h",
+      "kind": "numeric",
+      "operator": "above",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": 1.5,
+      "window": 50
+    },
     "n_9307085d3ec7": {
       "average_cost_claim": false,
       "family": "sma_distance",
@@ -17526,6 +20156,16 @@
       "rolling_vwap_is_observable_cost_proxy": false,
       "threshold": 0.05,
       "window": 20
+    },
+    "n_93815a03500e": {
+      "average_cost_claim": false,
+      "family": "robust_dollar_volume",
+      "frame": "15m",
+      "kind": "numeric",
+      "operator": "above",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": 3.0,
+      "window": 50
     },
     "n_93b39bbe8594": {
       "average_cost_claim": false,
@@ -17637,6 +20277,16 @@
       "threshold": 0.01,
       "window": 20
     },
+    "n_960546fa939a": {
+      "average_cost_claim": false,
+      "family": "return_efficiency",
+      "frame": "4h",
+      "kind": "numeric",
+      "operator": "below",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": -0.6,
+      "window": 10
+    },
     "n_96a04f75dd51": {
       "average_cost_claim": false,
       "family": "sma_distance",
@@ -17646,6 +20296,16 @@
       "rolling_vwap_is_observable_cost_proxy": false,
       "threshold": -0.02,
       "window": 50
+    },
+    "n_96ae5af4c25a": {
+      "average_cost_claim": false,
+      "family": "atr_normalized_gap",
+      "frame": "4h",
+      "kind": "numeric",
+      "operator": "below",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": -0.5,
+      "window": 14
     },
     "n_96d5675796ac": {
       "average_cost_claim": false,
@@ -17705,6 +20365,16 @@
       "operator": "above",
       "rolling_vwap_is_observable_cost_proxy": true,
       "threshold": 0.0,
+      "window": 50
+    },
+    "n_97df0b777193": {
+      "average_cost_claim": false,
+      "family": "parkinson_ratio",
+      "frame": "15m",
+      "kind": "numeric",
+      "operator": "below",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": 0.75,
       "window": 50
     },
     "n_97fce5252dd2": {
@@ -17897,6 +20567,16 @@
       "threshold": -0.0,
       "window": 20
     },
+    "n_9b7f1765976f": {
+      "average_cost_claim": false,
+      "family": "parkinson_ratio",
+      "frame": "1h",
+      "kind": "numeric",
+      "operator": "above",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": 1.25,
+      "window": 20
+    },
     "n_9bcbec2dd027": {
       "average_cost_claim": false,
       "family": "slope_pct",
@@ -17916,6 +20596,16 @@
       "rolling_vwap_is_observable_cost_proxy": false,
       "threshold": -0.01,
       "window": 2
+    },
+    "n_9be7c0e8fdfa": {
+      "average_cost_claim": false,
+      "family": "robust_dollar_volume",
+      "frame": "30m",
+      "kind": "numeric",
+      "operator": "above",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": 3.0,
+      "window": 50
     },
     "n_9bea385c1da4": {
       "average_cost_claim": false,
@@ -17966,6 +20656,16 @@
       "rolling_vwap_is_observable_cost_proxy": true,
       "threshold": -0.0,
       "window": 20
+    },
+    "n_9cfd1a76fd5f": {
+      "average_cost_claim": false,
+      "family": "atr_normalized_gap",
+      "frame": "2h",
+      "kind": "numeric",
+      "operator": "above",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": 1.0,
+      "window": 14
     },
     "n_9d2ddd9eaac9": {
       "average_cost_claim": false,
@@ -18087,6 +20787,16 @@
       "threshold": -0.01,
       "window": 1
     },
+    "n_9f214ab426e1": {
+      "average_cost_claim": false,
+      "family": "atr_normalized_gap",
+      "frame": "1h",
+      "kind": "numeric",
+      "operator": "above",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": 0.5,
+      "window": 20
+    },
     "n_9f429eabe6eb": {
       "average_cost_claim": false,
       "family": "log_return",
@@ -18126,6 +20836,16 @@
       "rolling_vwap_is_observable_cost_proxy": false,
       "threshold": -0.01,
       "window": 20
+    },
+    "n_9fcf71b16a74": {
+      "average_cost_claim": false,
+      "family": "return_efficiency",
+      "frame": "15m",
+      "kind": "numeric",
+      "operator": "below",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": -0.2,
+      "window": 10
     },
     "n_9fd2efc65901": {
       "average_cost_claim": false,
@@ -18167,6 +20887,16 @@
       "threshold": 0.03,
       "window": 8
     },
+    "n_a12d41ee676c": {
+      "average_cost_claim": false,
+      "family": "robust_dollar_volume",
+      "frame": "30m",
+      "kind": "numeric",
+      "operator": "below",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": -1.5,
+      "window": 50
+    },
     "n_a131f69b60da": {
       "average_cost_claim": false,
       "family": "log_return",
@@ -18176,6 +20906,16 @@
       "rolling_vwap_is_observable_cost_proxy": false,
       "threshold": 0.06,
       "window": 4
+    },
+    "n_a16f8fc19977": {
+      "average_cost_claim": false,
+      "family": "return_efficiency",
+      "frame": "2h",
+      "kind": "numeric",
+      "operator": "above",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": 0.4,
+      "window": 50
     },
     "n_a27dc7ba4787": {
       "average_cost_claim": false,
@@ -18206,6 +20946,16 @@
       "rolling_vwap_is_observable_cost_proxy": false,
       "threshold": 0.02,
       "window": 20
+    },
+    "n_a2c953e395ce": {
+      "average_cost_claim": false,
+      "family": "robust_dollar_volume",
+      "frame": "1h",
+      "kind": "numeric",
+      "operator": "below",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": -1.5,
+      "window": 50
     },
     "n_a2d8d8fdfb81": {
       "average_cost_claim": false,
@@ -18305,6 +21055,16 @@
       "operator": "below",
       "rolling_vwap_is_observable_cost_proxy": false,
       "threshold": -0.02,
+      "window": 10
+    },
+    "n_a567b25f12ba": {
+      "average_cost_claim": false,
+      "family": "return_efficiency",
+      "frame": "30m",
+      "kind": "numeric",
+      "operator": "below",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": -0.6,
       "window": 10
     },
     "n_a596d501a256": {
@@ -18477,6 +21237,16 @@
       "threshold": 0.0,
       "window": 4
     },
+    "n_a88e425534c0": {
+      "average_cost_claim": false,
+      "family": "atr_normalized_gap",
+      "frame": "30m",
+      "kind": "numeric",
+      "operator": "above",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": 0.25,
+      "window": 14
+    },
     "n_a8ab67eee8c8": {
       "average_cost_claim": false,
       "family": "price_z",
@@ -18577,6 +21347,16 @@
       "threshold": 0.06,
       "window": 32
     },
+    "n_aa598a31d2d1": {
+      "average_cost_claim": false,
+      "family": "atr_normalized_gap",
+      "frame": "15m",
+      "kind": "numeric",
+      "operator": "above",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": 1.5,
+      "window": 20
+    },
     "n_aa7668377ed0": {
       "average_cost_claim": false,
       "family": "log_return",
@@ -18586,6 +21366,16 @@
       "rolling_vwap_is_observable_cost_proxy": false,
       "threshold": -0.06,
       "window": 4
+    },
+    "n_aa7bd7b71796": {
+      "average_cost_claim": false,
+      "family": "return_efficiency",
+      "frame": "2h",
+      "kind": "numeric",
+      "operator": "below",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": -0.6,
+      "window": 50
     },
     "n_aa8977b43ce1": {
       "average_cost_claim": false,
@@ -18607,6 +21397,16 @@
       "threshold": -0.03,
       "window": 4
     },
+    "n_ab3eed951c98": {
+      "average_cost_claim": false,
+      "family": "robust_dollar_volume",
+      "frame": "15m",
+      "kind": "numeric",
+      "operator": "below",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": -3.0,
+      "window": 50
+    },
     "n_ab48471a6591": {
       "average_cost_claim": false,
       "family": "log_return",
@@ -18616,6 +21416,16 @@
       "rolling_vwap_is_observable_cost_proxy": false,
       "threshold": 0.03,
       "window": 4
+    },
+    "n_ab5310baa9bd": {
+      "average_cost_claim": false,
+      "family": "return_efficiency",
+      "frame": "30m",
+      "kind": "numeric",
+      "operator": "above",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": 0.2,
+      "window": 20
     },
     "n_ab571776eaf2": {
       "average_cost_claim": false,
@@ -18655,6 +21465,16 @@
       "operator": "above",
       "rolling_vwap_is_observable_cost_proxy": false,
       "threshold": 2.0,
+      "window": 50
+    },
+    "n_abc2d98be285": {
+      "average_cost_claim": false,
+      "family": "return_efficiency",
+      "frame": "30m",
+      "kind": "numeric",
+      "operator": "above",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": 0.2,
       "window": 50
     },
     "n_abcb1d18b05f": {
@@ -18736,6 +21556,16 @@
       "rolling_vwap_is_observable_cost_proxy": false,
       "threshold": -1.0,
       "window": 50
+    },
+    "n_acd2b221fb0a": {
+      "average_cost_claim": false,
+      "family": "return_efficiency",
+      "frame": "15m",
+      "kind": "numeric",
+      "operator": "below",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": -0.2,
+      "window": 20
     },
     "n_ad22da0886d1": {
       "average_cost_claim": false,
@@ -18847,6 +21677,16 @@
       "threshold": -0.0,
       "window": 2
     },
+    "n_ae0fb2cc7076": {
+      "average_cost_claim": false,
+      "family": "atr_normalized_gap",
+      "frame": "2h",
+      "kind": "numeric",
+      "operator": "below",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": -0.25,
+      "window": 20
+    },
     "n_ae2899403e3b": {
       "average_cost_claim": false,
       "family": "log_return",
@@ -18896,6 +21736,16 @@
       "rolling_vwap_is_observable_cost_proxy": false,
       "threshold": 0.06,
       "window": 2
+    },
+    "n_aef7fb3391b4": {
+      "average_cost_claim": false,
+      "family": "robust_dollar_volume",
+      "frame": "4h",
+      "kind": "numeric",
+      "operator": "above",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": 1.5,
+      "window": 50
     },
     "n_af0e1c24f394": {
       "average_cost_claim": false,
@@ -19047,6 +21897,36 @@
       "threshold": 0.02,
       "window": 50
     },
+    "n_b20d22f4e68d": {
+      "average_cost_claim": false,
+      "family": "atr_normalized_gap",
+      "frame": "1h",
+      "kind": "numeric",
+      "operator": "below",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": -0.5,
+      "window": 14
+    },
+    "n_b21fe4c0d7d3": {
+      "average_cost_claim": false,
+      "family": "atr_normalized_gap",
+      "frame": "15m",
+      "kind": "numeric",
+      "operator": "below",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": -0.25,
+      "window": 20
+    },
+    "n_b25a9ff4282d": {
+      "average_cost_claim": false,
+      "family": "atr_normalized_gap",
+      "frame": "4h",
+      "kind": "numeric",
+      "operator": "above",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": 0.25,
+      "window": 14
+    },
     "n_b26d2e82c2d5": {
       "average_cost_claim": false,
       "family": "price_percentile",
@@ -19056,6 +21936,16 @@
       "rolling_vwap_is_observable_cost_proxy": false,
       "threshold": 0.9,
       "window": 20
+    },
+    "n_b2757d904917": {
+      "average_cost_claim": false,
+      "family": "robust_dollar_volume",
+      "frame": "1h",
+      "kind": "numeric",
+      "operator": "above",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": 1.5,
+      "window": 50
     },
     "n_b2aa48edc31c": {
       "average_cost_claim": false,
@@ -19167,6 +22057,16 @@
       "threshold": -2.0,
       "window": 50
     },
+    "n_b407e937e489": {
+      "average_cost_claim": false,
+      "family": "return_efficiency",
+      "frame": "1h",
+      "kind": "numeric",
+      "operator": "below",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": -0.2,
+      "window": 50
+    },
     "n_b413b8b7909b": {
       "average_cost_claim": false,
       "family": "return_pct",
@@ -19187,6 +22087,16 @@
       "threshold": -0.0,
       "window": 10
     },
+    "n_b485ed5376f6": {
+      "average_cost_claim": false,
+      "family": "return_efficiency",
+      "frame": "15m",
+      "kind": "numeric",
+      "operator": "below",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": -0.2,
+      "window": 50
+    },
     "n_b4b264648f89": {
       "average_cost_claim": false,
       "family": "return_pct",
@@ -19205,6 +22115,16 @@
       "operator": "above",
       "rolling_vwap_is_observable_cost_proxy": false,
       "threshold": 0.0,
+      "window": 50
+    },
+    "n_b54120ad4b5a": {
+      "average_cost_claim": false,
+      "family": "parkinson_ratio",
+      "frame": "4h",
+      "kind": "numeric",
+      "operator": "above",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": 1.25,
       "window": 50
     },
     "n_b541424be1a7": {
@@ -19307,6 +22227,16 @@
       "threshold": -0.0,
       "window": 4
     },
+    "n_b67f5a0600ac": {
+      "average_cost_claim": false,
+      "family": "atr_normalized_gap",
+      "frame": "4h",
+      "kind": "numeric",
+      "operator": "above",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": 0.5,
+      "window": 20
+    },
     "n_b6820100b4d8": {
       "average_cost_claim": false,
       "family": "price_z",
@@ -19336,6 +22266,16 @@
       "rolling_vwap_is_observable_cost_proxy": false,
       "threshold": 0.01,
       "window": 2
+    },
+    "n_b699f252c5fc": {
+      "average_cost_claim": false,
+      "family": "return_efficiency",
+      "frame": "4h",
+      "kind": "numeric",
+      "operator": "above",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": 0.6,
+      "window": 50
     },
     "n_b6aaece8d278": {
       "average_cost_claim": false,
@@ -19567,6 +22507,16 @@
       "threshold": 3.0,
       "window": 20
     },
+    "n_bac59bc58594": {
+      "average_cost_claim": false,
+      "family": "return_efficiency",
+      "frame": "30m",
+      "kind": "numeric",
+      "operator": "above",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": 0.4,
+      "window": 10
+    },
     "n_bad609f4dfe0": {
       "average_cost_claim": false,
       "family": "price_percentile",
@@ -19677,6 +22627,26 @@
       "threshold": -3.0,
       "window": 50
     },
+    "n_bc1de5585931": {
+      "average_cost_claim": false,
+      "family": "parkinson_ratio",
+      "frame": "15m",
+      "kind": "numeric",
+      "operator": "below",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": 0.75,
+      "window": 20
+    },
+    "n_bc48780e1669": {
+      "average_cost_claim": false,
+      "family": "return_efficiency",
+      "frame": "4h",
+      "kind": "numeric",
+      "operator": "below",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": -0.4,
+      "window": 20
+    },
     "n_bc5b8d3d8a0a": {
       "average_cost_claim": false,
       "family": "robust_volume_z",
@@ -19767,6 +22737,16 @@
       "threshold": 0.03,
       "window": 16
     },
+    "n_bdd93a897932": {
+      "average_cost_claim": false,
+      "family": "atr_normalized_gap",
+      "frame": "4h",
+      "kind": "numeric",
+      "operator": "below",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": -0.25,
+      "window": 20
+    },
     "n_bdf6aa425cb8": {
       "average_cost_claim": false,
       "family": "slope_pct",
@@ -19836,6 +22816,16 @@
       "rolling_vwap_is_observable_cost_proxy": false,
       "threshold": -1.0,
       "window": 50
+    },
+    "n_bef8fad2b5bb": {
+      "average_cost_claim": false,
+      "family": "robust_dollar_volume",
+      "frame": "4h",
+      "kind": "numeric",
+      "operator": "below",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": -3.0,
+      "window": 20
     },
     "n_bf0e57896317": {
       "average_cost_claim": false,
@@ -19977,6 +22967,16 @@
       "threshold": -0.03,
       "window": 4
     },
+    "n_c28f206668c7": {
+      "average_cost_claim": false,
+      "family": "robust_dollar_volume",
+      "frame": "15m",
+      "kind": "numeric",
+      "operator": "above",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": 1.5,
+      "window": 50
+    },
     "n_c2be8345a3ce": {
       "average_cost_claim": false,
       "family": "rolling_vwap_distance",
@@ -20017,6 +23017,16 @@
       "threshold": -0.01,
       "window": 8
     },
+    "n_c3891294672a": {
+      "average_cost_claim": false,
+      "family": "return_efficiency",
+      "frame": "1h",
+      "kind": "numeric",
+      "operator": "below",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": -0.4,
+      "window": 20
+    },
     "n_c38eb408854f": {
       "average_cost_claim": false,
       "family": "ema_distance",
@@ -20026,6 +23036,16 @@
       "rolling_vwap_is_observable_cost_proxy": false,
       "threshold": -0.0,
       "window": 50
+    },
+    "n_c39abd72678a": {
+      "average_cost_claim": false,
+      "family": "atr_normalized_gap",
+      "frame": "1h",
+      "kind": "numeric",
+      "operator": "above",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": 1.0,
+      "window": 14
     },
     "n_c3a9eb48859d": {
       "average_cost_claim": false,
@@ -20237,6 +23257,16 @@
       "threshold": -1.5,
       "window": 20
     },
+    "n_c7d6a50e34c4": {
+      "average_cost_claim": false,
+      "family": "robust_dollar_volume",
+      "frame": "2h",
+      "kind": "numeric",
+      "operator": "below",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": -3.0,
+      "window": 50
+    },
     "n_c7de6bf5253f": {
       "average_cost_claim": false,
       "family": "acceleration",
@@ -20266,6 +23296,16 @@
       "rolling_vwap_is_observable_cost_proxy": false,
       "threshold": 0.0,
       "window": 20
+    },
+    "n_c8a494d1a46d": {
+      "average_cost_claim": false,
+      "family": "atr_normalized_gap",
+      "frame": "1h",
+      "kind": "numeric",
+      "operator": "above",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": 1.5,
+      "window": 14
     },
     "n_c8a4f01d6ebe": {
       "average_cost_claim": false,
@@ -20306,6 +23346,16 @@
       "rolling_vwap_is_observable_cost_proxy": false,
       "threshold": 0.0,
       "window": 4
+    },
+    "n_c9cdf1d41b03": {
+      "average_cost_claim": false,
+      "family": "atr_normalized_gap",
+      "frame": "4h",
+      "kind": "numeric",
+      "operator": "below",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": -0.5,
+      "window": 20
     },
     "n_ca0791368f97": {
       "average_cost_claim": false,
@@ -20355,6 +23405,16 @@
       "operator": "above",
       "rolling_vwap_is_observable_cost_proxy": false,
       "threshold": 1.0,
+      "window": 50
+    },
+    "n_ca899dacdc38": {
+      "average_cost_claim": false,
+      "family": "return_efficiency",
+      "frame": "4h",
+      "kind": "numeric",
+      "operator": "above",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": 0.4,
       "window": 50
     },
     "n_cac6fbd287d5": {
@@ -20467,6 +23527,16 @@
       "threshold": 2.0,
       "window": 50
     },
+    "n_cc2443d3e91a": {
+      "average_cost_claim": false,
+      "family": "return_efficiency",
+      "frame": "2h",
+      "kind": "numeric",
+      "operator": "above",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": 0.6,
+      "window": 20
+    },
     "n_cc48401ade5e": {
       "average_cost_claim": false,
       "family": "log_return",
@@ -20497,6 +23567,16 @@
       "threshold": -0.03,
       "window": 16
     },
+    "n_cd163b4aa7c2": {
+      "average_cost_claim": false,
+      "family": "return_efficiency",
+      "frame": "1h",
+      "kind": "numeric",
+      "operator": "below",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": -0.2,
+      "window": 20
+    },
     "n_cd1fa79912e7": {
       "average_cost_claim": false,
       "family": "range_z",
@@ -20516,6 +23596,16 @@
       "rolling_vwap_is_observable_cost_proxy": false,
       "threshold": -0.02,
       "window": 50
+    },
+    "n_cd5ab8e86a14": {
+      "average_cost_claim": false,
+      "family": "atr_normalized_gap",
+      "frame": "30m",
+      "kind": "numeric",
+      "operator": "below",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": -1.5,
+      "window": 14
     },
     "n_cd7303ab1302": {
       "average_cost_claim": false,
@@ -20557,6 +23647,36 @@
       "threshold": 0.05,
       "window": 10
     },
+    "n_cdf1457ae082": {
+      "average_cost_claim": false,
+      "family": "parkinson_ratio",
+      "frame": "30m",
+      "kind": "numeric",
+      "operator": "below",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": 0.75,
+      "window": 20
+    },
+    "n_ce085e8c3509": {
+      "average_cost_claim": false,
+      "family": "parkinson_ratio",
+      "frame": "30m",
+      "kind": "numeric",
+      "operator": "below",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": 0.75,
+      "window": 50
+    },
+    "n_ce2121b64a24": {
+      "average_cost_claim": false,
+      "family": "robust_dollar_volume",
+      "frame": "1h",
+      "kind": "numeric",
+      "operator": "above",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": 3.0,
+      "window": 50
+    },
     "n_ce5bda75ebbf": {
       "average_cost_claim": false,
       "family": "return_pct",
@@ -20566,6 +23686,16 @@
       "rolling_vwap_is_observable_cost_proxy": false,
       "threshold": -0.03,
       "window": 4
+    },
+    "n_ceb737b80876": {
+      "average_cost_claim": false,
+      "family": "parkinson_ratio",
+      "frame": "2h",
+      "kind": "numeric",
+      "operator": "below",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": 0.5,
+      "window": 50
     },
     "n_cf20f925bc01": {
       "average_cost_claim": false,
@@ -20577,6 +23707,16 @@
       "threshold": 0.02,
       "window": 10
     },
+    "n_cfadc8565670": {
+      "average_cost_claim": false,
+      "family": "robust_dollar_volume",
+      "frame": "1h",
+      "kind": "numeric",
+      "operator": "below",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": -3.0,
+      "window": 50
+    },
     "n_cfbf135a339a": {
       "average_cost_claim": false,
       "family": "robust_price_z",
@@ -20586,6 +23726,16 @@
       "rolling_vwap_is_observable_cost_proxy": false,
       "threshold": 3.0,
       "window": 50
+    },
+    "n_d05784c07199": {
+      "average_cost_claim": false,
+      "family": "return_efficiency",
+      "frame": "1h",
+      "kind": "numeric",
+      "operator": "above",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": 0.4,
+      "window": 10
     },
     "n_d0903e9cc7b8": {
       "average_cost_claim": false,
@@ -20626,6 +23776,16 @@
       "rolling_vwap_is_observable_cost_proxy": true,
       "threshold": 0.05,
       "window": 20
+    },
+    "n_d11ec6ccd4de": {
+      "average_cost_claim": false,
+      "family": "return_efficiency",
+      "frame": "4h",
+      "kind": "numeric",
+      "operator": "above",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": 0.2,
+      "window": 50
     },
     "n_d1ccf3233f4f": {
       "average_cost_claim": false,
@@ -20687,6 +23847,16 @@
       "threshold": 0.03,
       "window": 16
     },
+    "n_d29cd2a2b25b": {
+      "average_cost_claim": false,
+      "family": "robust_dollar_volume",
+      "frame": "30m",
+      "kind": "numeric",
+      "operator": "above",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": 3.0,
+      "window": 20
+    },
     "n_d2bf5bf5277d": {
       "average_cost_claim": false,
       "family": "log_return",
@@ -20706,6 +23876,16 @@
       "rolling_vwap_is_observable_cost_proxy": false,
       "threshold": -0.0,
       "window": 20
+    },
+    "n_d3005e8a21cf": {
+      "average_cost_claim": false,
+      "family": "atr_normalized_gap",
+      "frame": "30m",
+      "kind": "numeric",
+      "operator": "above",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": 1.5,
+      "window": 14
     },
     "n_d3662070286c": {
       "average_cost_claim": false,
@@ -20756,6 +23936,16 @@
       "rolling_vwap_is_observable_cost_proxy": false,
       "threshold": 1.0,
       "window": 50
+    },
+    "n_d3e32239d15a": {
+      "average_cost_claim": false,
+      "family": "atr_normalized_gap",
+      "frame": "15m",
+      "kind": "numeric",
+      "operator": "below",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": -0.25,
+      "window": 14
     },
     "n_d3ee221842ea": {
       "average_cost_claim": false,
@@ -20847,6 +24037,16 @@
       "threshold": -0.06,
       "window": 1
     },
+    "n_d53e254613e5": {
+      "average_cost_claim": false,
+      "family": "return_efficiency",
+      "frame": "4h",
+      "kind": "numeric",
+      "operator": "below",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": -0.6,
+      "window": 50
+    },
     "n_d5505adc3b6a": {
       "average_cost_claim": false,
       "family": "price_z",
@@ -20866,6 +24066,16 @@
       "rolling_vwap_is_observable_cost_proxy": false,
       "threshold": -0.0,
       "window": 4
+    },
+    "n_d5eb3b3ffb51": {
+      "average_cost_claim": false,
+      "family": "parkinson_ratio",
+      "frame": "30m",
+      "kind": "numeric",
+      "operator": "above",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": 1.5,
+      "window": 50
     },
     "n_d63c22275a9f": {
       "average_cost_claim": false,
@@ -20906,6 +24116,16 @@
       "rolling_vwap_is_observable_cost_proxy": false,
       "threshold": -0.03,
       "window": 32
+    },
+    "n_d719744ba9b6": {
+      "average_cost_claim": false,
+      "family": "return_efficiency",
+      "frame": "4h",
+      "kind": "numeric",
+      "operator": "above",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": 0.2,
+      "window": 20
     },
     "n_d75e0ff9d65d": {
       "average_cost_claim": false,
@@ -21067,6 +24287,16 @@
       "threshold": 0.0,
       "window": 20
     },
+    "n_da5c0366c893": {
+      "average_cost_claim": false,
+      "family": "robust_dollar_volume",
+      "frame": "1h",
+      "kind": "numeric",
+      "operator": "below",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": -3.0,
+      "window": 20
+    },
     "n_da92ce5227ca": {
       "average_cost_claim": false,
       "family": "slope_pct",
@@ -21086,6 +24316,16 @@
       "rolling_vwap_is_observable_cost_proxy": false,
       "threshold": 0.0,
       "window": 4
+    },
+    "n_dae6a1c586a2": {
+      "average_cost_claim": false,
+      "family": "atr_normalized_gap",
+      "frame": "30m",
+      "kind": "numeric",
+      "operator": "below",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": -1.0,
+      "window": 20
     },
     "n_daf5e7b46e25": {
       "average_cost_claim": false,
@@ -21166,6 +24406,16 @@
       "rolling_vwap_is_observable_cost_proxy": false,
       "threshold": 0.1,
       "window": 20
+    },
+    "n_dc4127c08d3d": {
+      "average_cost_claim": false,
+      "family": "return_efficiency",
+      "frame": "4h",
+      "kind": "numeric",
+      "operator": "below",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": -0.2,
+      "window": 10
     },
     "n_dc50dd7eb5b6": {
       "average_cost_claim": false,
@@ -21327,6 +24577,16 @@
       "threshold": 0.0,
       "window": 20
     },
+    "n_df322b3485f8": {
+      "average_cost_claim": false,
+      "family": "return_efficiency",
+      "frame": "1h",
+      "kind": "numeric",
+      "operator": "above",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": 0.2,
+      "window": 50
+    },
     "n_df668a3c514d": {
       "average_cost_claim": false,
       "family": "rolling_vwap_distance",
@@ -21367,6 +24627,16 @@
       "threshold": -0.0,
       "window": 2
     },
+    "n_e0dbe0207549": {
+      "average_cost_claim": false,
+      "family": "atr_normalized_gap",
+      "frame": "30m",
+      "kind": "numeric",
+      "operator": "below",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": -0.5,
+      "window": 20
+    },
     "n_e0f5cca9b37b": {
       "average_cost_claim": false,
       "family": "rolling_vwap_distance",
@@ -21395,6 +24665,16 @@
       "operator": "above",
       "rolling_vwap_is_observable_cost_proxy": false,
       "threshold": 0.02,
+      "window": 10
+    },
+    "n_e188736ac36d": {
+      "average_cost_claim": false,
+      "family": "return_efficiency",
+      "frame": "1h",
+      "kind": "numeric",
+      "operator": "above",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": 0.6,
       "window": 10
     },
     "n_e1930e005fa1": {
@@ -21677,6 +24957,16 @@
       "threshold": 0.06,
       "window": 8
     },
+    "n_e61cb4912a21": {
+      "average_cost_claim": false,
+      "family": "atr_normalized_gap",
+      "frame": "2h",
+      "kind": "numeric",
+      "operator": "below",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": -0.5,
+      "window": 20
+    },
     "n_e641abaa530e": {
       "average_cost_claim": false,
       "family": "acceleration",
@@ -21706,6 +24996,16 @@
       "rolling_vwap_is_observable_cost_proxy": false,
       "threshold": 0.2,
       "window": 20
+    },
+    "n_e6bba985bcc2": {
+      "average_cost_claim": false,
+      "family": "return_efficiency",
+      "frame": "30m",
+      "kind": "numeric",
+      "operator": "below",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": -0.2,
+      "window": 10
     },
     "n_e6cb20a0d60d": {
       "average_cost_claim": false,
@@ -21877,6 +25177,16 @@
       "threshold": 0.01,
       "window": 8
     },
+    "n_e9245538fb25": {
+      "average_cost_claim": false,
+      "family": "return_efficiency",
+      "frame": "2h",
+      "kind": "numeric",
+      "operator": "below",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": -0.2,
+      "window": 10
+    },
     "n_e93399490343": {
       "average_cost_claim": false,
       "family": "volume_percentile",
@@ -22037,6 +25347,26 @@
       "threshold": 0.02,
       "window": 50
     },
+    "n_ec2bd3256398": {
+      "average_cost_claim": false,
+      "family": "return_efficiency",
+      "frame": "30m",
+      "kind": "numeric",
+      "operator": "below",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": -0.6,
+      "window": 20
+    },
+    "n_ec77e8843295": {
+      "average_cost_claim": false,
+      "family": "return_efficiency",
+      "frame": "30m",
+      "kind": "numeric",
+      "operator": "below",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": -0.2,
+      "window": 50
+    },
     "n_ecce9c0dec70": {
       "average_cost_claim": false,
       "family": "log_return",
@@ -22117,6 +25447,16 @@
       "threshold": 0.03,
       "window": 16
     },
+    "n_ede6d9d84c4a": {
+      "average_cost_claim": false,
+      "family": "return_efficiency",
+      "frame": "2h",
+      "kind": "numeric",
+      "operator": "above",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": 0.2,
+      "window": 10
+    },
     "n_edfcafd4cb6f": {
       "average_cost_claim": false,
       "family": "return_pct",
@@ -22165,6 +25505,16 @@
       "operator": "above",
       "rolling_vwap_is_observable_cost_proxy": true,
       "threshold": 0.02,
+      "window": 20
+    },
+    "n_ee165d487f51": {
+      "average_cost_claim": false,
+      "family": "return_efficiency",
+      "frame": "1h",
+      "kind": "numeric",
+      "operator": "above",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": 0.4,
       "window": 20
     },
     "n_eea46a32c063": {
@@ -22417,6 +25767,16 @@
       "threshold": 0.03,
       "window": 1
     },
+    "n_f1c6eb85047d": {
+      "average_cost_claim": false,
+      "family": "return_efficiency",
+      "frame": "2h",
+      "kind": "numeric",
+      "operator": "below",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": -0.2,
+      "window": 50
+    },
     "n_f22506a2a561": {
       "average_cost_claim": false,
       "family": "ema_distance",
@@ -22446,6 +25806,16 @@
       "rolling_vwap_is_observable_cost_proxy": false,
       "threshold": 0.01,
       "window": 4
+    },
+    "n_f2b63e0bee84": {
+      "average_cost_claim": false,
+      "family": "return_efficiency",
+      "frame": "15m",
+      "kind": "numeric",
+      "operator": "above",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": 0.6,
+      "window": 10
     },
     "n_f2c3a85935d6": {
       "average_cost_claim": false,
@@ -22486,6 +25856,16 @@
       "rolling_vwap_is_observable_cost_proxy": false,
       "threshold": 0.03,
       "window": 8
+    },
+    "n_f379809d66d1": {
+      "average_cost_claim": false,
+      "family": "parkinson_ratio",
+      "frame": "2h",
+      "kind": "numeric",
+      "operator": "below",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": 0.75,
+      "window": 20
     },
     "n_f3bbc1202988": {
       "average_cost_claim": false,
@@ -22567,6 +25947,16 @@
       "threshold": 0.1,
       "window": 20
     },
+    "n_f4f86cd8d4a9": {
+      "average_cost_claim": false,
+      "family": "return_efficiency",
+      "frame": "1h",
+      "kind": "numeric",
+      "operator": "above",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": 0.2,
+      "window": 10
+    },
     "n_f500dce7172f": {
       "average_cost_claim": false,
       "family": "volume_z",
@@ -22617,6 +26007,16 @@
       "threshold": 0.01,
       "window": 8
     },
+    "n_f6050ca40903": {
+      "average_cost_claim": false,
+      "family": "atr_normalized_gap",
+      "frame": "2h",
+      "kind": "numeric",
+      "operator": "above",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": 1.5,
+      "window": 20
+    },
     "n_f6182bc3317d": {
       "average_cost_claim": false,
       "family": "volume_z",
@@ -22645,6 +26045,16 @@
       "operator": "above",
       "rolling_vwap_is_observable_cost_proxy": false,
       "threshold": 0.02,
+      "window": 20
+    },
+    "n_f68e08bd2388": {
+      "average_cost_claim": false,
+      "family": "return_efficiency",
+      "frame": "30m",
+      "kind": "numeric",
+      "operator": "above",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": 0.6,
       "window": 20
     },
     "n_f69c637efd14": {
@@ -22677,6 +26087,16 @@
       "threshold": 2.0,
       "window": 20
     },
+    "n_f6cdeb1d4fb1": {
+      "average_cost_claim": false,
+      "family": "parkinson_ratio",
+      "frame": "15m",
+      "kind": "numeric",
+      "operator": "above",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": 1.25,
+      "window": 20
+    },
     "n_f6d450473875": {
       "average_cost_claim": false,
       "family": "range_z",
@@ -22686,6 +26106,16 @@
       "rolling_vwap_is_observable_cost_proxy": false,
       "threshold": -1.0,
       "window": 20
+    },
+    "n_f75601f56b0a": {
+      "average_cost_claim": false,
+      "family": "parkinson_ratio",
+      "frame": "2h",
+      "kind": "numeric",
+      "operator": "above",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": 1.25,
+      "window": 50
     },
     "n_f762b8dd0919": {
       "average_cost_claim": false,
@@ -22776,6 +26206,16 @@
       "rolling_vwap_is_observable_cost_proxy": false,
       "threshold": 0.03,
       "window": 1
+    },
+    "n_f90bec337627": {
+      "average_cost_claim": false,
+      "family": "atr_normalized_gap",
+      "frame": "15m",
+      "kind": "numeric",
+      "operator": "below",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": -1.0,
+      "window": 14
     },
     "n_f925c05e7ce9": {
       "average_cost_claim": false,
@@ -22907,6 +26347,16 @@
       "threshold": 0.06,
       "window": 32
     },
+    "n_fb72684f9d99": {
+      "average_cost_claim": false,
+      "family": "parkinson_ratio",
+      "frame": "4h",
+      "kind": "numeric",
+      "operator": "below",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": 0.75,
+      "window": 20
+    },
     "n_fbd1c5f256cf": {
       "average_cost_claim": false,
       "family": "ema_distance",
@@ -22916,6 +26366,26 @@
       "rolling_vwap_is_observable_cost_proxy": false,
       "threshold": -0.05,
       "window": 20
+    },
+    "n_fbe9b427ce70": {
+      "average_cost_claim": false,
+      "family": "parkinson_ratio",
+      "frame": "2h",
+      "kind": "numeric",
+      "operator": "below",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": 0.75,
+      "window": 50
+    },
+    "n_fc3e7ec69103": {
+      "average_cost_claim": false,
+      "family": "return_efficiency",
+      "frame": "4h",
+      "kind": "numeric",
+      "operator": "above",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": 0.6,
+      "window": 10
     },
     "n_fc42124f4d23": {
       "average_cost_claim": false,
@@ -22977,6 +26447,16 @@
       "threshold": -0.0,
       "window": 16
     },
+    "n_fd6873cf1e33": {
+      "average_cost_claim": false,
+      "family": "atr_normalized_gap",
+      "frame": "15m",
+      "kind": "numeric",
+      "operator": "above",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": 1.0,
+      "window": 20
+    },
     "n_fd7310b13513": {
       "average_cost_claim": false,
       "family": "sma_distance",
@@ -22996,6 +26476,16 @@
       "rolling_vwap_is_observable_cost_proxy": false,
       "threshold": 0.03,
       "window": 2
+    },
+    "n_fde0e952f57c": {
+      "average_cost_claim": false,
+      "family": "atr_normalized_gap",
+      "frame": "2h",
+      "kind": "numeric",
+      "operator": "above",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": 0.25,
+      "window": 20
     },
     "n_fe2839adeb9e": {
       "average_cost_claim": false,
@@ -23046,6 +26536,16 @@
       "rolling_vwap_is_observable_cost_proxy": false,
       "threshold": 0.06,
       "window": 16
+    },
+    "n_ff5514952460": {
+      "average_cost_claim": false,
+      "family": "robust_dollar_volume",
+      "frame": "30m",
+      "kind": "numeric",
+      "operator": "below",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": -3.0,
+      "window": 50
     },
     "n_ffb761afadd8": {
       "average_cost_claim": false,
@@ -24570,6 +28070,16 @@
         }
       }
     },
+    "n_00b143bae48f": {
+      "average_cost_claim": false,
+      "family": "parkinson_ratio",
+      "frame": "1d",
+      "kind": "numeric",
+      "operator": "below",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": 0.75,
+      "window": 20
+    },
     "n_00ce68ec8c0d": {
       "average_cost_claim": false,
       "family": "return_pct",
@@ -24650,6 +28160,16 @@
       "threshold": 0.9,
       "window": 20
     },
+    "n_0341ce9010a9": {
+      "average_cost_claim": false,
+      "family": "return_efficiency",
+      "frame": "1d",
+      "kind": "numeric",
+      "operator": "above",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": 0.4,
+      "window": 50
+    },
     "n_034fa65661ad": {
       "average_cost_claim": false,
       "family": "acceleration",
@@ -24689,6 +28209,16 @@
       "rolling_vwap_is_observable_cost_proxy": false,
       "threshold": -0.03,
       "window": 4
+    },
+    "n_046ec2e5b25a": {
+      "average_cost_claim": false,
+      "family": "atr_normalized_gap",
+      "frame": "1w",
+      "kind": "numeric",
+      "operator": "below",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": -1.5,
+      "window": 20
     },
     "n_04bd956f3dd9": {
       "average_cost_claim": false,
@@ -24820,6 +28350,16 @@
       "threshold": 0.06,
       "window": 1
     },
+    "n_0babf80b9c48": {
+      "average_cost_claim": false,
+      "family": "return_efficiency",
+      "frame": "1d",
+      "kind": "numeric",
+      "operator": "below",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": -0.4,
+      "window": 50
+    },
     "n_0bf9751a61d1": {
       "average_cost_claim": false,
       "family": "sma_distance",
@@ -24919,6 +28459,16 @@
       "rolling_vwap_is_observable_cost_proxy": true,
       "threshold": -0.0,
       "window": 10
+    },
+    "n_0fc10bbc7f0c": {
+      "average_cost_claim": false,
+      "family": "robust_dollar_volume",
+      "frame": "1w",
+      "kind": "numeric",
+      "operator": "above",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": 3.0,
+      "window": 20
     },
     "n_0fe8d6b960c3": {
       "average_cost_claim": false,
@@ -25090,6 +28640,16 @@
       "threshold": -0.01,
       "window": 32
     },
+    "n_16b4516d17d6": {
+      "average_cost_claim": false,
+      "family": "atr_normalized_gap",
+      "frame": "1d",
+      "kind": "numeric",
+      "operator": "below",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": -1.0,
+      "window": 20
+    },
     "n_16b64fc96558": {
       "average_cost_claim": false,
       "family": "robust_volume_z",
@@ -25140,6 +28700,16 @@
       "threshold": -0.05,
       "window": 10
     },
+    "n_190e0cb97ecf": {
+      "average_cost_claim": false,
+      "family": "atr_normalized_gap",
+      "frame": "1d",
+      "kind": "numeric",
+      "operator": "above",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": 1.0,
+      "window": 14
+    },
     "n_194b510b23aa": {
       "average_cost_claim": false,
       "family": "slope_pct",
@@ -25149,6 +28719,26 @@
       "rolling_vwap_is_observable_cost_proxy": false,
       "threshold": 0.01,
       "window": 4
+    },
+    "n_196b439b34c2": {
+      "average_cost_claim": false,
+      "family": "atr_normalized_gap",
+      "frame": "1d",
+      "kind": "numeric",
+      "operator": "above",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": 1.5,
+      "window": 14
+    },
+    "n_19eb81d2b4c7": {
+      "average_cost_claim": false,
+      "family": "return_efficiency",
+      "frame": "1w",
+      "kind": "numeric",
+      "operator": "above",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": 0.4,
+      "window": 10
     },
     "n_1a3000dc4672": {
       "average_cost_claim": false,
@@ -25230,6 +28820,16 @@
       "threshold": -0.03,
       "window": 8
     },
+    "n_1cc9b9f2661c": {
+      "average_cost_claim": false,
+      "family": "return_efficiency",
+      "frame": "1w",
+      "kind": "numeric",
+      "operator": "below",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": -0.4,
+      "window": 10
+    },
     "n_1d027d7ba01d": {
       "average_cost_claim": false,
       "family": "rolling_vwap_distance",
@@ -25269,6 +28869,16 @@
       "rolling_vwap_is_observable_cost_proxy": false,
       "threshold": -0.01,
       "window": 16
+    },
+    "n_1e1746f43464": {
+      "average_cost_claim": false,
+      "family": "return_efficiency",
+      "frame": "1d",
+      "kind": "numeric",
+      "operator": "above",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": 0.4,
+      "window": 10
     },
     "n_1e1f101a2a17": {
       "average_cost_claim": false,
@@ -25720,6 +29330,16 @@
       "threshold": 0.0,
       "window": 50
     },
+    "n_32ef723c81d2": {
+      "average_cost_claim": false,
+      "family": "return_efficiency",
+      "frame": "1w",
+      "kind": "numeric",
+      "operator": "below",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": -0.6,
+      "window": 10
+    },
     "n_3310b6508090": {
       "average_cost_claim": false,
       "family": "volume_z",
@@ -25739,6 +29359,16 @@
       "rolling_vwap_is_observable_cost_proxy": false,
       "threshold": 0.8,
       "window": 50
+    },
+    "n_3448f7f55d7f": {
+      "average_cost_claim": false,
+      "family": "robust_dollar_volume",
+      "frame": "1w",
+      "kind": "numeric",
+      "operator": "below",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": -3.0,
+      "window": 20
     },
     "n_351d729614a7": {
       "average_cost_claim": false,
@@ -25780,6 +29410,16 @@
       "threshold": 0.1,
       "window": 50
     },
+    "n_36d94f16a289": {
+      "average_cost_claim": false,
+      "family": "return_efficiency",
+      "frame": "1w",
+      "kind": "numeric",
+      "operator": "above",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": 0.4,
+      "window": 20
+    },
     "n_37047a372f93": {
       "average_cost_claim": false,
       "family": "log_return",
@@ -25789,6 +29429,16 @@
       "rolling_vwap_is_observable_cost_proxy": false,
       "threshold": -0.06,
       "window": 32
+    },
+    "n_3711549255ad": {
+      "average_cost_claim": false,
+      "family": "return_efficiency",
+      "frame": "1w",
+      "kind": "numeric",
+      "operator": "above",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": 0.6,
+      "window": 50
     },
     "n_37d14d994f1d": {
       "average_cost_claim": false,
@@ -25839,6 +29489,26 @@
       "rolling_vwap_is_observable_cost_proxy": false,
       "threshold": -0.01,
       "window": 4
+    },
+    "n_3a49f28c04e9": {
+      "average_cost_claim": false,
+      "family": "atr_normalized_gap",
+      "frame": "1w",
+      "kind": "numeric",
+      "operator": "above",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": 0.5,
+      "window": 14
+    },
+    "n_3aea271305d5": {
+      "average_cost_claim": false,
+      "family": "atr_normalized_gap",
+      "frame": "1d",
+      "kind": "numeric",
+      "operator": "below",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": -0.5,
+      "window": 14
     },
     "n_3af348d2fe0d": {
       "average_cost_claim": false,
@@ -25900,6 +29570,16 @@
       "threshold": -0.05,
       "window": 50
     },
+    "n_3e49e5191bb4": {
+      "average_cost_claim": false,
+      "family": "atr_normalized_gap",
+      "frame": "1w",
+      "kind": "numeric",
+      "operator": "below",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": -1.0,
+      "window": 14
+    },
     "n_3e8cc27bc91c": {
       "average_cost_claim": false,
       "family": "sma_distance",
@@ -25909,6 +29589,16 @@
       "rolling_vwap_is_observable_cost_proxy": false,
       "threshold": -0.05,
       "window": 20
+    },
+    "n_3e99419a9d22": {
+      "average_cost_claim": false,
+      "family": "atr_normalized_gap",
+      "frame": "1w",
+      "kind": "numeric",
+      "operator": "above",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": 0.25,
+      "window": 14
     },
     "n_3eb169f02197": {
       "average_cost_claim": false,
@@ -25969,6 +29659,16 @@
       "rolling_vwap_is_observable_cost_proxy": false,
       "threshold": -0.0,
       "window": 20
+    },
+    "n_4187dbcfa121": {
+      "average_cost_claim": false,
+      "family": "return_efficiency",
+      "frame": "1w",
+      "kind": "numeric",
+      "operator": "below",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": -0.2,
+      "window": 50
     },
     "n_41b34bb2d19b": {
       "average_cost_claim": false,
@@ -26050,6 +29750,16 @@
       "threshold": 0.1,
       "window": 50
     },
+    "n_43f3f398d778": {
+      "average_cost_claim": false,
+      "family": "return_efficiency",
+      "frame": "1d",
+      "kind": "numeric",
+      "operator": "below",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": -0.2,
+      "window": 10
+    },
     "n_43fb078d1ee3": {
       "average_cost_claim": false,
       "family": "log_return",
@@ -26060,6 +29770,16 @@
       "threshold": -0.01,
       "window": 2
     },
+    "n_44388e847b65": {
+      "average_cost_claim": false,
+      "family": "parkinson_ratio",
+      "frame": "1w",
+      "kind": "numeric",
+      "operator": "above",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": 1.25,
+      "window": 20
+    },
     "n_450b9f93fb81": {
       "average_cost_claim": false,
       "family": "return_pct",
@@ -26069,6 +29789,16 @@
       "rolling_vwap_is_observable_cost_proxy": false,
       "threshold": -0.03,
       "window": 16
+    },
+    "n_4517f01b3f5c": {
+      "average_cost_claim": false,
+      "family": "return_efficiency",
+      "frame": "1w",
+      "kind": "numeric",
+      "operator": "below",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": -0.6,
+      "window": 50
     },
     "n_45893666a1c9": {
       "average_cost_claim": false,
@@ -26120,6 +29850,16 @@
       "threshold": 0.2,
       "window": 50
     },
+    "n_48a57788ca57": {
+      "average_cost_claim": false,
+      "family": "parkinson_ratio",
+      "frame": "1w",
+      "kind": "numeric",
+      "operator": "below",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": 0.5,
+      "window": 50
+    },
     "n_4a0a301b590f": {
       "average_cost_claim": false,
       "family": "slope_pct",
@@ -26128,6 +29868,16 @@
       "operator": "above",
       "rolling_vwap_is_observable_cost_proxy": false,
       "threshold": 0.03,
+      "window": 20
+    },
+    "n_4a1945786743": {
+      "average_cost_claim": false,
+      "family": "robust_dollar_volume",
+      "frame": "1w",
+      "kind": "numeric",
+      "operator": "below",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": -1.5,
       "window": 20
     },
     "n_4a37423b6238": {
@@ -26240,6 +29990,16 @@
       "threshold": -0.0,
       "window": 20
     },
+    "n_4e65d2a3f3d8": {
+      "average_cost_claim": false,
+      "family": "return_efficiency",
+      "frame": "1d",
+      "kind": "numeric",
+      "operator": "above",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": 0.6,
+      "window": 10
+    },
     "n_4ecbe94ac2fa": {
       "average_cost_claim": false,
       "family": "rolling_vwap_distance",
@@ -26300,6 +30060,16 @@
       "threshold": -2.0,
       "window": 50
     },
+    "n_501e39a8e056": {
+      "average_cost_claim": false,
+      "family": "robust_dollar_volume",
+      "frame": "1w",
+      "kind": "numeric",
+      "operator": "below",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": -3.0,
+      "window": 50
+    },
     "n_50791c3e76a6": {
       "average_cost_claim": false,
       "family": "sma_distance",
@@ -26330,6 +30100,16 @@
       "threshold": -0.0,
       "window": 8
     },
+    "n_51ac53219bb7": {
+      "average_cost_claim": false,
+      "family": "parkinson_ratio",
+      "frame": "1d",
+      "kind": "numeric",
+      "operator": "below",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": 0.5,
+      "window": 20
+    },
     "n_5308d83fb291": {
       "average_cost_claim": false,
       "family": "acceleration",
@@ -26349,6 +30129,16 @@
       "rolling_vwap_is_observable_cost_proxy": false,
       "threshold": 0.01,
       "window": 2
+    },
+    "n_53cd5b6d3ce2": {
+      "average_cost_claim": false,
+      "family": "atr_normalized_gap",
+      "frame": "1w",
+      "kind": "numeric",
+      "operator": "below",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": -1.0,
+      "window": 20
     },
     "n_53e468f70ab9": {
       "average_cost_claim": false,
@@ -26560,6 +30350,46 @@
       "threshold": 0.1,
       "window": 20
     },
+    "n_5c45a0c32620": {
+      "average_cost_claim": false,
+      "family": "atr_normalized_gap",
+      "frame": "1d",
+      "kind": "numeric",
+      "operator": "above",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": 0.25,
+      "window": 14
+    },
+    "n_5ce1991a06e9": {
+      "average_cost_claim": false,
+      "family": "robust_dollar_volume",
+      "frame": "1w",
+      "kind": "numeric",
+      "operator": "above",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": 1.5,
+      "window": 20
+    },
+    "n_5d148d506e24": {
+      "average_cost_claim": false,
+      "family": "atr_normalized_gap",
+      "frame": "1d",
+      "kind": "numeric",
+      "operator": "below",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": -1.5,
+      "window": 20
+    },
+    "n_5d28789c92f7": {
+      "average_cost_claim": false,
+      "family": "return_efficiency",
+      "frame": "1d",
+      "kind": "numeric",
+      "operator": "below",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": -0.4,
+      "window": 20
+    },
     "n_5dc2d43bc9c2": {
       "average_cost_claim": false,
       "family": "ema_distance",
@@ -26569,6 +30399,16 @@
       "rolling_vwap_is_observable_cost_proxy": false,
       "threshold": -0.05,
       "window": 20
+    },
+    "n_5e713c5d15e6": {
+      "average_cost_claim": false,
+      "family": "return_efficiency",
+      "frame": "1w",
+      "kind": "numeric",
+      "operator": "above",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": 0.4,
+      "window": 50
     },
     "n_5ec78860b2ac": {
       "average_cost_claim": false,
@@ -26650,6 +30490,26 @@
       "threshold": -3.0,
       "window": 50
     },
+    "n_61b84aeb7e81": {
+      "average_cost_claim": false,
+      "family": "return_efficiency",
+      "frame": "1w",
+      "kind": "numeric",
+      "operator": "below",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": -0.2,
+      "window": 10
+    },
+    "n_61cd9450f4f0": {
+      "average_cost_claim": false,
+      "family": "return_efficiency",
+      "frame": "1d",
+      "kind": "numeric",
+      "operator": "above",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": 0.4,
+      "window": 20
+    },
     "n_6220cae0fb1b": {
       "average_cost_claim": false,
       "family": "return_pct",
@@ -26659,6 +30519,16 @@
       "rolling_vwap_is_observable_cost_proxy": false,
       "threshold": 0.01,
       "window": 32
+    },
+    "n_62aa37be74d6": {
+      "average_cost_claim": false,
+      "family": "parkinson_ratio",
+      "frame": "1d",
+      "kind": "numeric",
+      "operator": "above",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": 1.25,
+      "window": 20
     },
     "n_62e79e08c359": {
       "average_cost_claim": false,
@@ -26860,6 +30730,16 @@
       "threshold": 0.8,
       "window": 50
     },
+    "n_6c13ffd078ca": {
+      "average_cost_claim": false,
+      "family": "return_efficiency",
+      "frame": "1d",
+      "kind": "numeric",
+      "operator": "above",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": 0.2,
+      "window": 10
+    },
     "n_6c5917470d78": {
       "average_cost_claim": false,
       "family": "rolling_vwap_distance",
@@ -26990,6 +30870,16 @@
       "threshold": 0.02,
       "window": 50
     },
+    "n_7423c40b134f": {
+      "average_cost_claim": false,
+      "family": "return_efficiency",
+      "frame": "1d",
+      "kind": "numeric",
+      "operator": "above",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": 0.6,
+      "window": 50
+    },
     "n_7463582783a5": {
       "average_cost_claim": false,
       "family": "log_return",
@@ -27039,6 +30929,16 @@
       "rolling_vwap_is_observable_cost_proxy": false,
       "threshold": -0.05,
       "window": 50
+    },
+    "n_773b4fdb2eef": {
+      "average_cost_claim": false,
+      "family": "atr_normalized_gap",
+      "frame": "1w",
+      "kind": "numeric",
+      "operator": "below",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": -0.25,
+      "window": 20
     },
     "n_7753fcabf453": {
       "average_cost_claim": false,
@@ -27120,6 +31020,16 @@
       "threshold": -1.5,
       "window": 50
     },
+    "n_79d21b3c8f54": {
+      "average_cost_claim": false,
+      "family": "parkinson_ratio",
+      "frame": "1w",
+      "kind": "numeric",
+      "operator": "above",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": 1.5,
+      "window": 20
+    },
     "n_7a29165eb5dd": {
       "average_cost_claim": false,
       "family": "price_z",
@@ -27158,6 +31068,26 @@
       "operator": "above",
       "rolling_vwap_is_observable_cost_proxy": false,
       "threshold": 3.0,
+      "window": 20
+    },
+    "n_7b3c5ae18d74": {
+      "average_cost_claim": false,
+      "family": "parkinson_ratio",
+      "frame": "1w",
+      "kind": "numeric",
+      "operator": "below",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": 0.75,
+      "window": 50
+    },
+    "n_7bf40d6f52fe": {
+      "average_cost_claim": false,
+      "family": "return_efficiency",
+      "frame": "1d",
+      "kind": "numeric",
+      "operator": "below",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": -0.2,
       "window": 20
     },
     "n_7c6303ecc0a2": {
@@ -27220,6 +31150,26 @@
       "threshold": 0.0,
       "window": 50
     },
+    "n_7d881c765955": {
+      "average_cost_claim": false,
+      "family": "return_efficiency",
+      "frame": "1w",
+      "kind": "numeric",
+      "operator": "below",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": -0.2,
+      "window": 20
+    },
+    "n_7e06218ef3e7": {
+      "average_cost_claim": false,
+      "family": "return_efficiency",
+      "frame": "1w",
+      "kind": "numeric",
+      "operator": "above",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": 0.2,
+      "window": 20
+    },
     "n_7e48157cc1f4": {
       "average_cost_claim": false,
       "family": "rolling_vwap_distance",
@@ -27259,6 +31209,16 @@
       "rolling_vwap_is_observable_cost_proxy": false,
       "threshold": 0.06,
       "window": 8
+    },
+    "n_81dd354ecbac": {
+      "average_cost_claim": false,
+      "family": "atr_normalized_gap",
+      "frame": "1d",
+      "kind": "numeric",
+      "operator": "above",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": 1.5,
+      "window": 20
     },
     "n_8203c99637b0": {
       "average_cost_claim": false,
@@ -27350,6 +31310,46 @@
       "threshold": -0.03,
       "window": 20
     },
+    "n_845cc9378b2c": {
+      "average_cost_claim": false,
+      "family": "return_efficiency",
+      "frame": "1w",
+      "kind": "numeric",
+      "operator": "below",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": -0.4,
+      "window": 20
+    },
+    "n_8481d15212e9": {
+      "average_cost_claim": false,
+      "family": "parkinson_ratio",
+      "frame": "1d",
+      "kind": "numeric",
+      "operator": "above",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": 1.5,
+      "window": 50
+    },
+    "n_84c5bd2ddea0": {
+      "average_cost_claim": false,
+      "family": "atr_normalized_gap",
+      "frame": "1d",
+      "kind": "numeric",
+      "operator": "above",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": 0.25,
+      "window": 20
+    },
+    "n_84cd95c1f454": {
+      "average_cost_claim": false,
+      "family": "parkinson_ratio",
+      "frame": "1d",
+      "kind": "numeric",
+      "operator": "above",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": 1.25,
+      "window": 50
+    },
     "n_85b99669a878": {
       "average_cost_claim": false,
       "family": "robust_price_z",
@@ -27389,6 +31389,26 @@
       "rolling_vwap_is_observable_cost_proxy": false,
       "threshold": -0.0,
       "window": 20
+    },
+    "n_8817e027edc1": {
+      "average_cost_claim": false,
+      "family": "robust_dollar_volume",
+      "frame": "1w",
+      "kind": "numeric",
+      "operator": "above",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": 3.0,
+      "window": 50
+    },
+    "n_89edcfddc86a": {
+      "average_cost_claim": false,
+      "family": "return_efficiency",
+      "frame": "1w",
+      "kind": "numeric",
+      "operator": "below",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": -0.4,
+      "window": 50
     },
     "n_8a727116afc3": {
       "average_cost_claim": false,
@@ -27490,6 +31510,16 @@
       "threshold": -0.03,
       "window": 8
     },
+    "n_8e92f1891fca": {
+      "average_cost_claim": false,
+      "family": "return_efficiency",
+      "frame": "1d",
+      "kind": "numeric",
+      "operator": "below",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": -0.6,
+      "window": 50
+    },
     "n_8f1a0f112b94": {
       "average_cost_claim": false,
       "family": "return_pct",
@@ -27529,6 +31559,36 @@
       "rolling_vwap_is_observable_cost_proxy": false,
       "threshold": -3.0,
       "window": 20
+    },
+    "n_908106578025": {
+      "average_cost_claim": false,
+      "family": "return_efficiency",
+      "frame": "1d",
+      "kind": "numeric",
+      "operator": "below",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": -0.6,
+      "window": 10
+    },
+    "n_90c4abb0a41a": {
+      "average_cost_claim": false,
+      "family": "atr_normalized_gap",
+      "frame": "1w",
+      "kind": "numeric",
+      "operator": "below",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": -1.5,
+      "window": 14
+    },
+    "n_91121bda36e6": {
+      "average_cost_claim": false,
+      "family": "robust_dollar_volume",
+      "frame": "1d",
+      "kind": "numeric",
+      "operator": "below",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": -1.5,
+      "window": 50
     },
     "n_91d82b1d25c5": {
       "average_cost_claim": false,
@@ -27600,6 +31660,16 @@
       "threshold": 0.05,
       "window": 20
     },
+    "n_93da07503a2f": {
+      "average_cost_claim": false,
+      "family": "parkinson_ratio",
+      "frame": "1w",
+      "kind": "numeric",
+      "operator": "below",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": 0.75,
+      "window": 20
+    },
     "n_94e94fc3ffb0": {
       "average_cost_claim": false,
       "family": "acceleration",
@@ -27609,6 +31679,16 @@
       "rolling_vwap_is_observable_cost_proxy": false,
       "threshold": -0.01,
       "window": 8
+    },
+    "n_9586d459d631": {
+      "average_cost_claim": false,
+      "family": "atr_normalized_gap",
+      "frame": "1d",
+      "kind": "numeric",
+      "operator": "below",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": -0.25,
+      "window": 14
     },
     "n_95e6b4c8adfc": {
       "average_cost_claim": false,
@@ -27628,6 +31708,26 @@
       "operator": "above",
       "rolling_vwap_is_observable_cost_proxy": false,
       "threshold": 2.0,
+      "window": 20
+    },
+    "n_962804129141": {
+      "average_cost_claim": false,
+      "family": "return_efficiency",
+      "frame": "1w",
+      "kind": "numeric",
+      "operator": "above",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": 0.6,
+      "window": 10
+    },
+    "n_96f501b8aef9": {
+      "average_cost_claim": false,
+      "family": "robust_dollar_volume",
+      "frame": "1d",
+      "kind": "numeric",
+      "operator": "below",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": -3.0,
       "window": 20
     },
     "n_970305f4f827": {
@@ -27690,6 +31790,16 @@
       "threshold": 0.0,
       "window": 50
     },
+    "n_99088e386947": {
+      "average_cost_claim": false,
+      "family": "robust_dollar_volume",
+      "frame": "1w",
+      "kind": "numeric",
+      "operator": "below",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": -1.5,
+      "window": 50
+    },
     "n_998af1f644da": {
       "average_cost_claim": false,
       "family": "ema_distance",
@@ -27699,6 +31809,16 @@
       "rolling_vwap_is_observable_cost_proxy": false,
       "threshold": 0.02,
       "window": 50
+    },
+    "n_99eae8e72b54": {
+      "average_cost_claim": false,
+      "family": "atr_normalized_gap",
+      "frame": "1d",
+      "kind": "numeric",
+      "operator": "above",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": 0.5,
+      "window": 20
     },
     "n_9a76304ee1e7": {
       "average_cost_claim": false,
@@ -27790,6 +31910,16 @@
       "threshold": 1.0,
       "window": 50
     },
+    "n_9e3929fca8c5": {
+      "average_cost_claim": false,
+      "family": "return_efficiency",
+      "frame": "1w",
+      "kind": "numeric",
+      "operator": "above",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": 0.6,
+      "window": 20
+    },
     "n_9eb61c0a51b6": {
       "average_cost_claim": false,
       "family": "return_pct",
@@ -27828,6 +31958,16 @@
       "operator": "below",
       "rolling_vwap_is_observable_cost_proxy": false,
       "threshold": -3.0,
+      "window": 50
+    },
+    "n_a04c9fcb2307": {
+      "average_cost_claim": false,
+      "family": "robust_dollar_volume",
+      "frame": "1d",
+      "kind": "numeric",
+      "operator": "above",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": 3.0,
       "window": 50
     },
     "n_a0d0f91244f3": {
@@ -27910,6 +32050,16 @@
       "threshold": -3.0,
       "window": 20
     },
+    "n_a39894bda338": {
+      "average_cost_claim": false,
+      "family": "return_efficiency",
+      "frame": "1d",
+      "kind": "numeric",
+      "operator": "above",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": 0.2,
+      "window": 50
+    },
     "n_a4a3b5d1a7f7": {
       "average_cost_claim": false,
       "family": "return_pct",
@@ -27929,6 +32079,16 @@
       "rolling_vwap_is_observable_cost_proxy": false,
       "threshold": 0.2,
       "window": 20
+    },
+    "n_a74e52d9c691": {
+      "average_cost_claim": false,
+      "family": "parkinson_ratio",
+      "frame": "1w",
+      "kind": "numeric",
+      "operator": "above",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": 1.5,
+      "window": 50
     },
     "n_a80b063026e9": {
       "average_cost_claim": false,
@@ -28029,6 +32189,26 @@
       "rolling_vwap_is_observable_cost_proxy": false,
       "threshold": -0.01,
       "window": 4
+    },
+    "n_ab5eae9f3e6c": {
+      "average_cost_claim": false,
+      "family": "return_efficiency",
+      "frame": "1d",
+      "kind": "numeric",
+      "operator": "above",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": 0.2,
+      "window": 20
+    },
+    "n_ab93f56084f8": {
+      "average_cost_claim": false,
+      "family": "atr_normalized_gap",
+      "frame": "1d",
+      "kind": "numeric",
+      "operator": "below",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": -1.0,
+      "window": 14
     },
     "n_acab0d420024": {
       "average_cost_claim": false,
@@ -28170,6 +32350,16 @@
       "threshold": 1.0,
       "window": 20
     },
+    "n_b20098730161": {
+      "average_cost_claim": false,
+      "family": "atr_normalized_gap",
+      "frame": "1d",
+      "kind": "numeric",
+      "operator": "below",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": -0.25,
+      "window": 20
+    },
     "n_b27e9d384b55": {
       "average_cost_claim": false,
       "family": "range_z",
@@ -28258,6 +32448,16 @@
       "operator": "below",
       "rolling_vwap_is_observable_cost_proxy": false,
       "threshold": -0.02,
+      "window": 20
+    },
+    "n_b646d95198c4": {
+      "average_cost_claim": false,
+      "family": "parkinson_ratio",
+      "frame": "1d",
+      "kind": "numeric",
+      "operator": "above",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": 1.5,
       "window": 20
     },
     "n_b6604b5fbb9f": {
@@ -28360,6 +32560,16 @@
       "threshold": 0.06,
       "window": 2
     },
+    "n_ba3ee00efaa8": {
+      "average_cost_claim": false,
+      "family": "robust_dollar_volume",
+      "frame": "1d",
+      "kind": "numeric",
+      "operator": "below",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": -3.0,
+      "window": 50
+    },
     "n_baa07a27ac17": {
       "average_cost_claim": false,
       "family": "log_return",
@@ -28369,6 +32579,36 @@
       "rolling_vwap_is_observable_cost_proxy": false,
       "threshold": 0.0,
       "window": 8
+    },
+    "n_baa5f1da1ee3": {
+      "average_cost_claim": false,
+      "family": "parkinson_ratio",
+      "frame": "1w",
+      "kind": "numeric",
+      "operator": "above",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": 1.25,
+      "window": 50
+    },
+    "n_badb574f1466": {
+      "average_cost_claim": false,
+      "family": "return_efficiency",
+      "frame": "1d",
+      "kind": "numeric",
+      "operator": "below",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": -0.2,
+      "window": 50
+    },
+    "n_bb5c91bfd940": {
+      "average_cost_claim": false,
+      "family": "return_efficiency",
+      "frame": "1d",
+      "kind": "numeric",
+      "operator": "below",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": -0.4,
+      "window": 10
     },
     "n_bb7d9e997998": {
       "average_cost_claim": false,
@@ -28500,6 +32740,16 @@
       "threshold": -0.05,
       "window": 20
     },
+    "n_bf90e717bc17": {
+      "average_cost_claim": false,
+      "family": "atr_normalized_gap",
+      "frame": "1d",
+      "kind": "numeric",
+      "operator": "above",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": 1.0,
+      "window": 20
+    },
     "n_c19a46db2808": {
       "average_cost_claim": false,
       "family": "return_pct",
@@ -28509,6 +32759,16 @@
       "rolling_vwap_is_observable_cost_proxy": false,
       "threshold": -0.0,
       "window": 8
+    },
+    "n_c2de35854ad6": {
+      "average_cost_claim": false,
+      "family": "robust_dollar_volume",
+      "frame": "1d",
+      "kind": "numeric",
+      "operator": "below",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": -1.5,
+      "window": 20
     },
     "n_c2e08e4ecc40": {
       "average_cost_claim": false,
@@ -28640,6 +32900,16 @@
       "threshold": -0.06,
       "window": 32
     },
+    "n_c7f33ffbff2e": {
+      "average_cost_claim": false,
+      "family": "return_efficiency",
+      "frame": "1w",
+      "kind": "numeric",
+      "operator": "above",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": 0.2,
+      "window": 10
+    },
     "n_c8e739a34a1d": {
       "average_cost_claim": false,
       "family": "ema_distance",
@@ -28700,6 +32970,16 @@
       "threshold": -0.02,
       "window": 10
     },
+    "n_ca0692cdd0b1": {
+      "average_cost_claim": false,
+      "family": "return_efficiency",
+      "frame": "1d",
+      "kind": "numeric",
+      "operator": "above",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": 0.6,
+      "window": 20
+    },
     "n_cb5104b98f8e": {
       "average_cost_claim": false,
       "family": "range_z",
@@ -28709,6 +32989,26 @@
       "rolling_vwap_is_observable_cost_proxy": false,
       "threshold": 1.0,
       "window": 50
+    },
+    "n_cb668fc1103b": {
+      "average_cost_claim": false,
+      "family": "atr_normalized_gap",
+      "frame": "1w",
+      "kind": "numeric",
+      "operator": "above",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": 0.25,
+      "window": 20
+    },
+    "n_cc2ad43f90c5": {
+      "average_cost_claim": false,
+      "family": "atr_normalized_gap",
+      "frame": "1w",
+      "kind": "numeric",
+      "operator": "above",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": 1.5,
+      "window": 20
     },
     "n_cc6fd4340eb0": {
       "average_cost_claim": false,
@@ -28739,6 +33039,26 @@
       "rolling_vwap_is_observable_cost_proxy": false,
       "threshold": 0.01,
       "window": 16
+    },
+    "n_cde81bdc1547": {
+      "average_cost_claim": false,
+      "family": "parkinson_ratio",
+      "frame": "1d",
+      "kind": "numeric",
+      "operator": "below",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": 0.75,
+      "window": 50
+    },
+    "n_cf23516789b3": {
+      "average_cost_claim": false,
+      "family": "return_efficiency",
+      "frame": "1d",
+      "kind": "numeric",
+      "operator": "below",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": -0.6,
+      "window": 20
     },
     "n_cf466303f921": {
       "average_cost_claim": false,
@@ -28800,6 +33120,16 @@
       "threshold": 1.0,
       "window": 50
     },
+    "n_d060dbbc0660": {
+      "average_cost_claim": false,
+      "family": "atr_normalized_gap",
+      "frame": "1d",
+      "kind": "numeric",
+      "operator": "below",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": -1.5,
+      "window": 14
+    },
     "n_d0b04f05c399": {
       "average_cost_claim": false,
       "family": "robust_price_z",
@@ -28848,6 +33178,16 @@
       "operator": "above",
       "rolling_vwap_is_observable_cost_proxy": false,
       "threshold": 2.0,
+      "window": 20
+    },
+    "n_d3ed987579fa": {
+      "average_cost_claim": false,
+      "family": "atr_normalized_gap",
+      "frame": "1d",
+      "kind": "numeric",
+      "operator": "below",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": -0.5,
       "window": 20
     },
     "n_d44f94718736": {
@@ -28960,6 +33300,16 @@
       "threshold": 0.0,
       "window": 20
     },
+    "n_dacd0805fd6c": {
+      "average_cost_claim": false,
+      "family": "return_efficiency",
+      "frame": "1w",
+      "kind": "numeric",
+      "operator": "above",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": 0.2,
+      "window": 50
+    },
     "n_daf6f4e1842f": {
       "average_cost_claim": false,
       "family": "acceleration",
@@ -28969,6 +33319,16 @@
       "rolling_vwap_is_observable_cost_proxy": false,
       "threshold": 0.03,
       "window": 20
+    },
+    "n_db506c419f83": {
+      "average_cost_claim": false,
+      "family": "atr_normalized_gap",
+      "frame": "1w",
+      "kind": "numeric",
+      "operator": "below",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": -0.5,
+      "window": 14
     },
     "n_db75becc6959": {
       "average_cost_claim": false,
@@ -29019,6 +33379,16 @@
       "rolling_vwap_is_observable_cost_proxy": false,
       "threshold": 1.0,
       "window": 20
+    },
+    "n_dd121ca9e5d4": {
+      "average_cost_claim": false,
+      "family": "robust_dollar_volume",
+      "frame": "1d",
+      "kind": "numeric",
+      "operator": "above",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": 1.5,
+      "window": 50
     },
     "n_dd1aff792b24": {
       "average_cost_claim": false,
@@ -29090,6 +33460,16 @@
       "threshold": 0.03,
       "window": 2
     },
+    "n_e01e53531173": {
+      "average_cost_claim": false,
+      "family": "parkinson_ratio",
+      "frame": "1w",
+      "kind": "numeric",
+      "operator": "below",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": 0.5,
+      "window": 20
+    },
     "n_e02ffb8af6e7": {
       "average_cost_claim": false,
       "family": "sma_distance",
@@ -29160,6 +33540,16 @@
       "threshold": 0.0,
       "window": 1
     },
+    "n_e2c48673c563": {
+      "average_cost_claim": false,
+      "family": "parkinson_ratio",
+      "frame": "1d",
+      "kind": "numeric",
+      "operator": "below",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": 0.5,
+      "window": 50
+    },
     "n_e33235df42aa": {
       "average_cost_claim": false,
       "family": "log_return",
@@ -29180,6 +33570,16 @@
       "threshold": 0.01,
       "window": 2
     },
+    "n_e3a8db61cafe": {
+      "average_cost_claim": false,
+      "family": "robust_dollar_volume",
+      "frame": "1d",
+      "kind": "numeric",
+      "operator": "above",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": 3.0,
+      "window": 20
+    },
     "n_e402e0332c5f": {
       "average_cost_claim": false,
       "family": "log_return",
@@ -29190,6 +33590,26 @@
       "threshold": -0.01,
       "window": 1
     },
+    "n_e4c939759545": {
+      "average_cost_claim": false,
+      "family": "atr_normalized_gap",
+      "frame": "1w",
+      "kind": "numeric",
+      "operator": "below",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": -0.5,
+      "window": 20
+    },
+    "n_e59bad2b7ac7": {
+      "average_cost_claim": false,
+      "family": "atr_normalized_gap",
+      "frame": "1w",
+      "kind": "numeric",
+      "operator": "above",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": 0.5,
+      "window": 20
+    },
     "n_e59f4a841cfc": {
       "average_cost_claim": false,
       "family": "sma_distance",
@@ -29199,6 +33619,16 @@
       "rolling_vwap_is_observable_cost_proxy": false,
       "threshold": 0.0,
       "window": 10
+    },
+    "n_e6dbd687a9f3": {
+      "average_cost_claim": false,
+      "family": "return_efficiency",
+      "frame": "1w",
+      "kind": "numeric",
+      "operator": "below",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": -0.6,
+      "window": 20
     },
     "n_e70163555bad": {
       "average_cost_claim": false,
@@ -29260,6 +33690,16 @@
       "threshold": -1.0,
       "window": 20
     },
+    "n_e8b729cc5854": {
+      "average_cost_claim": false,
+      "family": "atr_normalized_gap",
+      "frame": "1w",
+      "kind": "numeric",
+      "operator": "above",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": 1.0,
+      "window": 14
+    },
     "n_e9f0aa9efc59": {
       "average_cost_claim": false,
       "family": "volume_z",
@@ -29300,6 +33740,16 @@
       "threshold": 2.0,
       "window": 50
     },
+    "n_eaba9cbcbb41": {
+      "average_cost_claim": false,
+      "family": "atr_normalized_gap",
+      "frame": "1w",
+      "kind": "numeric",
+      "operator": "above",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": 1.0,
+      "window": 20
+    },
     "n_ead9d94df01c": {
       "average_cost_claim": false,
       "family": "return_pct",
@@ -29319,6 +33769,16 @@
       "rolling_vwap_is_observable_cost_proxy": false,
       "threshold": -0.03,
       "window": 8
+    },
+    "n_ebb1f0d21cae": {
+      "average_cost_claim": false,
+      "family": "atr_normalized_gap",
+      "frame": "1d",
+      "kind": "numeric",
+      "operator": "above",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": 0.5,
+      "window": 14
     },
     "n_ebee113d1335": {
       "average_cost_claim": false,
@@ -29358,6 +33818,16 @@
       "operator": "above",
       "rolling_vwap_is_observable_cost_proxy": true,
       "threshold": 0.0,
+      "window": 50
+    },
+    "n_eda720efab83": {
+      "average_cost_claim": false,
+      "family": "robust_dollar_volume",
+      "frame": "1w",
+      "kind": "numeric",
+      "operator": "above",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": 1.5,
       "window": 50
     },
     "n_ee51772b559c": {
@@ -29650,6 +34120,16 @@
       "threshold": -0.03,
       "window": 8
     },
+    "n_fb1f2f07277d": {
+      "average_cost_claim": false,
+      "family": "robust_dollar_volume",
+      "frame": "1d",
+      "kind": "numeric",
+      "operator": "above",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": 1.5,
+      "window": 20
+    },
     "n_fb281b05d394": {
       "average_cost_claim": false,
       "family": "return_pct",
@@ -29669,6 +34149,26 @@
       "rolling_vwap_is_observable_cost_proxy": false,
       "threshold": -0.03,
       "window": 2
+    },
+    "n_fb8e458c1841": {
+      "average_cost_claim": false,
+      "family": "atr_normalized_gap",
+      "frame": "1w",
+      "kind": "numeric",
+      "operator": "below",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": -0.25,
+      "window": 14
+    },
+    "n_fc0c2e016edb": {
+      "average_cost_claim": false,
+      "family": "atr_normalized_gap",
+      "frame": "1w",
+      "kind": "numeric",
+      "operator": "above",
+      "rolling_vwap_is_observable_cost_proxy": false,
+      "threshold": 1.5,
+      "window": 14
     },
     "n_fcb541f213ce": {
       "average_cost_claim": false,
