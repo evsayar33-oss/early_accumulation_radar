@@ -45,3 +45,13 @@ class AssetCoverage(unittest.TestCase):
         status,s=a.evaluate(rows,{"terms":[["a",True]],"direction":"UP","operator":"all"},.2)
         self.assertEqual(status,"BLOCKED_EVIDENCE")
         self.assertEqual(s["valid"],5)
+
+    def test_changed_features_can_resolve_debt_without_new_outcomes(self):
+        rows=[{"id":str(i),"anchor":i,"symbol":"ABC","features":{"a":True},
+               "outcome":{"entry":i*5,"end":i*5+4,"bars_sha":str(i),"gross_pct":2.}} for i in range(30)]
+        for x in rows[5:]:x["features"]={}
+        first=a.scan("US",rows,{},10,.2)
+        states=a.restore([{"observed_ms":10,"asset_scan":[first]}])
+        for x in rows[5:]:x["features"]={"a":True}
+        second=a.scan("US",rows,states,20,.2)
+        self.assertTrue(any(r["retry"] and r["status"]=="EVALUATED_DESCRIPTIVE" for r in second["receipts"]))

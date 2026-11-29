@@ -59,7 +59,7 @@ def catalog(market,generation=0,retained=None,keep=None):
     """Actual Eaverse grammar + indicator evaluator, commit-pinned by workflow.
     Same feature IDs across all runs; deliberately not a claim of exhaustive tests.
     """
-    from eaverse import indicator_bank as bank
+    from eaverse import indicator_bank as bank, parameter_grid
     from research_v4.v18_numeric import catalog as numeric_catalog
     result={}
     frames=FRAMES[market]
@@ -78,6 +78,19 @@ def catalog(market,generation=0,retained=None,keep=None):
             spec=bank.choose(name,random.Random(digest([VERSION,market,generation,slot])),frame=frame)
             key="e_"+digest([frame,spec])[:12]
             if key not in result:result[key]={"frame":frame,"rule":spec,"generation":generation}
+        # Additional immutable-grid proposals, independent of the old seeded
+        # variations. Round-robin across families AND actual source frames.
+        grid_groups=[(f,"bank:"+name) for f in frames for name in bank.FAMILIES]
+        for slot in range(8):
+            round_index,group_index=divmod(generation*8+slot,len(grid_groups))
+            frame,family=grid_groups[group_index]
+            neighbors=parameter_grid.neighbors(family,frame)
+            # Near-neighbor coverage first. Exact combinations continue on
+            # Eaverse; this is a bounded prospective proposal stream.
+            spec=neighbors[round_index%len(neighbors)]["rule"]
+            key="e_"+digest([frame,spec])[:12]
+            if key not in result:result[key]={"frame":frame,"rule":spec,"generation":generation,
+                                             "origin":"eaverse.parameter-grid-v1"}
         # Preserve frozen/active-paper parameters; retire only unneeded old
         # proposals, not observations or negative results.
         for key,spec in (retained or {}).items():

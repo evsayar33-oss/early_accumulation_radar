@@ -140,6 +140,18 @@ class Research(unittest.TestCase):
         later=a.catalog("CRYPTO",120,week,{chosen})
         self.assertIn(chosen,later)
         self.assertNotEqual(set(week),set(later))
+    def test_pinned_exact_grid_proposals_do_not_replace_existing_ids(self):
+        from eaverse import parameter_grid as grid
+        base=a.catalog("US")
+        expanded=a.catalog("US",100)
+        self.assertTrue(set(base)<=set(expanded))
+        generated=[s for s in expanded.values() if s.get("origin")=="eaverse.parameter-grid-v1"]
+        self.assertTrue(generated)
+        for s in generated:
+            self.assertIn(s["rule"],[r["rule"] for r in
+                grid.neighbors("bank:"+s["rule"]["name"],s["frame"])])
+        self.assertEqual(expanded,a.catalog("US",100))
+
     def test_persistent_learning_no_repeated_data(self):
         row={"id":"1","market":"CRYPTO","features":{"volume_high":True},"outcome":{"bars_sha":"x","label":"UP"}}
         p=a.proposals("CRYPTO",{}, {},[row],"seed")
