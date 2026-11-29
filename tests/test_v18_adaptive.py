@@ -122,7 +122,11 @@ class Research(unittest.TestCase):
     def test_catalog_actual_multiframe_and_causal(self):
         specs=a.catalog("CRYPTO")
         self.assertEqual({v["frame"] for v in specs.values()},{"15m","30m","1h","2h","4h"})
-        self.assertEqual(len(specs),240)
+        self.assertGreaterEqual(len(specs),1500)
+        numeric=[v for v in specs.values() if v.get("kind")=="numeric"]
+        self.assertEqual({v["family"] for v in numeric},{"return_pct","log_return","price_z","volume_z","range_z",
+            "robust_price_z","robust_volume_z","sma_distance","ema_distance","rolling_vwap_distance",
+            "slope_pct","acceleration","price_percentile","volume_percentile","realized_vol_z"})
         b=bars(300)
         f1,e1=a.compute_flags(b[:200],"CRYPTO",specs)
         f2,e2=a.compute_flags(b,"CRYPTO",specs)

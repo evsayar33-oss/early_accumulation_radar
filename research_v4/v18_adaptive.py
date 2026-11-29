@@ -58,6 +58,7 @@ def catalog(market,generation=0,retained=None,keep=None):
     Same feature IDs across all runs; deliberately not a claim of exhaustive tests.
     """
     from eaverse import indicator_bank as bank
+    from research_v4.v18_numeric import catalog as numeric_catalog
     result={}
     frames=FRAMES[market]
     for frame in frames:
@@ -66,6 +67,8 @@ def catalog(market,generation=0,retained=None,keep=None):
                 seed=digest([VERSION,market,frame,name,i])
                 spec=bank.choose(name,random.Random(seed),default=i==0,frame=frame)
                 result["e_"+digest([frame,spec])[:12]]={"frame":frame,"rule":spec}
+        for spec in numeric_catalog(frame):
+            result["n_"+digest([VERSION,market,spec])[:12]]=spec
     if generation:
         for slot in range(12):
             frame=frames[(generation+slot)%len(frames)]
@@ -84,6 +87,7 @@ def compute_flags(bars, market, specs):
     import numpy as np
     import pandas as pd
     from eaverse import indicator_bank as bank
+    from research_v4.v18_numeric import signal as numeric_signal
     frame=pd.DataFrame(bars)
     c,h,l,v=frame.close,frame.high,frame.low,frame.volume
     rng=(h-l)/c
@@ -128,11 +132,13 @@ def compute_flags(bars, market, specs):
     flags["quiet_distribution"]=[flags["quiet"][i] is True and flags["volume_ratio_125"][i] is True and flags["lower_close"][i] is True for i in range(len(frame))]
     errors={}
     aggregated={}
+    numeric_caches=defaultdict(dict)
     for key,spec in specs.items():
         try:
             tf=spec["frame"]
             if tf in ("1d","15m"):
-                f,ok=bank.signal(frame,spec["rule"])
+                if spec.get("kind")=="numeric":f,ok=numeric_signal(frame,spec,numeric_caches[tf])
+                else:f,ok=bank.signal(frame,spec["rule"])
                 flags[key]=[bool(x) if bool(y) else None for x,y in zip(f,ok)]
             else:
                 if tf not in aggregated:
@@ -161,7 +167,8 @@ def compute_flags(bars, market, specs):
                 larger,ends=aggregated[tf]
                 if larger.empty:
                     flags[key]=[None]*len(bars);continue
-                f,ok=bank.signal(larger,spec["rule"])
+                if spec.get("kind")=="numeric":f,ok=numeric_signal(larger,spec,numeric_caches[tf])
+                else:f,ok=bank.signal(larger,spec["rule"])
                 from bisect import bisect_right
                 vals=[bool(x) if bool(y) else None for x,y in zip(f,ok)]
                 positions=[bisect_right(ends,b["end"])-1 for b in bars]
@@ -665,8 +672,11 @@ def run(state,panels,settle,asof,metadata,macro,specs_by_market,cursor=None,allo
     coverage={}
     for market in MARKETS:
         frame_counts=Counter(x["frame"] for x in specs_by_market[market].values())
+        kind_counts=Counter("numeric_transform" if x.get("kind")=="numeric" else "technical_indicator"
+                            for x in specs_by_market[market].values())
         observed=set().union(*(set(r.get("features",{})) for r in obs.values() if r["market"]==market)) if any(r["market"]==market for r in obs.values()) else set()
         coverage[market]={"requested_frames":list(FRAMES[market]),"catalog_by_frame":dict(frame_counts),
+                          "catalog_by_kind":dict(kind_counts),
                           "observed_feature_keys":len(observed),
                           "status":"ACTIVE" if observed else "NO_USABLE_OBSERVATION"}
     coverage["not_imputed"]={
