@@ -42,7 +42,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          for item in 'eaverse 0dd1af9fbb545167d3e992d5bb7e021f805ef6ff' 'quant_superlab 82710369586fd0d65d172985d0a3570dffd3ac06'; do
+          for item in 'eaverse 3cc453dd62765a5f349f427f38d09ffcc512c998' 'quant_superlab 2fae29f18cdb1d51646e55c2a19fed642644c00f'; do
             read -r repo sha <<< "$item"
             dest="$RUNNER_TEMP/$repo"
             git init -q "$dest"
@@ -51,8 +51,8 @@ jobs:
             git -C "$dest" checkout -q --detach FETCH_HEAD
             test "$(git -C "$dest" rev-parse HEAD)" = "$sha"
           done
-          echo "V18_EAVERSE_PIN=0dd1af9fbb545167d3e992d5bb7e021f805ef6ff" >> "$GITHUB_ENV"
-          echo "V18_SUPERLAB_PIN=82710369586fd0d65d172985d0a3570dffd3ac06" >> "$GITHUB_ENV"
+          echo "V18_EAVERSE_PIN=3cc453dd62765a5f349f427f38d09ffcc512c998" >> "$GITHUB_ENV"
+          echo "V18_SUPERLAB_PIN=2fae29f18cdb1d51646e55c2a19fed642644c00f" >> "$GITHUB_ENV"
           echo "PYTHONPATH=$RUNNER_TEMP/eaverse:$RUNNER_TEMP/quant_superlab:$GITHUB_WORKSPACE" >> "$GITHUB_ENV"
       - name: Install bounded research dependencies
         run: python -m pip install 'numpy>=1.26,<2.5' 'pandas>=2.2,<3' 'scipy>=1.11,<2'
@@ -85,7 +85,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          for item in 'eaverse 0dd1af9fbb545167d3e992d5bb7e021f805ef6ff' 'quant_superlab 82710369586fd0d65d172985d0a3570dffd3ac06'; do
+          for item in 'eaverse 3cc453dd62765a5f349f427f38d09ffcc512c998' 'quant_superlab 2fae29f18cdb1d51646e55c2a19fed642644c00f'; do
             read -r repo sha <<< "$item"
             dest="$RUNNER_TEMP/$repo"
             git init -q "$dest"
@@ -94,8 +94,8 @@ jobs:
             git -C "$dest" checkout -q --detach FETCH_HEAD
             test "$(git -C "$dest" rev-parse HEAD)" = "$sha"
           done
-          echo "V18_EAVERSE_PIN=0dd1af9fbb545167d3e992d5bb7e021f805ef6ff" >> "$GITHUB_ENV"
-          echo "V18_SUPERLAB_PIN=82710369586fd0d65d172985d0a3570dffd3ac06" >> "$GITHUB_ENV"
+          echo "V18_EAVERSE_PIN=3cc453dd62765a5f349f427f38d09ffcc512c998" >> "$GITHUB_ENV"
+          echo "V18_SUPERLAB_PIN=2fae29f18cdb1d51646e55c2a19fed642644c00f" >> "$GITHUB_ENV"
           echo "PYTHONPATH=$RUNNER_TEMP/eaverse:$RUNNER_TEMP/quant_superlab:$GITHUB_WORKSPACE" >> "$GITHUB_ENV"
       - name: Install bounded research dependencies
         run: python -m pip install 'numpy>=1.26,<2.5' 'pandas>=2.2,<3' 'scipy>=1.11,<2'

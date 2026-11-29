@@ -120,7 +120,9 @@ def scan(market,rows,states,asof,cost,specs=None):
     new_features=[b[i] for i in range(max((len(v) for v in buckets.values()),default=0))
                   for _,b in sorted(buckets.items()) if i<len(b)]
     keys=saved["features"]+new_features
-    fingerprint=digest([(x["id"],x["outcome"]["bars_sha"]) for x in ordered])
+    # Outcomes alone are not enough: newly available causal feature values
+    # on the same source windows must be permitted to resolve the debt.
+    fingerprint=digest([(x["id"],x["outcome"]["bars_sha"],x["features"]) for x in ordered])
     frontier=dict(saved["frontier"]);receipts=[];attempted=set()
     def assess(k,rank,retry):
         r=plan(market,symbol,keys,k,rank)
