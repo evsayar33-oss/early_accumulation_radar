@@ -45,7 +45,8 @@ NATIVE = ("volume_high","volume_z2","volume_ratio_125","volume_ratio_300","quiet
 MACRO = tuple("macro_"+s+"_inflow" for s in ("SPY","IWM","IBIT","ETHA","GLD","SGOV"))
 FRAMES = {"CRYPTO":("15m","30m","1h","2h","4h"),"BIST":("1d","1w"),"US":("1d","1w")}
 FRAME_WIDTH = {"30m":1_800_000,"1h":3_600_000,"2h":7_200_000,"4h":14_400_000}
-MAX_TERMS = 4
+MAX_TERMS = 6
+PAIR_PROPOSAL_LIMIT = 96
 
 def utc(ms):
     return datetime.fromtimestamp(ms/1000,timezone.utc).isoformat()
@@ -381,7 +382,7 @@ ASOF_ONLY=set(MACRO)|{"oi_rise","funding_positive","basis_positive","tight_sprea
 def rows_for_rule(rows,r):
     keys={k for k,_ in r["terms"]}
     return [x for x in rows if (not keys.intersection(ASOF_ONLY) or x.get("kind")=="FIRST_SEEN")
-            and all(k in x.get("feature_catalog_keys",x["features"]) for k in keys if k.startswith("e_"))]
+            and all(k in x.get("feature_catalog_keys",x["features"]) for k in keys if k.startswith(("e_", "n_")))]
 
 def evaluate(rows,r):
     rows=rows_for_rule(rows,r)
@@ -434,7 +435,8 @@ def evaluate(rows,r):
     return s
 
 def proposals(market,specs,attempts,rows,seed,budget=MAX_EXPERIMENTS):
-    """40/30/20/10 exploit/explore/missed/invert, with no duplicate dataset replay.
+    """Bounded exploitation, singles, direct synthesis, misses and inversion.
+    No duplicate dataset replay or change to the immutable rule identity.
     Negative results choose a different hypothesis, not a lower success gate.
     """
     features=sorted(set(NATIVE+MACRO)|set(specs))
@@ -442,20 +444,67 @@ def proposals(market,specs,attempts,rows,seed,budget=MAX_EXPERIMENTS):
     features=[k for k in features if k in active_features]
     prior=[v for v in attempts.values() if v["rule"]["market"]==market]
     rng=random.Random(seed)
-    candidates={"exploit":[],"explore":[],"missed":[],"reverse":[]}
+    candidates={"exploit":[],"explore":[],"synthesis":[],"missed":[],"reverse":[]}
     for k in features:
         for direction in DIRECTIONS:
             candidates["explore"].append(rule(market,direction,[(k,True)]))
     rng.shuffle(candidates["explore"])
+    # Direct pair testing is independent of earlier single-rule success. Include
+    # same/cross-family and same/cross-frame rules, signed terms, AND and OR.
+    # The seed includes the durable attempt count; a new run explores new pairs
+    # without storing or materializing a quadratic universe.
+    if len(features)>=2:
+        def group(k):
+            spec=specs.get(k,{})
+            native=spec.get("rule")
+            family=spec.get("family") or (native.get("family") if isinstance(native,dict) else
+                   native[0] if isinstance(native,(tuple,list)) and native else None)
+            return family or k
+        grouped=defaultdict(list)
+        for k in features:
+            grouped[group(k)].append(k)
+        same=[items for items in grouped.values() if len(items)>=2]
+        narrow=set();broad=set()
+        for _ in range(PAIR_PROPOSAL_LIMIT*4):
+            if same and len(narrow)<PAIR_PROPOSAL_LIMIT//3:
+                narrow.add(tuple(sorted(rng.sample(rng.choice(same),2))))
+            if len(broad)<PAIR_PROPOSAL_LIMIT-len(narrow):
+                k,j=rng.sample(features,2)
+                pair=tuple(sorted((k,j)))
+                if group(k)!=group(j):broad.add(pair)
+            if len(broad)+len(narrow)>=PAIR_PROPOSAL_LIMIT:break
+        broad,narrow=sorted(broad),sorted(narrow)
+        rng.shuffle(broad);rng.shuffle(narrow)
+        # Interleave within- and cross-family designs so neither is a fallback.
+        pairs=[]
+        for i in range(max(len(broad),len(narrow))):
+            if i<len(broad):pairs.append(broad[i])
+            if i<len(narrow):pairs.append(narrow[i])
+        variants=[(a,b,op,d) for a in (True,False) for b in (True,False)
+                  for op in ("all","any") for d in DIRECTIONS]
+        orders=[]
+        for k,j in pairs:
+            order=variants[:]
+            rng.shuffle(order)
+            orders.append((k,j,order))
+        for i in range(len(variants)):
+            for k,j,order in orders:
+                a,b,op,direction=order[i]
+                candidates["synthesis"].append(rule(market,direction,[(k,a),(j,b)],op))
     positives=sorted([a for a in prior if a["stats"]["reason"]=="DISCOVERY_PROMISING" and not a.get("forward_failed")],
                      key=lambda a:-(a["stats"]["matched_stress_excess"] or 0))
     failing=[a for a in prior if a.get("forward_failed") or a["stats"]["reason"] in ("MISSED_EVENTS","FALSE_ALARMS","COST_OR_CONTROL_FAILURE")]
-    for a in (positives+prior)[:80]:
+    # Later successful and failed rules must also receive mutation opportunities.
+    # Keep an elite slice, then rotate the remaining parents with the run seed.
+    others=[a for a in prior if a not in positives[:20]]
+    rng.shuffle(others)
+    for a in positives[:20]+others[:60]:
         r=a["rule"]
         for k in rng.sample(features,min(6,len(features))):
             if k not in {x[0] for x in r["terms"]} and len(r["terms"])<MAX_TERMS:
-                candidates["exploit"].append(rule(market,r["direction"],r["terms"]+[[k,True]]))
-    for a in failing[-80:]:
+                candidates["exploit"].append(rule(market,r["direction"],r["terms"]+[[k,True]],r["operator"]))
+    rng.shuffle(failing)
+    for a in failing[:80]:
         r=a["rule"]
         for k in rng.sample(features,min(5,len(features))):
             if k not in {x[0] for x in r["terms"]} and len(r["terms"])<MAX_TERMS:
@@ -470,21 +519,25 @@ def proposals(market,specs,attempts,rows,seed,budget=MAX_EXPERIMENTS):
     for k in features:
         for direction in DIRECTIONS:
             candidates["reverse"].append(rule(market,direction,[(k,False)]))
-    allocated=[];selected=set()
+    allocated=[];selected=set();datasets={}
     def pick(lane,count):
         for r in candidates[lane]:
             if count<=0:return
             rid=rule_id(r);old=attempts.get(rid)
             if rid in selected:continue
-            scoped=rows_for_rule(rows,r)
-            if not scoped:continue
-            dataset=digest(sorted(x["id"]+":"+x["outcome"]["bars_sha"] for x in scoped))
-            if old and (old["dataset"]==dataset or (len(scoped)-old["stats"]["rows"]<max(30,math.ceil(.15*old["stats"]["rows"])) and max(x.get("anchor",0) for x in scoped)-old.get("latest_anchor",0)<30*DAY)):
+            scope=tuple(sorted(k for k,_ in r["terms"] if k in ASOF_ONLY or k.startswith(("e_","n_"))))
+            if scope not in datasets:
+                scoped=rows_for_rule(rows,r)
+                datasets[scope]=(digest(sorted(x["id"]+":"+x["outcome"]["bars_sha"] for x in scoped)),
+                                 len(scoped),max((x.get("anchor",0) for x in scoped),default=0))
+            dataset,count_rows,last_anchor=datasets[scope]
+            if not count_rows:continue
+            if old and (old["dataset"]==dataset or (count_rows-old["stats"]["rows"]<max(30,math.ceil(.15*old["stats"]["rows"])) and last_anchor-old.get("latest_anchor",0)<30*DAY)):
                 continue
             selected.add(rid);allocated.append((lane,rid,r,dataset));count-=1
-    for lane,weight in (("exploit",.4),("explore",.3),("missed",.2),("reverse",.1)):
+    for lane,weight in (("exploit",.30),("explore",.20),("synthesis",.25),("missed",.15),("reverse",.10)):
         pick(lane,int(budget*weight))
-    for lane in ("explore","missed","exploit","reverse"):
+    for lane in ("synthesis","explore","missed","exploit","reverse"):
         pick(lane,budget-len(allocated))
     return allocated
 

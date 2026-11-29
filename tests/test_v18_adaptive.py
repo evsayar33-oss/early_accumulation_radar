@@ -146,6 +146,26 @@ class Research(unittest.TestCase):
         self.assertEqual(len(p),4)
         memory={rid:{"rule":r,"dataset":data,"stats":{"rows":1,"reason":"INSUFFICIENT_EVIDENCE","matched_stress_excess":None}} for _,rid,r,data in p}
         self.assertEqual(a.proposals("CRYPTO",{},memory,[row],"seed"),[])
+    def test_direct_synthesis_without_prior_winners(self):
+        keys=["volume_high","quiet","compression","breakout","n_1","e_2"]
+        row={"id":"first","market":"CRYPTO","features":{k:True for k in keys},
+             "feature_catalog_keys":["n_1","e_2"],"outcome":{"bars_sha":"x","label":"UP"}}
+        specs={"n_1":{"family":"return_pct","frame":"15m"},"e_2":{"frame":"4h","rule":["rsi",14]}}
+        result=a.proposals("CRYPTO",specs,{},[row],"fixed",budget=36)
+        pairs=[r for lane,_,r,_ in result if lane=="synthesis"]
+        self.assertTrue(pairs)
+        self.assertTrue(all(len(r["terms"])==2 for r in pairs))
+        self.assertGreater(len({tuple(k for k,_ in r["terms"]) for r in pairs}),1)
+        self.assertLessEqual(len(result),36)
+        self.assertEqual(len(result),len({rid for _,rid,_,_ in result}))
+        self.assertEqual(result,a.proposals("CRYPTO",specs,{},[row],"fixed",budget=36))
+
+    def test_numeric_catalog_registration_respected(self):
+        rule=a.rule("CRYPTO","UP",[("n_1",True)])
+        self.assertEqual(a.rows_for_rule([{"features":{},"feature_catalog_keys":[]}],rule),[])
+        row={"features":{},"feature_catalog_keys":["n_1"]}
+        self.assertEqual(a.rows_for_rule([row],rule),[row])
+
     def test_mixed_underlying_ledger_quarantine_preserves_evidence(self):
         with tempfile.TemporaryDirectory() as d:
             state=Path(d)/"state"
