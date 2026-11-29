@@ -87,6 +87,8 @@ class Sources(unittest.TestCase):
         r=a.rule("CRYPTO","UP",[("volume_high",False)])
         self.assertIsNone(a.predicate({},r))
         self.assertTrue(a.predicate({"volume_high":False},r))
+    @unittest.skipUnless(importlib.util.find_spec("pandas") and importlib.util.find_spec("numpy"),
+                         "requires V18 numeric dependencies")
     def test_ordered_event_features_are_causal(self):
         b=bars(100)
         # A completed compressed precursor followed by a wide upper close.
