@@ -6,7 +6,7 @@ from pathlib import Path
 
 from research_v4 import v18_sources as s
 from research_v4 import v18_adaptive as a
-from research_v4.v18_notify import message
+from research_v4.v18_notify import message,digest_message
 
 EXT=all(importlib.util.find_spec(n) for n in ("pandas","numpy","eaverse","research","scipy"))
 T=1800000000000//s.BAR_MS*s.BAR_MS
@@ -89,6 +89,16 @@ class Sources(unittest.TestCase):
         self.assertTrue(a.predicate({"volume_high":False},r))
     def test_telegram_silent(self):
         self.assertIsNone(message({"schema":a.VERSION,"new_decisions":[{"status":"FORWARD_FAILED_OR_INSUFFICIENT"}],"new_shadows":[]}))
+    def test_weekly_digest_explains_actual_tests(self):
+        report={"new_test_summary":[{"lane":"reverse","reason":"FALSE_ALARMS","rows":321,"lift":1.1,
+                 "recall":.2,"fpr":.3,"stress_excess":-1,
+                 "rule":{"market":"CRYPTO","direction":"UP","terms":[["oi_rise",True],["funding_positive",False]],"operator":"all"}}],
+                "total_actual_tests":44,"test_lanes":{"reverse":1},"active_locks":[]}
+        msg=digest_message(report)
+        self.assertIn("Yeni benzersiz test: 1",msg)
+        self.assertIn("CRYPTO UP: oi_rise VE DEĞİL funding_positive",msg)
+        self.assertIn("FALSE_ALARMS",msg)
+        self.assertIsNone(digest_message({"new_test_summary":[],"active_locks":[]}))
 
 @unittest.skipUnless(EXT,"Dedicated V18 workflow installs and pins real Eaverse/Superlab")
 class Research(unittest.TestCase):

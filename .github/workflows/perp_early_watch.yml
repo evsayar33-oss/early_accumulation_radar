@@ -154,12 +154,8 @@ jobs:
           git -C "$ROOT" add observations/perp/snapshots.jsonl
           git -C "$ROOT" commit -m "research(v8): append real observed futures snapshot [skip ci]"
           git -C "$ROOT" push origin HEAD:refs/heads/research/v8-perp-forward
-      - name: Optional capped Telegram movement observations, never orders
-        continue-on-error: true
-        env:
-          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
-          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
-        run: python -m research_v4.perp_notify --report out/v8_perp/report.json
+      # V8 is a raw, post-move evidence collector. It must not compete with
+      # the adaptive V18 research channel or emit repetitive threshold alerts.
       - name: Report runner capacity
         if: always()
         continue-on-error: true
