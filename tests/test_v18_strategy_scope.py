@@ -1,0 +1,72 @@
+import itertools
+import unittest
+from research_v4 import v18_adaptive as a, v18_strategy_coverage as c, v18_strategy_forward as f
+from radar.ledger import digest
+
+DAY=a.DAY
+def row(i,symbol,flag,hit,market="CRYPTO",seen=None,kind="HISTORICAL_DISCOVERY"):
+    anchor=DAY*(i+1)
+    seen=anchor if seen is None else seen
+    return {"id":str(i)+":"+symbol,"symbol":symbol,"market":market,"venue":"okx",
+            "kind":kind,"anchor":anchor,"seen":seen,"liquidity":"MID","prior_move_pct":1.,
+            "features":{"volume_high":flag},"outcome":{"label":"UP" if hit else "NONE",
+            "gross_pct":15. if hit else 0.,"status":"COMPLETE_MARK_ONLY",
+            "entry":seen+1,"end":seen+3600000,"bars_sha":str(i)+":"+symbol}}
+
+class StrategyScope(unittest.TestCase):
+    def test_exact_catalog_no_symbol_and_no_duplicate_market_test(self):
+        rows=[row(0,"AAA",False,True),row(1,"BBB",False,True),
+              row(2,"CCC",True,False),row(3,"DDD",True,False)]
+        attempts={}
+        def record(lane,r,scoped,data):
+            return {"rule_id":a.rule_id(r),"rule":r,"lane":lane,"dataset":data,"stats":a.evaluate(scoped,r)}
+        # An already tested adaptive rule is the very same strategy ID.
+        r=c.plan("CRYPTO",["volume_high"],1,0)
+        attempts[a.rule_id(r)]=record("explore",r,rows,c.fingerprint(rows))
+        rec,new=c.scan("CRYPTO",rows,{},10,{},attempts,rows_for_rule=a.rows_for_rule,rule_id=a.rule_id,record_attempt=record)
+        self.assertEqual(rec["population_symbols"],4)
+        self.assertNotIn(a.rule_id(r),{x["rule_id"] for x in new})
+        self.assertEqual(set(r),{"market","direction","terms","operator"})
+        self.assertTrue(all("symbol" not in x["rule"] for x in new))
+        s=c.restore([{"observed_ms":10,"strategy_scan":[rec],"asset_scan":[{"ignored":True}]}])
+        self.assertEqual(set(s),{"CRYPTO"})
+        rec2,new2=c.scan("CRYPTO",rows,s,20,{},attempts,rows_for_rule=a.rows_for_rule,rule_id=a.rule_id,record_attempt=record)
+        self.assertTrue(all(not x["retry"] for x in rec2["receipts"]))
+        self.assertFalse({x["rule_id"] for x in new}&{x["rule_id"] for x in new2})
+        self.assertEqual(c.plan("CRYPTO",["volume_high","quiet"],1,0),r)
+
+    def test_deep_catalog_registers_all_observed_subset_sizes(self):
+        keys=[f"k{i}" for i in range(9)]
+        n=len(keys)
+        self.assertEqual(sum(c.count(n,k) for k in range(1,n+1)),4*(3**n-1-n))
+        self.assertEqual({c.subset(n,3,r) for r in range(c.count(n,3)//32)},set(itertools.combinations(range(n),3)))
+        self.assertEqual(len(c.plan("US",keys,9,c.count(n,9)-1)["terms"]),9)
+        self.assertIn((7,0),list(c.new_ranks(c.empty(),keys)))
+
+    def test_thin_forward_requires_early_detection_on_multiple_assets(self):
+        r=a.rule("CRYPTO","UP",[("volume_high",False)])
+        rows=[row(0,"AAA",False,True),row(1,"BBB",False,True),row(2,"CCC",True,False),row(3,"DDD",True,False)]
+        stats=a.evaluate(rows,r)
+        self.assertEqual(stats["reason"],"INSUFFICIENT_EVIDENCE")
+        self.assertTrue(f.qualifies(stats))
+        self.assertFalse(f.qualifies(a.evaluate([{**x,"symbol":"AAA"} for x in rows],r)))
+        self.assertFalse(f.qualifies(a.evaluate([{**x,"prior_move_pct":8.} for x in rows],r)))
+        attempt={"rule_id":a.rule_id(r),"rule":r,"stats":stats,"dataset":c.fingerprint(rows),"cohort":"test"}
+        t=10*DAY
+        new,done,active=f.run([], [attempt], {}, {}, {},t,evaluate=a.evaluate,rows_for_rule=a.rows_for_rule,
+                              validate=lambda *args,**kwargs: self.fail("no early independent validation"),n_trials=1)
+        self.assertEqual(len(new),1);self.assertEqual(len(active),1);self.assertFalse(done)
+        before=row(4,"OLD",False,True,seen=t,kind="FIRST_SEEN")
+        after1=row(5,"AAA",False,True,seen=t+1,kind="FIRST_SEEN")
+        after2={**row(6,"BBB",False,True,seen=t+2,kind="FIRST_SEEN"),"venue":"binance"}
+        historic=row(7,"HIST",False,True,seen=t+3)
+        other=row(8,"FOREIGN",False,True,market="US",seen=t+4,kind="FIRST_SEEN")
+        inputs=[before,after1,after2,historic,other]
+        obs={x["id"]:x for x in inputs};out={x["id"]:x["outcome"] for x in inputs}
+        received=[{"strategy_forward_new":new}]
+        fresh,done,active2=f.run(received,[attempt],{},obs,out,t+2*DAY,evaluate=a.evaluate,rows_for_rule=a.rows_for_rule,
+                                validate=lambda *args,**kwargs:self.fail("no early validation"),n_trials=1)
+        self.assertFalse(fresh);self.assertFalse(done)
+        self.assertEqual(active2[0]["stats"]["transfer"]["population_symbols"],2)
+        self.assertEqual(active2[0]["eligible_population"],2)
+        self.assertFalse(active2[0]["paper_approved"])

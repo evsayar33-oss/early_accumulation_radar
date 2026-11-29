@@ -1,4 +1,6 @@
-"""Per-symbol deterministic discovery catalog, separate from market-wide locks.
+"""LEGACY ARCHIVE ONLY: not called by current V18 strategy research.
+
+Per-symbol deterministic discovery catalog, separate from market-wide locks.
 
 Append-only feature ranks survive later catalog growth (colex subsets). The
 same asset/rule identity is never re-tested on the identical evidence. A

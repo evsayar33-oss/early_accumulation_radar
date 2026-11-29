@@ -39,3 +39,26 @@ Araştırma kodu `quant_superlab` kaynak commit'ine pinli:
 `b5ca02a12d58730ac29b84badef8601b898540fe`. Diğer repo API'larına veya özel kaynaklara yazma yetkisi yoktur.
 `Actions > Native data-first strategy research (NO ORDERS)` üzerinden
 `workflow_dispatch` ile manuel başlatılabilir; günlük cron best effort.
+
+## V18 strategy-first scope
+
+EAR discovers transferable early-event **rules**, not symbol-specific
+investment strategies. A V18 rule identity includes only the market, event
+direction, feature conditions and their operator. BIST, US and crypto are
+kept as distinct evidence populations because their horizons, thresholds
+and sources differ. Within each market all eligible assets contribute
+evidence to the same strategy, and cross-asset early correct detections
+and equal-symbol-weighted stress results are reported in addition to
+existing precision, recall and false-alert metrics.
+
+The exact strategy catalogue has a single durable rank frontier per
+market and shares identities and evidence fingerprints with the adaptive
+research lane. Asset-specific scan/watch records from earlier revisions
+are retained read-only in the hash-chained history, no longer advanced,
+and cannot trigger alerts, priority allocations or PAPER approval.
+Promising but thin **strategy** evidence enters a frozen market-wide
+first-seen prospective watch, never a symbol-specific watch. Unavailable
+evidence stays unresolved; genuine failure is retained. Existing
+registered market-wide locks/holds and Telegram authorization rules
+remain unchanged. New locks additionally check early detection across
+multiple assets; the independent Superlab screen remains mandatory.

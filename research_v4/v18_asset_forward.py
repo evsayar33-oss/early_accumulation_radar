@@ -1,4 +1,6 @@
-"""Per-symbol prospective watches; no new acceptance gate or real orders."""
+"""LEGACY ARCHIVE ONLY: not called by current V18 strategy research.
+
+Per-symbol prospective watches; no new acceptance gate or real orders."""
 from collections import defaultdict
 from research_v4 import v18_asset_coverage as coverage
 from radar.ledger import digest
