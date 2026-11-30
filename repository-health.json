@@ -1,59 +1,18 @@
 {
   "repository": "evsayar33-oss/early_accumulation_radar",
-  "observed_at": "2026-11-29T15:30:44.775496+00:00",
+  "observed_at": "2026-11-30T19:08:04.141694+00:00",
   "metrics": {
-    "repository_bytes": 26113024,
+    "repository_bytes": 76096512,
     "cache_bytes": 0,
-    "artifact_bytes": 95858305,
-    "artifact_count": 636,
+    "artifact_bytes": 100365289,
+    "artifact_count": 695,
     "release_count": 10,
     "release_asset_bytes": 41560
   },
   "alerts": [],
   "errors": [],
   "repaired": [],
-  "archives": [
-    {
-      "id": 14249941302,
-      "tag": "evidence-archive-28499882"
-    },
-    {
-      "id": 14249148485,
-      "tag": "evidence-archive-28498296"
-    },
-    {
-      "id": 14249403394,
-      "tag": "evidence-archive-28498806"
-    },
-    {
-      "id": 14249178719,
-      "tag": "evidence-archive-28498357"
-    },
-    {
-      "id": 14250105957,
-      "tag": "evidence-archive-28500211"
-    },
-    {
-      "id": 14248934631,
-      "tag": "evidence-archive-28497869"
-    },
-    {
-      "id": 14250260929,
-      "tag": "evidence-archive-28500521"
-    },
-    {
-      "id": 14251195579,
-      "tag": "evidence-archive-28502391"
-    },
-    {
-      "id": 14252483772,
-      "tag": "evidence-archive-28504967"
-    },
-    {
-      "id": 14254631868,
-      "tag": "evidence-archive-28509263"
-    }
-  ],
+  "archives": [],
   "billing_quota": "unknown: account billing permission required",
   "archive_candidates": 0,
   "archive_pending": 0,
