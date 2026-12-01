@@ -72,6 +72,25 @@ class ForwardUniverse(unittest.TestCase):
             self.assertEqual(s.read_forward_priority(p,T),['COIN15USDT'])
             self.assertEqual(s.read_forward_priority(p,T+3*u.HOUR),[])
             self.assertEqual(s.read_forward_priority(p,T-1),[])
+    def test_spot_native_identity_and_classification(self):
+        m={'symbol':'ABCUSDT','category':'SPOT','status':'online','symbolType':'crypto','instrumentType':'crypto','baseCoin':'ABC','quoteCoin':'USDT'}
+        t={'symbol':'ABCUSDT','category':'SPOT','ts':str(T),'lastPrice':'1','turnover24h':'20','price24hPcnt':'0.02'}
+        info={'code':'00000','data':[m,{**m,'symbol':'BADUSDT','baseCoin':'BAD','symbolType':'stock'}]}
+        ticks={'code':'00000','data':[t,{**t,'symbol':'BADUSDT'}]}
+        r,n=u.spot_venue('bitget_spot',lambda url:info if 'instruments?' in url else ticks,lambda:T)
+        self.assertEqual(n,1);a=next(iter(r.values()))
+        self.assertEqual(a['class'],'CRYPTO_SPOT');self.assertEqual(a['d'],2.)
+        self.assertNotEqual(a['id'],rec(venue='bitget',sym='ABCUSDT',cls='CRYPTO')['id'])
+        stale,_=u.spot_venue('bitget_spot',lambda url:info if 'instruments?' in url else ticks,lambda:T+u.FRESH+1)
+        self.assertFalse(stale)
+        g={'id':'AAPLX_USDT','base':'AAPLX','quote':'USDT','trade_status':'tradable','type':'normal','st_tag':False}
+        v={'currency_pair':'AAPLX_USDT','last':'1','quote_volume':'20'}
+        rows,n=u.spot_venue('gate_spot',lambda url:[g] if url.endswith('currency_pairs') else [v],lambda:T)
+        self.assertEqual(n,1);self.assertEqual(next(iter(rows.values()))['class'],'SPOT_TOKEN_UNCLASSIFIED')
+        _,report,_=u.settle_and_observe(empty(),{**r,**rows},{},T)
+        self.assertEqual(report['observed_spot_tokens'],2)
+        self.assertFalse(report['paper_approved']);self.assertFalse(report['deep_research_priority'])
+
     def test_outage_and_clock(self):
         state,_,_=u.settle_and_observe(empty(),mapping(rec()),{},T)
         with self.assertRaisesRegex(ValueError,'CLOCK'):u.settle_and_observe(state,{}, {},T)

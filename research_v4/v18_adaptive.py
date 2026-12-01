@@ -19,6 +19,7 @@ from radar.ledger import canonical, digest, read_verify
 import base64
 import zlib
 from research_v4 import v18_sources as source
+from research_v4 import v18_archive
 from research_v4 import v18_strategy_coverage as strategy_coverage
 from research_v4 import v18_strategy_forward as strategy_forward
 from research_v4.multimarket_exploratory import COST
@@ -318,6 +319,7 @@ def read_state(path):
     if not root.exists():return []
     files=sorted(root.glob("ledger-*.jsonl"))
     if sum(f.stat().st_size for f in files)>MAX_COMPRESSED_STATE:raise ValueError("V18_STATE_CAPACITY_ARCHIVE_REQUIRED")
+    files=v18_archive.combined_files(root)
     result=[];prev="GENESIS";last=0;fragments=[];fragment_id=None;fragment_total=0;fragment_clock=None
     for index,file in enumerate(files):
         if file.name!=f"ledger-{index:06d}.jsonl":raise ValueError("V18_MISSING_SHARD")
@@ -380,7 +382,7 @@ def append_batch(path, prior, batch):
     files=sorted(root.glob("ledger-*.jsonl"));sizes={f:f.stat().st_size for f in files}
     if sum(sizes.values())+sum(len(line) for _,line in records)>MAX_COMPRESSED_STATE:
         raise ValueError("V18_STATE_CAPACITY_ARCHIVE_REQUIRED")
-    original=dict(sizes);index=len(files)-1 if files else 0
+    original=dict(sizes);index=int(files[-1].stem.split("-")[-1]) if files else len(v18_archive.manifest(root))
     try:
         for record,line in records:
             current=root/f"ledger-{index:06d}.jsonl"
@@ -663,8 +665,11 @@ def run(state,panels,settle,asof,metadata,macro,specs_by_market,cursor=None,allo
         if r["kind"]!="FIRST_SEEN" or i in outcomes:continue
         if r["seen"]>=asof:continue
         bars=settle.get((r["market"],r["symbol"],r["venue"]),[])
-        o=outcome(bars,r["market"],r["seen"],now=asof)
-        expiry=3*DAY if r["market"]=="CRYPTO" else 30*DAY
+        # Do not censor a retryable transport gap as an economic outcome.
+        # Wait for the exact native window; an expired missing window is explicit.
+        o=(outcome(bars,r["market"],r["seen"],now=asof)
+           if r["market"]!="CRYPTO" or source.exact_outcome_window(bars,r["seen"]) else None)
+        expiry=7*DAY if r["market"]=="CRYPTO" else 30*DAY
         if o is None and asof-r["seen"]>expiry:o={"status":"CENSORED_NO_SOURCE_OUTCOME"}
         if o:
             outcomes[i]=o;new_out.append({"id":i,"outcome":o})

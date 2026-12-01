@@ -17,6 +17,7 @@ import zlib
 from datetime import datetime, timezone
 from pathlib import Path
 from urllib.request import Request, urlopen
+from urllib.error import HTTPError, URLError
 
 from radar.ledger import canonical, digest, read_verify
 
@@ -38,15 +39,28 @@ OKX_NAME=re.compile(r"^([A-Z0-9]{2,25})-USDT-SWAP$")
 def public_json(url):
     request=Request(url,headers={"Accept":"application/json",
         "User-Agent":"early-accumulation-v8-perp-research/1.0"})
-    try:
-        with urlopen(request,timeout=15) as response:
-            if response.status!=200:raise ValueError("SOURCE_STATUS_NOT_200")
-            payload=response.read(9000000+1)
-            if len(payload)>9000000:raise ValueError("SOURCE_OVERSIZED")
-            return json.loads(payload)
-    except Exception as exc:
-        # Never echo URLs or untrusted raw provider exception strings.
-        raise RuntimeError("SOURCE_UNAVAILABLE_"+type(exc).__name__) from None
+    for attempt in range(2):
+        try:
+            with urlopen(request,timeout=15) as response:
+                if response.status!=200:raise ValueError("SOURCE_STATUS_NOT_200")
+                payload=response.read(9000000+1)
+                if len(payload)>9000000:raise ValueError("SOURCE_OVERSIZED")
+                return json.loads(payload)
+        except HTTPError as exc:
+            delay=exc.headers.get("Retry-After","") if exc.headers else ""
+            if (not attempt and exc.code in (408,429,500,502,503,504)
+                    and (not delay or (delay.isdigit() and int(delay)<=3))):
+                time.sleep(max(1,int(delay or 0)))
+                continue
+            raise RuntimeError("SOURCE_UNAVAILABLE_HTTPError") from None
+        except (URLError,TimeoutError,ConnectionError) as exc:
+            if not attempt:
+                time.sleep(1)
+                continue
+            raise RuntimeError("SOURCE_UNAVAILABLE_"+type(exc).__name__) from None
+        except Exception as exc:
+            # Never echo URLs or untrusted raw provider exception strings.
+            raise RuntimeError("SOURCE_UNAVAILABLE_"+type(exc).__name__) from None
 
 def number(v):
     if isinstance(v,bool) or v is None:raise ValueError("INVALID_NUMBER")

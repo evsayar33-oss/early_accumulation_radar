@@ -1,4 +1,4 @@
-"""V18 broad forward-only perpetual survey; never an order or OHLC backtest.
+"""V18 broad forward-only perpetual and spot survey; never an order or OHLC backtest.
 
 Observe native venue-qualified contracts in bulk. A real subsequent quote can
 settle a 4h endpoint study (not the intraperiod high/low or an executable fill).
@@ -27,13 +27,17 @@ HOUR = 3600000
 HORIZON = 4 * HOUR
 TOLERANCE = 45 * 60000
 FRESH = 5 * 60000
-MAX_CONTRACTS = 12000  # fail closed on oversized or unexpected source schema
+MAX_CONTRACTS = 20000  # fail closed on oversized or unexpected source schema
 GATE = 'https://api.gateio.ws/api/v4/futures/usdt/'
 BINGX = 'https://open-api.bingx.com/openApi/swap/v2/quote/'
 BYBIT = 'https://api.bybit.com/v5/market/'
+BITGET_SPOT = 'https://api.bitget.com/api/v3/market/'
+GATE_SPOT = 'https://api.gateio.ws/api/v4/spot/'
+SPOT_QUOTES = {'USD','USDT','USDC'}
+SPOT_STABLE = {'USDT','USDC','DAI','FDUSD','TUSD','PYUSD','USDP','USDE','USD1','USDS','EURC'}
 SAFE = re.compile(r'^[A-Z0-9][A-Z0-9_-]{0,48}$')
 CLASSES = {'1':'CRYPTO','3':'STOCK','4':'COMMODITY','5':'FX','6':'BOND'}
-THRESHOLDS = {'CRYPTO':12.,'STOCK':3.,'COMMODITY':2.,'INDEX':1.5,'FX':.75,'BOND':1.,'ETF':2.5}
+THRESHOLDS = {'CRYPTO':12.,'CRYPTO_SPOT':12.,'SPOT_TOKEN_UNCLASSIFIED':12.,'STOCK':3.,'COMMODITY':2.,'INDEX':1.5,'FX':.75,'BOND':1.,'ETF':2.5}
 GATE_CLASSES = {'stocks':'STOCK','indices':'INDEX','metals':'COMMODITY',
                 'commodities':'COMMODITY','forex':'FX','crypto':'CRYPTO'}
 BYBIT_CLASSES = {'stock':'STOCK','commodity':'COMMODITY','forex':'FX','ETF':'ETF',
@@ -178,9 +182,55 @@ def bybit_venue(get,clock):
     return result,len(active)
 
 
+def spot_venue(venue,get,clock):
+    """Native cash-token listings; no perps/spot equivalence or leverage fields."""
+    if venue=='bitget_spot':
+        info=get(BITGET_SPOT+'instruments?category=SPOT');ticks=get(BITGET_SPOT+'tickers?category=SPOT');seen=clock()
+        if info.get('code')!='00000' or ticks.get('code')!='00000':raise ValueError('BITGET_SPOT_SCHEMA')
+        active={m['symbol']:m for m in info['data'] if m.get('category')=='SPOT'
+                and m.get('status')=='online' and m.get('symbolType')=='crypto'
+                and m.get('instrumentType','crypto')=='crypto' and m.get('quoteCoin') in SPOT_QUOTES
+                and m.get('baseCoin') not in SPOT_STABLE
+                and m.get('symbol')==m.get('baseCoin','')+m.get('quoteCoin','')}
+        result={}
+        for t in ticks['data']:
+            m=active.get(t.get('symbol'));stamp=timestamp(t.get('ts'))
+            if not m or t.get('category')!='SPOT' or stamp is None:continue
+            price=finite(t.get('lastPrice'));change=finite(t.get('price24hPcnt'))
+            if price is None or price<=0:continue
+            vals={'p':price,'q':t.get('turnover24h'),'d':change*100 if change is not None else None,
+                  **optional_microstructure(t,price,bid_key='bid1Price',ask_key='ask1Price',high_key='highPrice24h',low_key='lowPrice24h')}
+            ident={'market_type':'SPOT','base':m.get('baseCoin'),'quote':m.get('quoteCoin'),'listing_ms':m.get('launchTime') or m.get('openTime'),'classification':m.get('symbolType')}
+            r=record(venue,m['symbol'],m['symbol'],'CRYPTO_SPOT',ident,vals,seen,stamp)
+            if r:result[r['id']]=r
+        return result,len(active)
+    if venue!='gate_spot':raise ValueError('SPOT_VENUE')
+    info=get(GATE_SPOT+'currency_pairs');ticks=get(GATE_SPOT+'tickers');seen=clock()
+    if not isinstance(info,list) or not isinstance(ticks,list):raise ValueError('GATE_SPOT_SCHEMA')
+    active={m['id']:m for m in info if m.get('trade_status')=='tradable' and m.get('type')=='normal'
+            and not m.get('st_tag') and m.get('quote') in SPOT_QUOTES and m.get('base') not in SPOT_STABLE
+            and m.get('id')==m.get('base','')+'_'+m.get('quote','')}
+    result={}
+    for t in ticks:
+        m=active.get(t.get('currency_pair'))
+        if not m:continue
+        price=finite(t.get('last'))
+        if price is None or price<=0:continue
+        vals={'p':price,'q':t.get('quote_volume'),'d':t.get('change_percentage'),
+              **optional_microstructure(t,price,bid_key='highest_bid',ask_key='lowest_ask',high_key='high_24h',low_key='low_24h')}
+        ident={'market_type':'SPOT','base':m.get('base'),'quote':m.get('quote'),'listing_s':m.get('buy_start') or m.get('sell_start')}
+        # Gate does not establish the underlying asset class. Record a token,
+        # not a crypto or equity alias, and never feed it into perp discovery.
+        r=record(venue,m['id'],m['id'],'SPOT_TOKEN_UNCLASSIFIED',ident,vals,seen)
+        if r:result[r['id']]=r
+    return result,len(active)
+
+
 def collect(get=public_json,clock=now_ms):
     functions={v:lambda get,clock,v=v:legacy_venue(v,get,clock) for v in ('okx','bitget','binance')}
-    functions.update(gate=gate_venue,bingx=bingx_venue,bybit=bybit_venue)
+    functions.update(gate=gate_venue,bingx=bingx_venue,bybit=bybit_venue,
+                     bitget_spot=lambda g,c:spot_venue("bitget_spot",g,c),
+                     gate_spot=lambda g,c:spot_venue("gate_spot",g,c))
     def one(item):
         v,fn=item
         try:
@@ -290,6 +340,7 @@ def settle_and_observe(old, current, sources, asof):
             'sources':sources,'coverage_totals':coverage,'cumulative_by_venue_class':metrics,'deep_research_priority':priorities[:128],
             'event_thresholds_pct':{**THRESHOLDS,'OTHER_OR_UNCLASSIFIED':12.},
             'history_required':False,'study':'SAME_CONTRACT_4H_ENDPOINT_MARK_NOT_OHLC_OR_FILL',
+            'observed_spot_tokens':sum(x['class'] in ('CRYPTO_SPOT','SPOT_TOKEN_UNCLASSIFIED') for x in current.values()),
             'state_sha256':state['sha256'],'previous_state_sha256':state['previous_sha'],
             'trade_authorized':False,'paper_approved':False,'official_gate':'NOT_RUN'}
     return state,report,outcomes
