@@ -22,3 +22,27 @@ class Continuity(unittest.TestCase):
         self.assertEqual(new[0]["previous_epoch"],first[0]["id"])
         self.assertNotEqual(new[0]["id"],first[0]["id"])
         f.restore(old+[{"strategy_forward_new":new}])
+
+    def test_large_batch_is_losslessly_fragmented_and_fail_closed(self):
+        import random,tempfile
+        from pathlib import Path
+        from unittest.mock import patch
+        from research_v4 import v18_adaptive as a
+        with tempfile.TemporaryDirectory() as d,patch.object(a,'MAX_SHARD_BYTES',1024),patch.object(a,'MAX_COMPRESSED_STATE',100000):
+            root=Path(d)/'state'
+            base={'schema':a.VERSION,'observed_ms':100,'cursor':0,'observations':[],'settlements':[],'attempts':[],'locks':[],'decisions':[]}
+            a.append_batch(root,[],base)
+            old=a.read_state(root);rng=random.Random(42)
+            large={**base,'observed_ms':101,'strategy_forward_new':[{'payload':rng.randbytes(400).hex()} for _ in range(20)]}
+            last=a.append_batch(root,old,large)
+            replay=a.read_state(root)
+            self.assertEqual(len(replay),2)
+            self.assertEqual(replay[-1]['strategy_forward_new'],large['strategy_forward_new'])
+            self.assertEqual(replay[-1]['sha256'],last['sha256'])
+            self.assertTrue(all(f.stat().st_size<=1024 for f in root.glob('ledger-*.jsonl')))
+            a.append_batch(root,replay,{**base,'observed_ms':102})
+            self.assertEqual(len(a.read_state(root)),3)
+            # A missing fragment is corruption, never a partial success.
+            files=sorted(root.glob('ledger-*.jsonl'));files[1].unlink()
+            with self.assertRaisesRegex(ValueError,'SHARD|HASH_CHAIN|FRAGMENT'):
+                a.read_state(root)

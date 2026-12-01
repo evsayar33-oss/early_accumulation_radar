@@ -318,37 +318,84 @@ def read_state(path):
     if not root.exists():return []
     files=sorted(root.glob("ledger-*.jsonl"))
     if sum(f.stat().st_size for f in files)>MAX_COMPRESSED_STATE:raise ValueError("V18_STATE_CAPACITY_ARCHIVE_REQUIRED")
-    result=[];prev="GENESIS";last=0
+    result=[];prev="GENESIS";last=0;fragments=[];fragment_id=None;fragment_total=0;fragment_clock=None
     for index,file in enumerate(files):
         if file.name!=f"ledger-{index:06d}.jsonl":raise ValueError("V18_MISSING_SHARD")
         for line in file.read_text(encoding="utf8").splitlines():
             r=json.loads(line);h=r.pop("sha256")
             if r["prev_sha256"]!=prev or digest(r)!=h or r["scan_utc_ms"]<=last:
                 raise ValueError("V18_LEDGER_HASH_CHAIN_CORRUPT")
-            raw=zlib.decompress(base64.b64decode(r["compressed"],validate=True))
+            prev=h;last=r["scan_utc_ms"]
+            part=r.get("fragment")
+            if part is not None:
+                if not fragments:
+                    fragment_id=part["id"];fragment_total=part["total"];fragment_clock=r["observed_ms"]
+                if (part["id"]!=fragment_id or part["total"]!=fragment_total or fragment_total<2
+                    or part["index"]!=len(fragments) or r["observed_ms"]!=fragment_clock):
+                    raise ValueError("V18_LEDGER_FRAGMENT_SEQUENCE")
+                fragments.append(r["compressed"])
+                if len(fragments)<fragment_total:continue
+                payload="".join(fragments)
+                if digest(payload)!=fragment_id:raise ValueError("V18_LEDGER_FRAGMENT_HASH")
+                fragments=[];fragment_id=None;fragment_total=0;fragment_clock=None
+            else:
+                if fragments:raise ValueError("V18_LEDGER_INCOMPLETE_FRAGMENT")
+                payload=r["compressed"]
+            raw=zlib.decompress(base64.b64decode(payload,validate=True))
             b=json.loads(raw)
             if b["observed_ms"]!=r["observed_ms"]:raise ValueError("V18_LEDGER_CLOCK")
             result.append({**b,"scan_utc_ms":r["scan_utc_ms"],"sha256":h})
-            prev=h;last=r["scan_utc_ms"]
+    if fragments:raise ValueError("V18_LEDGER_INCOMPLETE_FRAGMENT")
     if root.exists() and not result:raise ValueError("V18_EXISTING_STATE_EMPTY")
     return result
 
 def append_batch(path, prior, batch):
+    """Append one logical batch as one or more hash-linked physical records.
+
+    Oversized coverage batches cannot be dropped. Preflight every shard and
+    total bytes, preserving prior bytes, ordering and the logical restore API.
+    """
     root=Path(path);root.mkdir(parents=True,exist_ok=True)
     stamp=max(batch["observed_ms"],prior[-1]["scan_utc_ms"]+1 if prior else 1)
-    record={"observed_ms":batch["observed_ms"],"scan_utc_ms":stamp,
-            "prev_sha256":prior[-1]["sha256"] if prior else "GENESIS",
-            "compressed":base64.b64encode(zlib.compress(canonical(batch).encode(),9)).decode()}
-    record["sha256"]=digest(record)
-    files=sorted(root.glob("ledger-*.jsonl"))
-    line=canonical(record)+"\n"
-    current=files[-1] if files else root/"ledger-000000.jsonl"
-    if current.exists() and current.stat().st_size+len(line.encode())>MAX_SHARD_BYTES:
-        current=root/f"ledger-{len(files):06d}.jsonl"
-    if sum(f.stat().st_size for f in files)+len(line.encode())>MAX_COMPRESSED_STATE:raise ValueError("V18_STATE_CAPACITY_ARCHIVE_REQUIRED")
-    if len(line.encode())>MAX_SHARD_BYTES:raise ValueError("V18_BATCH_CAPACITY")
-    with current.open("a",encoding="utf8") as f:f.write(line)
-    if read_state(root)[-1]["sha256"]!=record["sha256"]:raise ValueError("V18_LEDGER_NOT_VERIFIED")
+    prev=prior[-1]["sha256"] if prior else "GENESIS"
+    encoded=base64.b64encode(zlib.compress(canonical(batch).encode(),9)).decode()
+    def make(payload,clock,parent,part=None):
+        record={"observed_ms":batch["observed_ms"],"scan_utc_ms":clock,"prev_sha256":parent,"compressed":payload}
+        if part is not None:record["fragment"]=part
+        record["sha256"]=digest(record)
+        return record,(canonical(record)+"\n").encode()
+    record,line=make(encoded,stamp,prev)
+    records=[(record,line)]
+    if len(line)>MAX_SHARD_BYTES:
+        logical_id=digest(encoded)
+        # Reserve header space, including hashes, clock and fragment index.
+        chunk=MAX_SHARD_BYTES-512
+        if chunk<=0:raise ValueError("V18_SHARD_HEADER_CAPACITY")
+        pieces=[encoded[i:i+chunk] for i in range(0,len(encoded),chunk)]
+        records=[]
+        for i,piece in enumerate(pieces):
+            record,line=make(piece,stamp+i,prev,{"id":logical_id,"index":i,"total":len(pieces)})
+            if len(line)>MAX_SHARD_BYTES:raise ValueError("V18_SHARD_HEADER_CAPACITY")
+            records.append((record,line));prev=record["sha256"]
+    files=sorted(root.glob("ledger-*.jsonl"));sizes={f:f.stat().st_size for f in files}
+    if sum(sizes.values())+sum(len(line) for _,line in records)>MAX_COMPRESSED_STATE:
+        raise ValueError("V18_STATE_CAPACITY_ARCHIVE_REQUIRED")
+    original=dict(sizes);index=len(files)-1 if files else 0
+    try:
+        for record,line in records:
+            current=root/f"ledger-{index:06d}.jsonl"
+            if sizes.get(current,0)+len(line)>MAX_SHARD_BYTES:
+                index+=1;current=root/f"ledger-{index:06d}.jsonl"
+            with current.open("ab") as f:f.write(line)
+            sizes[current]=sizes.get(current,0)+len(line)
+        if read_state(root)[-1]["sha256"]!=record["sha256"]:raise ValueError("V18_LEDGER_NOT_VERIFIED")
+    except Exception:
+        # A failed local append must not leave a partial logical batch.
+        for file in root.glob("ledger-*.jsonl"):
+            if file not in original:file.unlink()
+            elif file.stat().st_size!=original[file]:
+                with file.open("r+b") as f:f.truncate(original[file])
+        raise
     return record
 
 def restore(batches):

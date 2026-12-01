@@ -59,3 +59,5 @@ gerçek emir veya resmi ACCEPT oluşturmaz.
 - `strategy_forward`: ölçülmüş stratejiler ve sırada planlanan tanımlı kombinasyonlar için bağımsız ileri kayıt. Tarihsel başarı veya minimum geçmiş işlem sayısı artık giriş kapısı değildir.
 - Yetersiz 180 günlük dönem mühürlenir, sonraki çalışmada farklı kimlikli ve örtüşmeyen yeni dönem başlar. İlk dönem değiştirilmez. `previous_epoch` bağlantısı denetlenebilir.
 - Piyasa çapında strateji (varlık başına sinyal gözlemi) ve PAPER/LIVE onayı ayrı tutulur; sonuçlar araştırma kanıtıdır.
+
+- Büyük V18 tarama kayıtları 8 MiB dosya parçalarına kayıpsız ayrılır. Parça zinciri ve mantıksal kayıt özeti doğrulanır; eksik veya değiştirilmiş parça bütün taramayı geçersiz kılar. Toplam depo kapasitesi için arşiv koruması devam eder.
