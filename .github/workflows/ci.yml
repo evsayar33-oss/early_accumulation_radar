@@ -2,7 +2,7 @@ name: CI offline unit tests
 on:
   pull_request:
   push:
-    branches: [main]
+    branches: [main, fix/research-coverage-continuity-20261201]
 permissions:
   contents: read
 jobs:

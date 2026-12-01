@@ -52,3 +52,10 @@ göstergeleri, Quant Superlab bağımsız doğrulaması ve tarihli Global Capita
 Radar bağlamı kullanılır. Mevcut PAPER ve arşivlere dokunulmaz. Yeni
 araştırma dalı `research/v18-adaptive-evidence` yalnız kanıtlar içindir;
 gerçek emir veya resmi ACCEPT oluşturmaz.
+
+## Araştırma Kapsamı ve Kontrol Alanı
+
+- V18 `strategy_exact_coverage`: kaynak tanımı bulunan özellikler, boole değeri yoksa da katalogda yer alır; `BLOCKED_EVIDENCE` sıraları korunur. Henüz hiçbir kaynak tanımı olmayan özelliklerin veri açığı ayrıca raporlanır.
+- `strategy_forward`: ölçülmüş stratejiler ve sırada planlanan tanımlı kombinasyonlar için bağımsız ileri kayıt. Tarihsel başarı veya minimum geçmiş işlem sayısı artık giriş kapısı değildir.
+- Yetersiz 180 günlük dönem mühürlenir, sonraki çalışmada farklı kimlikli ve örtüşmeyen yeni dönem başlar. İlk dönem değiştirilmez. `previous_epoch` bağlantısı denetlenebilir.
+- Piyasa çapında strateji (varlık başına sinyal gözlemi) ve PAPER/LIVE onayı ayrı tutulur; sonuçlar araştırma kanıtıdır.
