@@ -134,6 +134,38 @@ def read_forward_priority(path, asof):
             if re.fullmatch(r"[A-Z0-9]{2,25}USDT",r["symbol"]) and 0<=asof-int(r["seen"])<=2*3600000))[:128]
     except (ValueError,TypeError,KeyError,OSError):return []
 
+def exact_outcome_window(rows, seen):
+    """The actual next 16 closed native 15m candles, never a delayed proxy."""
+    start=(seen//BAR_MS+1)*BAR_MS
+    stamps={r["start"] for r in rows}
+    return all(start+i*BAR_MS in stamps for i in range(16))
+
+
+def recover_pending_windows(data, pending, requested, asof, get, errors, budget):
+    from research_v4.v18_v8_recovery import native_range
+    recovered=0;attempted=0
+    for r in sorted(pending,key=lambda r:r["seen"]):
+        pair=(r["symbol"],r["venue"])
+        if r["market"]!="CRYPTO" or pair not in requested or asof-r["seen"]>7*86400000:continue
+        if exact_outcome_window(data.get(pair,[]),r["seen"]):continue
+        if (r["seen"]//BAR_MS+17)*BAR_MS>asof:continue
+        if attempted>=budget:break
+        attempted+=1
+        try:
+            rows=native_range(*pair,r["seen"],asof,get)
+            if not exact_outcome_window(rows,r["seen"]):raise ValueError("INCOMPLETE_NATIVE_OUTCOME_WINDOW")
+            combined={b["start"]:b for b in data.get(pair,[])}
+            for b in rows:
+                if b["start"] in combined and combined[b["start"]]!=b:
+                    raise ValueError("NATIVE_OUTCOME_REVISION_CONFLICT")
+                combined[b["start"]]=b
+            data[pair]=sorted(combined.values(),key=lambda b:b["start"])
+            recovered+=1
+        except (ValueError,RuntimeError,KeyError,TypeError,IndexError,OSError) as exc:
+            errors["outcome:"+r["id"]]=str(exc) if isinstance(exc,ValueError) else type(exc).__name__
+    return {"targeted_requests":attempted,"recovered_windows":recovered}
+
+
 def collect_crypto(previous, pending, *, asof, cursor, limit=MAX_SYMBOLS, get=public_json, priority=(), preferred_venues=None):
     """Pending symbols have priority for settlement; new symbols rotate independently.
     Use an archived universe only for settlement if current discovery fails.
@@ -205,10 +237,11 @@ def collect_crypto(previous, pending, *, asof, cursor, limit=MAX_SYMBOLS, get=pu
             continue
         new_panels[("CRYPTO",s,venue)]={"bars":rows,"corroboration":corroboration,"asof_microstructure":assets[s][venue],"cohort":COHORT,
              "underlying_metadata":assets[s][venue]["underlying_metadata"]}
+    recovery=recover_pending_windows(data,pending,set(req),asof,get,errors,min(limit,24))
     settle={("CRYPTO",s,v):b for (s,v),b in data.items()}
     return new_panels,settle,next_cursor,{"universe_status":universe_status,"universe_size":raw_size,"verified_crypto_universe":len(assets),
         "excluded_underlyings":excluded,"cohort":COHORT,
-        "selected":len(symbols),"priority_selected":sum(s in priority for s in symbols),"new_panels":len(new_panels),"settlement_requests":len(req),"errors":errors}
+        "selected":len(symbols),"priority_selected":sum(s in priority for s in symbols),"new_panels":len(new_panels),"settlement_requests":len(req),"native_outcome_recovery":recovery,"errors":errors}
 
 def equity_panels(csv, quality, asof):
     sha,_=read_quality(csv,quality)

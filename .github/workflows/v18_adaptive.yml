@@ -6,7 +6,7 @@ on:
       - 'research_v4/v18_*.py'
       - 'tests/test_v18_*.py'
   push:
-    branches: [main]
+    branches: [main, 'fix/**']
     paths:
       - '.github/workflows/v18_adaptive.yml'
       - 'research_v4/v18_*.py'
@@ -26,7 +26,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   test:
-    if: github.event_name == 'pull_request'
+    if: github.event_name == 'pull_request' || (github.event_name == 'push' && startsWith(github.ref, 'refs/heads/fix/'))
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
@@ -113,11 +113,20 @@ jobs:
           if git ls-remote --exit-code --heads origin "$B" >/dev/null 2>&1; then
             git fetch -q --depth 1 origin "$B"
             git worktree add --detach "$ROOT" FETCH_HEAD
-            test -f "$ROOT/research_archive/v18/ledger/ledger-000000.jsonl"
+            test -f "$ROOT/research_archive/v18/ledger/ledger-000000.jsonl" || test -s "$ROOT/research_archive/v18/ledger/archive_manifest.json"
           else
             git worktree add --detach "$ROOT" HEAD
           fi
           echo "V18_ROOT=$ROOT" >> "$GITHUB_ENV"
+      - name: Hydrate verified archive and seal full old shards before new observations
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          CACHE="$RUNNER_TEMP/v18-archive-cache"
+          export V18_ARCHIVE_CACHE="$CACHE"
+          python -m research_v4.v18_archive --ledger "$V18_ROOT/research_archive/v18/ledger" --cache "$CACHE" --repo "$GITHUB_REPOSITORY"
+          echo "V18_ARCHIVE_CACHE=$CACHE" >> "$GITHUB_ENV"
       - name: Get exact successful V5 main input, if available
         if: github.event_name != 'pull_request'
         env:
