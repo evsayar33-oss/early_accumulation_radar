@@ -622,7 +622,7 @@ def run(state,panels,settle,asof,metadata,macro,specs_by_market,cursor=None,allo
         if o:
             outcomes[i]=o;new_out.append({"id":i,"outcome":o})
     new_attempts=[];new_locks=[];new_decisions=[];new_shadows=[];event_audits=[]
-    strategy_states=strategy_coverage.restore(old);strategy_scans=[]
+    strategy_states=strategy_coverage.restore(old);strategy_scans=[];strategy_forward_plans=[]
     thin_active_ids=strategy_forward.active_rule_ids(old)
     from research_v4.v18_validation import validate
     total_attempts=sum(len(b["attempts"]) for b in old)
@@ -643,7 +643,6 @@ def run(state,panels,settle,asof,metadata,macro,specs_by_market,cursor=None,allo
         for r in forward:intervals[r["symbol"]].append((r["outcome"]["entry"],r["outcome"]["end"]))
         rows=[r for r in historical if not any(a<r["outcome"]["end"] and r["outcome"]["entry"]<b
                                              for a,b in intervals[r["symbol"]])]+forward
-        if not rows:continue
         def record_attempt(lane,r,scoped,dataset):
             rid=rule_id(r)
             stats=evaluate(scoped,r)
@@ -655,8 +654,15 @@ def run(state,panels,settle,asof,metadata,macro,specs_by_market,cursor=None,allo
             return a
         ranked,fresh=strategy_coverage.scan(market,rows,strategy_states,asof,specs_by_market[market],attempts,
             rows_for_rule=rows_for_rule,rule_id=rule_id,record_attempt=record_attempt)
-        if ranked is not None:strategy_scans.append(ranked)
+        if ranked is not None:
+            strategy_scans.append(ranked)
+            keys=strategy_states.get(market,strategy_coverage.empty())["features"]+ranked["new_features"]
+            for rec in ranked["receipts"]:
+                rule=strategy_coverage.plan(market,keys,rec["size"],rec["rank"])
+                strategy_forward_plans.append({"rule_id":rec["id"],"rule":rule,"dataset":rec["dataset"],
+                    "stats":attempts.get(rec["id"],{}).get("stats",{}),"cohort":source.COHORT if market=="CRYPTO" else None})
         new_attempts.extend(fresh)
+        if not rows:continue
         batches=proposals(market,specs_by_market[market],attempts,rows,digest([market,len(rows),len(attempts)]))
         for lane,rid,r,data in batches:
             a=record_attempt(lane,r,rows_for_rule(rows,r),data)
@@ -753,7 +759,7 @@ def run(state,panels,settle,asof,metadata,macro,specs_by_market,cursor=None,allo
                    "scope":"VALIDATED_ASSOCIATION_RESEARCH_ALERT_NOT_ORDER"}
             alerts.append(alert)
     alerts=alerts[:5]
-    strategy_new,strategy_decisions,strategy_active=strategy_forward.run(old,new_attempts,locks,obs,outcomes,asof,
+    strategy_new,strategy_decisions,strategy_active=strategy_forward.run(old,[*strategy_forward_plans,*attempts.values()],locks,obs,outcomes,asof,
         evaluate=evaluate,rows_for_rule=rows_for_rule,validate=validate,n_trials=total_attempts+len(new_attempts))
     batch={"schema":VERSION,"observed_ms":asof,"cursor":prior_cursor if cursor is None else cursor,
            "observations":new,"settlements":new_out,"attempts":new_attempts,"locks":new_locks,

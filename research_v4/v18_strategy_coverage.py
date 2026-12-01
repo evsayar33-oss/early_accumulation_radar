@@ -74,10 +74,10 @@ def new_ranks(state,features):
             next_positions[str(k)]=rank+1
 
 def scan(market,rows,states,asof,specs,attempts,*,rows_for_rule,rule_id,record_attempt):
-    if not rows:return None,[]
+    if not rows and not specs:return None,[]
     if any(r["market"]!=market for r in rows):raise ValueError("wrong strategy population")
     saved=states.get(market,empty())
-    observed={k for x in rows for k,v in x["features"].items() if type(v) is bool}
+    observed=set(specs)|{k for x in rows for k,v in x["features"].items() if type(v) is bool}
     buckets=defaultdict(list)
     for key in sorted(observed-set(saved["features"])):
         spec=specs.get(key,{});native=spec.get("rule")

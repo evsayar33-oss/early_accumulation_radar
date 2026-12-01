@@ -44,8 +44,14 @@ def restore(batches):
     registered={};decisions={}
     for batch in batches:
         for r in batch.get("strategy_forward_new",[]):
-            if r["id"] in registered or r["id"]!=digest([VERSION,r["rule_id"]]) or "symbol" in r["rule"] or "venue" in r["rule"]:
+            previous=r.get("previous_epoch")
+            expected=digest([VERSION,r["rule_id"],previous]) if previous else digest([VERSION,r["rule_id"]])
+            if r["id"] in registered or r["id"]!=expected or "symbol" in r["rule"] or "venue" in r["rule"]:
                 raise ValueError("STRATEGY_FORWARD_ID")
+            if previous and (previous not in decisions or registered[previous]["rule_id"]!=r["rule_id"]
+                             or decisions[previous]["status"]!="INSUFFICIENT_FORWARD_EVIDENCE"
+                             or r["registered_ms"]<=registered[previous]["end"]):
+                raise ValueError("STRATEGY_FORWARD_EPOCH")
             registered[r["id"]]=r
         for r in batch.get("strategy_forward_decisions",[]):
             if r["id"] not in registered or r["id"] in decisions:raise ValueError("STRATEGY_FORWARD_DECISION")
@@ -62,15 +68,28 @@ def active_keys(batches):
 
 def run(old,attempts,locks,obs,outcomes,asof,*,evaluate,rows_for_rule,validate,n_trials):
     registered,decisions=restore(old);new=[];completed=[];active=[]
-    strict_ids={x["rule_id"] for x in locks.values()}
-    for a in attempts:
-        i=digest([VERSION,a["rule_id"]])
-        if i in registered or a["rule_id"] in strict_ids or a.get("forward_failed") or not qualifies(a["stats"]):continue
+    # Strict historical qualification stays separate. This lane observes
+    # all previously planned strategies, including failed/thin/unmeasured.
+    known={r["rule_id"]:r for r in registered.values()}
+    offered={a["rule_id"]:a for a in attempts}
+    for r in registered.values():
+        d=decisions.get(r["id"])
+        if d and d["status"]=="INSUFFICIENT_FORWARD_EVIDENCE":
+            offered.setdefault(r["rule_id"],{"rule_id":r["rule_id"],"rule":r["rule"],"cohort":r.get("cohort"),
+                "dataset":r["discovery_dataset"],"stats":r["discovery_stats"]})
+    for a in offered.values():
+        previous=known.get(a["rule_id"])
+        if previous:
+            d=decisions.get(previous["id"])
+            if not d or d["status"]!="INSUFFICIENT_FORWARD_EVIDENCE" or asof<=previous["end"]:continue
+        i=digest([VERSION,a["rule_id"],previous["id"]]) if previous else digest([VERSION,a["rule_id"]])
         rule=a["rule"]
         if "symbol" in rule or "venue" in rule:raise ValueError("symbol-specific strategy")
         r={"id":i,"rule_id":a["rule_id"],"rule":rule,"cohort":a.get("cohort"),"registered_ms":asof,
            "start":asof+1,"end":asof+MAX_DAYS*DAY,"n_trials":max(1,n_trials),
            "discovery_dataset":a["dataset"],"discovery_stats":a["stats"],"paper_approved":False}
+        if previous:r["previous_epoch"]=previous["id"]
+        r["historically_qualified"]=qualifies(a["stats"])
         registered[i]=r;new.append(r)
     population_by=defaultdict(list);by=defaultdict(list)
     for k,r in obs.items():
