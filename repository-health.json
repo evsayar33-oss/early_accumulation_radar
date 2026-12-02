@@ -1,13 +1,13 @@
 {
   "repository": "evsayar33-oss/early_accumulation_radar",
-  "observed_at": "2026-11-30T19:08:04.141694+00:00",
+  "observed_at": "2026-12-02T02:21:11.284797+00:00",
   "metrics": {
-    "repository_bytes": 76096512,
+    "repository_bytes": 115324928,
     "cache_bytes": 0,
-    "artifact_bytes": 100365289,
-    "artifact_count": 695,
-    "release_count": 10,
-    "release_asset_bytes": 41560
+    "artifact_bytes": 107688010,
+    "artifact_count": 733,
+    "release_count": 11,
+    "release_asset_bytes": 91952770
   },
   "alerts": [],
   "errors": [],
@@ -28,6 +28,7 @@
     ".github/workflows/public_market_scan.yml": "active",
     ".github/workflows/repository_guardian.yml": "active",
     ".github/workflows/research_autonomous.yml": "active",
+    ".github/workflows/research_coverage_ci.yml": "active",
     ".github/workflows/research_v2.yml": "active",
     ".github/workflows/v11_pattern_discovery.yml": "active",
     ".github/workflows/v12_equity_discovery.yml": "active",
