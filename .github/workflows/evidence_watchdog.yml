@@ -4,6 +4,15 @@ on:
     branches: [main]
     paths: ['.github/workflows/evidence_watchdog.yml']
   workflow_dispatch:
+  # Scheduled workflows can be delayed together. An independently completed
+  # audit provides another recovery opportunity without rewriting missed ticks.
+  workflow_run:
+    workflows:
+      - Independent V2 evidence and freshness audit
+      - V15 Crypto autonomous evidence and strategy discovery health (NO TRADING)
+      - Native data-first strategy research (NO ORDERS)
+    types: [completed]
+    branches: [main]
   schedule:
     - cron: '3,23,43 * * * *'
 permissions:
@@ -61,13 +70,24 @@ jobs:
                   stale.append((label,workflow,f'EVIDENCE_READ_FAILURE {type(exc).__name__}: {exc}'))
           for label,workflow,reason in stale:
               print(f'::warning title={label} evidence stale::{reason}')
-              url=f'https://api.github.com/repos/{repo}/actions/workflows/{workflow}/dispatches'
-              req=urllib.request.Request(url,data=b'{"ref":"main"}',method='POST',
-                  headers={'Authorization':f'Bearer {os.environ["GH_TOKEN"]}',
-                           'Accept':'application/vnd.github+json',
-                           'X-GitHub-Api-Version':'2022-11-28',
-                           'Content-Type':'application/json'})
+              endpoint=f'https://api.github.com/repos/{repo}/actions/workflows/{workflow}'
+              headers={'Authorization':f'Bearer {os.environ["GH_TOKEN"]}',
+                       'Accept':'application/vnd.github+json',
+                       'X-GitHub-Api-Version':'2022-11-28',
+                       'Content-Type':'application/json'}
               try:
+                  # Avoid stacking a duplicate while an actual producer is queued.
+                  active=False
+                  for status in ('queued','in_progress','requested','pending','waiting'):
+                      req=urllib.request.Request(endpoint+f'/runs?branch=main&status={status}&per_page=1',headers=headers)
+                      with urllib.request.urlopen(req,timeout=15) as response:
+                          active=bool(json.load(response).get('total_count'))
+                      if active:
+                          break
+                  if active:
+                      print(f'RECOVERY_ALREADY_ACTIVE {label} workflow={workflow}')
+                      continue
+                  req=urllib.request.Request(endpoint+'/dispatches',data=b'{"ref":"main"}',method='POST',headers=headers)
                   with urllib.request.urlopen(req,timeout=15) as response:
                       print(f'DISPATCHED {label} workflow={workflow} http={response.status}')
               except Exception as exc:
@@ -76,8 +96,9 @@ jobs:
           if dispatch_failures:
               raise SystemExit('RECOVERY_DISPATCH_FAILED: ' + '; '.join(dispatch_failures))
           if stale:
-              print('RECOVERY_DISPATCHED: producer workflows queued; verify subsequent evidence and PAPER marks')
-          print('EVIDENCE_FRESHNESS_OK')
+              print('RECOVERY_PENDING: producer workflow dispatched or active; evidence remains stale until a new receipt')
+          else:
+              print('EVIDENCE_FRESHNESS_OK')
           PY
       - name: Report runner capacity
         if: always()
