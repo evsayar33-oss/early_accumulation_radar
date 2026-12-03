@@ -200,9 +200,17 @@ jobs:
           PY
       - name: Preserve all V18 new evidence before notification
         if: github.event_name != 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
           ROOT="$V18_ROOT"
+          # Never publish a payload blob to Git before it is recoverable from the release.
+          python -m research_v4.v18_archive --ledger "$ROOT/research_archive/v18/ledger" --cache "$V18_ARCHIVE_CACHE" --repo "$GITHUB_REPOSITORY" --seal-all
+          if compgen -G "$ROOT/research_archive/v18/ledger/ledger-*.jsonl" >/dev/null; then
+            echo "::error::V18 publication blocked: unsealed evidence shards remain"
+            exit 1
+          fi
           cp out/v18_adaptive/report.json "$ROOT/research_archive/v18/latest.json"
           cp out/v18_adaptive/catalog.json "$ROOT/research_archive/v18/catalog.json"
           git -C "$ROOT" config user.name 'github-actions[bot]'

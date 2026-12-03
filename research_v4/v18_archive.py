@@ -113,8 +113,8 @@ class ReleaseStore:
                 raise
 
 
-def prepare(root, cache, store, *, threshold=ROTATE_AT):
-    """Hydrate, verify full logical chain, then losslessly rotate the prefix."""
+def prepare(root, cache, store, *, threshold=ROTATE_AT, seal_all=False):
+    """Hydrate and verify the chain; seal all active shards before publishing."""
     from research_v4.v18_adaptive import read_state
     cache.mkdir(parents=True, exist_ok=True)
     os.environ["V18_ARCHIVE_CACHE"] = str(cache.resolve())
@@ -130,10 +130,12 @@ def prepare(root, cache, store, *, threshold=ROTATE_AT):
         return 0
     before = [(x["scan_utc_ms"], x["sha256"]) for x in read_state(root)]
     active = sorted(root.glob("ledger-*.jsonl"))
-    if sum(f.stat().st_size for f in active) <= threshold or len(active) < 2:
+    if not active or (not seal_all and (
+        sum(f.stat().st_size for f in active) <= threshold or len(active) < 2
+    )):
         return 0
     store.ensure()
-    moved = active[:-1]
+    moved = active if seal_all else active[:-1]
     new = list(rows)
     for path in moved:
         i = len(new)
@@ -160,8 +162,10 @@ def main():
     parser.add_argument("--ledger", required=True, type=Path)
     parser.add_argument("--cache", required=True, type=Path)
     parser.add_argument("--repo", required=True)
+    parser.add_argument("--seal-all", action="store_true",
+                        help="Verify and archive every active shard before Git publication")
     args = parser.parse_args()
-    moved = prepare(args.ledger, args.cache, ReleaseStore(args.repo))
+    moved = prepare(args.ledger, args.cache, ReleaseStore(args.repo), seal_all=args.seal_all)
     print("V18_ARCHIVE_VERIFIED", moved, "new sealed shards")
 
 
