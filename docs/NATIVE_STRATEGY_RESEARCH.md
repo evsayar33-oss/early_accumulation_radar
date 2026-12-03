@@ -62,3 +62,8 @@ evidence stays unresolved; genuine failure is retained. Existing
 registered market-wide locks/holds and Telegram authorization rules
 remain unchanged. New locks additionally check early detection across
 multiple assets; the independent Superlab screen remains mandatory.
+
+
+## Ortak kapsam ve kaynak politikası
+
+`research_scope.json` içinde 8 boyutun yerel uygulama parmak izi bulunur. Kodun varlığı tamamlanmış deney veya ACCEPT değildir. Ana strateji değişmez; eksik veya gözlenemeyen boyut açık kalır.
