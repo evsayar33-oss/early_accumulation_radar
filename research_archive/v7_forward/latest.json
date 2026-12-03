@@ -1,14 +1,14 @@
 {
-  "asof_utc": "2026-12-01T22:01:41.797487+00:00",
+  "asof_utc": "2026-12-03T03:14:24.484967+00:00",
   "by_family": [
     {
       "code_sha256": "cdca45818d067c731ba30f6aeb3717a16138d5ad320e67e632e5abb731539d45",
-      "distinct_symbols": 4,
+      "distinct_symbols": 5,
       "family": "prebreakout_pressure",
       "hold_sessions": 2,
       "market": "BIST",
-      "mean_long_net_pct": -5.72596,
-      "n": 4,
+      "mean_long_net_pct": -7.27664,
+      "n": 6,
       "status": "RESEARCH_INSUFFICIENT"
     },
     {
@@ -23,12 +23,22 @@
     },
     {
       "code_sha256": "cdca45818d067c731ba30f6aeb3717a16138d5ad320e67e632e5abb731539d45",
+      "distinct_symbols": 2,
+      "family": "prebreakout_pressure",
+      "hold_sessions": 10,
+      "market": "BIST",
+      "mean_long_net_pct": -6.42715,
+      "n": 2,
+      "status": "RESEARCH_INSUFFICIENT"
+    },
+    {
+      "code_sha256": "cdca45818d067c731ba30f6aeb3717a16138d5ad320e67e632e5abb731539d45",
       "distinct_symbols": 3,
       "family": "quiet_base",
       "hold_sessions": 2,
       "market": "BIST",
-      "mean_long_net_pct": -2.04987,
-      "n": 3,
+      "mean_long_net_pct": -2.49195,
+      "n": 4,
       "status": "RESEARCH_INSUFFICIENT"
     },
     {
@@ -39,6 +49,16 @@
       "market": "BIST",
       "mean_long_net_pct": -9.37435,
       "n": 2,
+      "status": "RESEARCH_INSUFFICIENT"
+    },
+    {
+      "code_sha256": "cdca45818d067c731ba30f6aeb3717a16138d5ad320e67e632e5abb731539d45",
+      "distinct_symbols": 1,
+      "family": "quiet_base",
+      "hold_sessions": 10,
+      "market": "BIST",
+      "mean_long_net_pct": -3.42857,
+      "n": 1,
       "status": "RESEARCH_INSUFFICIENT"
     },
     {
@@ -63,12 +83,32 @@
     },
     {
       "code_sha256": "cdca45818d067c731ba30f6aeb3717a16138d5ad320e67e632e5abb731539d45",
+      "distinct_symbols": 1,
+      "family": "supply_absorption_risk",
+      "hold_sessions": 10,
+      "market": "BIST",
+      "mean_long_net_pct": -2.59524,
+      "n": 1,
+      "status": "RESEARCH_INSUFFICIENT"
+    },
+    {
+      "code_sha256": "cdca45818d067c731ba30f6aeb3717a16138d5ad320e67e632e5abb731539d45",
       "distinct_symbols": 6,
       "family": "absorption_probe",
       "hold_sessions": 2,
       "market": "CRYPTO",
       "mean_long_net_pct": -0.79977,
       "n": 6,
+      "status": "RESEARCH_INSUFFICIENT"
+    },
+    {
+      "code_sha256": "cdca45818d067c731ba30f6aeb3717a16138d5ad320e67e632e5abb731539d45",
+      "distinct_symbols": 4,
+      "family": "absorption_probe",
+      "hold_sessions": 5,
+      "market": "CRYPTO",
+      "mean_long_net_pct": -2.15959,
+      "n": 4,
       "status": "RESEARCH_INSUFFICIENT"
     },
     {
@@ -87,8 +127,8 @@
       "family": "supply_absorption_risk",
       "hold_sessions": 5,
       "market": "CRYPTO",
-      "mean_long_net_pct": -3.50535,
-      "n": 7,
+      "mean_long_net_pct": -1.95506,
+      "n": 8,
       "status": "RESEARCH_INSUFFICIENT"
     },
     {
@@ -133,29 +173,29 @@
     },
     {
       "code_sha256": "cdca45818d067c731ba30f6aeb3717a16138d5ad320e67e632e5abb731539d45",
-      "distinct_symbols": 1,
+      "distinct_symbols": 2,
       "family": "supply_absorption_risk",
       "hold_sessions": 5,
       "market": "US",
-      "mean_long_net_pct": -2.96078,
-      "n": 1,
+      "mean_long_net_pct": -3.76611,
+      "n": 2,
       "status": "RESEARCH_INSUFFICIENT"
     }
   ],
   "code_sha256": "cdca45818d067c731ba30f6aeb3717a16138d5ad320e67e632e5abb731539d45",
   "historical_pit_verified": false,
-  "new_settlements": 18,
-  "new_signals": 9,
+  "new_settlements": 13,
+  "new_signals": 21,
   "notes": "No old signals backfilled; entry day strictly after first observation UTC date, with closed daily bars only. Old V5 ledger untouched.",
   "paper_approved": false,
   "pending": {
-    "AWAITING_FUTURE_CLOSED_SESSIONS": 55,
-    "SOURCE_SYMBOL_MISSING": 33
+    "AWAITING_FUTURE_CLOSED_SESSIONS": 59,
+    "SOURCE_SYMBOL_MISSING": 37
   },
   "profitable_strategy_confirmed": false,
   "schema": "EAR.v7_forward_summary.v1",
   "short_execution_model": false,
-  "total_settlements": 53,
-  "total_signals": 141,
+  "total_settlements": 66,
+  "total_signals": 162,
   "trade_authorized": false
 }
