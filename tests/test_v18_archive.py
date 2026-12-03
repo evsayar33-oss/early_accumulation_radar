@@ -45,6 +45,27 @@ class ArchiveTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError,"SHARD_INTEGRITY"):
                 adaptive.read_state(root)
 
+    def test_publish_seals_even_single_shard_and_next_runner_can_append(self):
+        with tempfile.TemporaryDirectory() as tmp, patch.dict(os.environ, {}, clear=False):
+            root = Path(tmp) / "ledger"
+            store = Store(Path(tmp) / "release")
+            cache = Path(tmp) / "cache"
+            adaptive.append_batch(root, [], {"observed_ms": 1, "payload": "original"})
+            first = adaptive.read_state(root)
+            self.assertEqual(archive.prepare(root, cache, store, seal_all=True), 1)
+            self.assertEqual(list(root.glob("ledger-*.jsonl")), [])
+
+            fresh_cache = Path(tmp) / "runner-2"
+            self.assertEqual(archive.prepare(root, fresh_cache, store), 0)
+            self.assertEqual(adaptive.read_state(root), first)
+            adaptive.append_batch(root, first, {"observed_ms": 2, "payload": "next"})
+            self.assertTrue((root / "ledger-000001.jsonl").exists())
+            second = adaptive.read_state(root)
+            self.assertEqual(archive.prepare(root, fresh_cache, store, seal_all=True), 1)
+            self.assertEqual(list(root.glob("ledger-*.jsonl")), [])
+            archive.prepare(root, Path(tmp) / "runner-3", store)
+            self.assertEqual(adaptive.read_state(root), second)
+
     def test_failed_upload_preserves_active(self):
         with tempfile.TemporaryDirectory() as tmp,patch.dict(os.environ,{},clear=False),patch.object(adaptive,"MAX_SHARD_BYTES",1500):
             root=Path(tmp)/"ledger"; cache=Path(tmp)/"cache"; store=Store(Path(tmp)/"release")
@@ -52,7 +73,7 @@ class ArchiveTests(unittest.TestCase):
             adaptive.append_batch(root,[],{"observed_ms":1,"payload":"".join(chr(rng.randrange(32,126)) for _ in range(6000))})
             old={x.name:x.read_bytes() for x in root.iterdir()}
             with patch.object(store,"save",side_effect=RuntimeError("remote unavailable")):
-                with self.assertRaises(RuntimeError):archive.prepare(root,cache,store,threshold=1)
+                with self.assertRaises(RuntimeError):archive.prepare(root,cache,store,seal_all=True)
             self.assertEqual(old,{x.name:x.read_bytes() for x in root.iterdir()})
 
 if __name__=="__main__":unittest.main()
