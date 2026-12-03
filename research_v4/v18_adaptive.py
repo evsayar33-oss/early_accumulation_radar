@@ -19,7 +19,7 @@ from radar.ledger import canonical, digest, read_verify
 import base64
 import zlib
 from research_v4 import v18_sources as source
-from research_v4 import v18_archive
+from research_v4 import v18_archive, v18_flow_synthesis
 from research_v4 import v18_strategy_coverage as strategy_coverage
 from research_v4 import v18_strategy_forward as strategy_forward
 from research_v4.multimarket_exploratory import COST
@@ -258,6 +258,7 @@ def firstseen_flags(micro, macro, market, seen):
                 result[name]=x<threshold if name=="tight_spread" else x>threshold
     if macro.get("status")=="DATED_CONTEXT" and macro["seen"]<=seen:
         result.update(macro["flags"])
+        result.update(v18_flow_synthesis.flags(macro,seen))
     return result
 
 def records_from_panel(key,panel,asof,specs,known,allow_forward,macro):
@@ -445,7 +446,7 @@ def rule_id(rule):
 def rule(market,direction,terms,operator="all"):
     return {"market":market,"direction":direction,"terms":sorted([list(t) for t in terms]),"operator":operator}
 
-ASOF_ONLY=set(MACRO)|{"oi_rise","funding_positive","basis_positive","tight_spread"}
+ASOF_ONLY=set(MACRO)|v18_flow_synthesis.KEYS|{"oi_rise","funding_positive","basis_positive","tight_spread"}
 
 def rows_for_rule(rows,r):
     keys={k for k,_ in r["terms"]}
@@ -678,6 +679,9 @@ def run(state,panels,settle,asof,metadata,macro,specs_by_market,cursor=None,allo
     thin_active_ids=strategy_forward.active_rule_ids(old)
     from research_v4.v18_validation import validate
     total_attempts=sum(len(b["attempts"]) for b in old)
+    flow_plans={plan["rule_id"]:plan for market in MARKETS
+                for plan in v18_flow_synthesis.plans(market,specs_by_market[market],source.COHORT if market=="CRYPTO" else None,
+                                                      make_rule=rule,rule_id=rule_id)}
     for market in MARKETS:
         market_locks=[x for x in locks.values() if x["rule"]["market"]==market]
         def holdout_overlap(r):
@@ -710,8 +714,8 @@ def run(state,panels,settle,asof,metadata,macro,specs_by_market,cursor=None,allo
             strategy_scans.append(ranked)
             keys=strategy_states.get(market,strategy_coverage.empty())["features"]+ranked["new_features"]
             for rec in ranked["receipts"]:
-                rule=strategy_coverage.plan(market,keys,rec["size"],rec["rank"])
-                strategy_forward_plans.append({"rule_id":rec["id"],"rule":rule,"dataset":rec["dataset"],
+                planned_rule=strategy_coverage.plan(market,keys,rec["size"],rec["rank"])
+                strategy_forward_plans.append({"rule_id":rec["id"],"rule":planned_rule,"dataset":rec["dataset"],
                     "stats":attempts.get(rec["id"],{}).get("stats",{}),"cohort":source.COHORT if market=="CRYPTO" else None})
         new_attempts.extend(fresh)
         if not rows:continue
@@ -811,8 +815,8 @@ def run(state,panels,settle,asof,metadata,macro,specs_by_market,cursor=None,allo
                    "scope":"VALIDATED_ASSOCIATION_RESEARCH_ALERT_NOT_ORDER"}
             alerts.append(alert)
     alerts=alerts[:5]
-    strategy_new,strategy_decisions,strategy_active=strategy_forward.run(old,[*strategy_forward_plans,*attempts.values()],locks,obs,outcomes,asof,
-        evaluate=evaluate,rows_for_rule=rows_for_rule,validate=validate,n_trials=total_attempts+len(new_attempts))
+    strategy_new,strategy_decisions,strategy_active=strategy_forward.run(old,[*strategy_forward_plans,*attempts.values(),*flow_plans.values()],locks,obs,outcomes,asof,
+        evaluate=evaluate,rows_for_rule=rows_for_rule,validate=validate,n_trials=total_attempts+len(new_attempts)+len(flow_plans))
     batch={"schema":VERSION,"observed_ms":asof,"cursor":prior_cursor if cursor is None else cursor,
            "observations":new,"settlements":new_out,"attempts":new_attempts,"locks":new_locks,
            "decisions":new_decisions,"shadows":new_shadows,"source":metadata,"macro":macro,"v8_recovery":legacy or [],"catalog":specs_by_market,"alerts":alerts,"strategy_scan":strategy_scans,
@@ -854,6 +858,11 @@ def run(state,panels,settle,asof,metadata,macro,specs_by_market,cursor=None,allo
                 "actual_new_evaluations":sum(r["fresh_test"] for x in strategy_scans for r in x["receipts"])},
             "strategy_forward":{"new":strategy_new,"active":strategy_active[:250],"active_count":len(strategy_active),
                 "active_report_truncated":len(strategy_active)>250,"decisions":strategy_decisions,"paper_approved":False},
+            "flow_synthesis":{"version":v18_flow_synthesis.VERSION,"scope":"PROSPECTIVE_ONLY_NO_BACKFILL",
+                "plan_count":len(flow_plans),
+                "new_registration_count":sum(a["rule_id"] in flow_plans for a in strategy_new),
+                "measurements":[{**a,**{k:flow_plans[a["rule_id"]][k] for k in ("setup","arm","proxy")}}
+                                for a in [*strategy_active,*strategy_decisions] if a["rule_id"] in flow_plans]},
             "legacy_asset_research":{"status":"ARCHIVED_READ_ONLY_STRATEGY_SCOPE_CORRECTION",
                 "scan_records":sum(len(b.get("asset_scan",[])) for b in old),
                 "registrations":sum(len(b.get("asset_forward_new",[])) for b in old),
