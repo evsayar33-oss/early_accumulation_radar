@@ -86,7 +86,7 @@ def run(old,attempts,locks,obs,outcomes,asof,*,evaluate,rows_for_rule,validate,n
         rule=a["rule"]
         if "symbol" in rule or "venue" in rule:raise ValueError("symbol-specific strategy")
         r={"id":i,"rule_id":a["rule_id"],"rule":rule,"cohort":a.get("cohort"),"registered_ms":asof,
-           "start":asof+1,"end":asof+MAX_DAYS*DAY,"n_trials":max(1,n_trials),
+           "start":asof+1,"end":asof+MAX_DAYS*DAY,"n_trials":max(1,n_trials+a.get("additional_trials",0)),
            "discovery_dataset":a["dataset"],"discovery_stats":a["stats"],"paper_approved":False}
         if previous:r["previous_epoch"]=previous["id"]
         r["historically_qualified"]=qualifies(a["stats"])

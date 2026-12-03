@@ -63,3 +63,19 @@ gerçek emir veya resmi ACCEPT oluşturmaz.
 - Büyük V18 tarama kayıtları 8 MiB dosya parçalarına kayıpsız ayrılır. Parça zinciri ve mantıksal kayıt özeti doğrulanır; eksik veya değiştirilmiş parça bütün taramayı geçersiz kılar. Aktif V18 kayıtları 40 MiB eşiğini geçince kapanmış parçalar içerik adresli GitHub Release arşivine kopyalanıp yeniden indirilerek SHA-256 ve boyut ile doğrulanır. Git kaydına manifest eklenir; tüm eski parça zinciri ve mantıksal kayıtları yeniden oynatılır. Arşiv eksik/bozuksa çalışma durur; eski veri silinmez. Aktif yazma sınırı 96 MiB, toplam sıkıştırılmış yeniden oynatma güvenlik sınırı 1 GiB olarak korunur.
 - V18 ileri evren taraması Bitget ve Gate spot veri kimliklerini perpetual sözleşmelerden ayrı gözlemler. Bitget doğrulanmış kripto spot; Gate sınıfı doğrulanmamış yerel spot token olarak raporlanır. Yeni ve düşük likiditeli varlıklar için geçmiş veri şartı yoktur; bunlar PAPER veya işlem yetkisi değildir.
 - V18 bekleyen kripto olaylarında güncel mum penceresi eksikse, aynı borsadan tam 15 dakikalık yerel sonuç penceresi sınırlı yeniden istenir; çakışan mumlar tutarlı olmalıdır. Eksik sonuçlar yedi gün içinde yeniden denenir, sonra eksik veri olarak kapanır. Eski gözlem ve sonuçlar değiştirilmez.
+
+### V18 technical × fund-flow research
+
+The scheduled V18 job preregisters up to 54 fixed, market-wide comparisons for
+future observations: quiet-volume Z-score, compression release, and release
+with 20-bar rolling VWAP distance (an observable proxy, not investor cost
+basis). Each up/down setup compares three arms on the same verified-flow
+population: technical-only, technical with positive flow, and technical with
+negative flow. Zero and unavailable flow are distinct. IBIT, IWM and SGOV are
+context proxies for crypto, US and BIST respectively; none is market-wide
+underlying flow (SGOV in particular is not BIST fund flow).
+
+Use `flow_synthesis` in the [V18 evidence report](https://github.com/evsayar33-oss/early_accumulation_radar/blob/research/v18-adaptive-evidence/research_archive/v18/latest.json)
+to see the arms, measured sample counts, stressed mark returns, and forward
+status. No rollout/backfill of older flow data, new scheduler, or live/paper
+permission is added. A registration or zero samples is not a result.
