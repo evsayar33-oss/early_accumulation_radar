@@ -79,3 +79,10 @@ Use `flow_synthesis` in the [V18 evidence report](https://github.com/evsayar33-o
 to see the arms, measured sample counts, stressed mark returns, and forward
 status. No rollout/backfill of older flow data, new scheduler, or live/paper
 permission is added. A registration or zero samples is not a result.
+
+
+## Araştırma kapsamı — ortak Superlab kontrolü
+
+- [Native research Actions](../../actions/workflows/native_strategy_research.yml): `research_scope.json` teknik, temel/olay, hesaplama, yön, işlem, sentez, bağımsız doğrulama ve kapasite boyutlarını ayırır. `IMPLEMENTATION_PRESENT_NOT_TEST_PROOF` gerçek test sonucu değildir.
+- Yerel veri yalnız kendi repo iş akışında; tek gerçek kaynak, sınırlı iş paketleri, mevcut guardian arşivi. PAPER ve LIVE onayından bağımsız.
+- Mevcut kapsam motorları kendi katalog ve ileri kanıt kapılarıyla çalışmaya devam eder.
