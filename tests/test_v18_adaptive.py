@@ -61,6 +61,25 @@ class Sources(unittest.TestCase):
             ms=int(__import__("datetime").datetime.fromisoformat("2026-01-02T01:00:00+00:00").timestamp()*1000)
             self.assertEqual(s.macro_context(p,ms)["flags"],{"macro_IBIT_inflow":False})
             self.assertEqual(s.macro_context(p,ms-8*3600000)["status"],"STALE_OR_FUTURE")
+    def test_explicit_null_macro_fallback_does_not_block_verified_peer(self):
+        with tempfile.TemporaryDirectory() as d:
+            p=Path(d)/"macro.json"
+            primary={"symbol":"IBIT","error":"403","flow_asof":"2026-01-01",
+                     "horizons":{"1H":{"net_usd_m":100}}}
+            peer={"symbol":"GLD","flow_asof":"2026-01-01",
+                  "horizons":{"1H":{"net_usd_m":42}}}
+            asof=int(__import__("datetime").datetime.fromisoformat("2026-01-02T01:00:00+00:00").timestamp()*1000)
+            for continuity in ({"assets":{"IBIT":{"selected":None}}}, {"assets":None}, None):
+                with self.subTest(continuity=continuity):
+                    doc={"seen_at":"2026-01-02T00:00:00+00:00","assets":[primary,peer],
+                         "continuity":continuity}
+                    p.write_text(json.dumps(doc))
+                    received=s.macro_context(p,asof)
+                    self.assertEqual(received["flags"],{"macro_GLD_inflow":True})
+                    self.assertEqual(set(received["provenance"]),{"GLD"})
+                    doc["assets"]=[primary]
+                    p.write_text(json.dumps(doc))
+                    self.assertEqual(s.macro_context(p,asof)["status"],"NO_VERIFIED_FLOW")
     def test_archive_tampering_and_no_reset(self):
         with tempfile.TemporaryDirectory() as d:
             state=Path(d)/"ledger"
