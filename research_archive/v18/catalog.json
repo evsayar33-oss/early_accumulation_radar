@@ -1,5 +1,21 @@
 {
   "BIST": {
+    "e_01138800f68d": {
+      "frame": "1d",
+      "generation": 2970,
+      "origin": "eaverse.parameter-grid-v1",
+      "rule": {
+        "level": -200,
+        "metric": "value",
+        "name": "cci",
+        "op": "cross_up",
+        "params": {
+          "constant": 0.02,
+          "n": 75,
+          "source": "hl2"
+        }
+      }
+    },
     "e_01b730fbf17d": {
       "frame": "1w",
       "rule": {
@@ -35,6 +51,23 @@
         "op": "below",
         "params": {
           "n": 90
+        }
+      }
+    },
+    "e_0453ebbcd9ef": {
+      "frame": "1d",
+      "generation": 2970,
+      "origin": "eaverse.parameter-grid-v1",
+      "rule": {
+        "level": -20,
+        "metric": "histogram",
+        "name": "wavetrend",
+        "op": "cross_down",
+        "params": {
+          "average": 26,
+          "channel": 26,
+          "signal": 5,
+          "source": "hl2"
         }
       }
     },
@@ -283,6 +316,34 @@
         }
       }
     },
+    "e_211403e80ac8": {
+      "frame": "1d",
+      "generation": 2970,
+      "rule": {
+        "level": 40,
+        "metric": "value",
+        "name": "donchian",
+        "op": "below",
+        "params": {
+          "n": 3
+        }
+      }
+    },
+    "e_2a25b9d62e1c": {
+      "frame": "1w",
+      "generation": 2970,
+      "rule": {
+        "level": null,
+        "metric": "histogram",
+        "name": "chaikin_oscillator",
+        "op": "rising",
+        "params": {
+          "fast": 20,
+          "signal": 5,
+          "slow": 30
+        }
+      }
+    },
     "e_2b333ea94eef": {
       "frame": "1w",
       "rule": {
@@ -322,6 +383,22 @@
         "params": {
           "average": "wma",
           "n": 40
+        }
+      }
+    },
+    "e_3321bb10f3f7": {
+      "frame": "1w",
+      "generation": 2970,
+      "rule": {
+        "level": 10,
+        "metric": "cross",
+        "name": "stochastic",
+        "op": "cross_down",
+        "params": {
+          "d": 7,
+          "k": 14,
+          "n": 3,
+          "source": "hlc3"
         }
       }
     },
@@ -502,6 +579,34 @@
         }
       }
     },
+    "e_47c74114b045": {
+      "frame": "1d",
+      "generation": 2970,
+      "rule": {
+        "level": 0.3,
+        "metric": "value",
+        "name": "cmf",
+        "op": "cross_down",
+        "params": {
+          "n": 75
+        }
+      }
+    },
+    "e_4aa6e7551fe4": {
+      "frame": "1d",
+      "generation": 2970,
+      "rule": {
+        "level": 85,
+        "metric": "value",
+        "name": "ultimate_oscillator",
+        "op": "cross_down",
+        "params": {
+          "fast": 7,
+          "middle": 60,
+          "slow": 90
+        }
+      }
+    },
     "e_4b00e0eb1aeb": {
       "frame": "1d",
       "rule": {
@@ -528,6 +633,25 @@
           "n": 50,
           "source": "ohlc4",
           "stoch_window": 120
+        }
+      }
+    },
+    "e_504f6c6d8882": {
+      "frame": "1d",
+      "generation": 2970,
+      "origin": "eaverse.parameter-grid-v1",
+      "rule": {
+        "level": 10,
+        "metric": "d",
+        "name": "stochastic_rsi",
+        "op": "cross_up",
+        "params": {
+          "average": "wilder",
+          "d": 5,
+          "k": 5,
+          "n": 9,
+          "source": "hl2",
+          "stoch_window": 26
         }
       }
     },
@@ -739,6 +863,22 @@
         }
       }
     },
+    "e_67bf0ba7ca03": {
+      "frame": "1w",
+      "generation": 2970,
+      "rule": {
+        "level": -0.5,
+        "metric": "histogram",
+        "name": "ppo",
+        "op": "cross_up",
+        "params": {
+          "fast": 9,
+          "signal": 7,
+          "slow": 18,
+          "source": "open"
+        }
+      }
+    },
     "e_6807e9e9ec94": {
       "frame": "1d",
       "rule": {
@@ -869,6 +1009,22 @@
         }
       }
     },
+    "e_8771f8dd735e": {
+      "frame": "1d",
+      "generation": 2970,
+      "rule": {
+        "level": null,
+        "metric": "value",
+        "name": "kama",
+        "op": "rising",
+        "params": {
+          "fast": 5,
+          "n": 60,
+          "slow": 30,
+          "source": "close"
+        }
+      }
+    },
     "e_88cb7293676e": {
       "frame": "1w",
       "rule": {
@@ -904,6 +1060,22 @@
           "constant": 0.015,
           "n": 20,
           "source": "hlc3"
+        }
+      }
+    },
+    "e_8beb78c12f69": {
+      "frame": "1d",
+      "generation": 2970,
+      "origin": "eaverse.parameter-grid-v1",
+      "rule": {
+        "level": 15,
+        "metric": "line",
+        "name": "rsi",
+        "op": "cross_up",
+        "params": {
+          "average": "wilder",
+          "n": 75,
+          "source": "hl2"
         }
       }
     },
@@ -974,6 +1146,23 @@
         "params": {
           "n": 15,
           "source": "close"
+        }
+      }
+    },
+    "e_98be5029a669": {
+      "frame": "1d",
+      "generation": 2970,
+      "origin": "eaverse.parameter-grid-v1",
+      "rule": {
+        "level": -1,
+        "metric": "cloud",
+        "name": "ichimoku",
+        "op": "cross_up",
+        "params": {
+          "displacement": 20,
+          "kijun": 14,
+          "span_b": 50,
+          "tenkan": 9
         }
       }
     },
@@ -1048,6 +1237,21 @@
           "fast": 18,
           "signal": 1,
           "slow": 60,
+          "source": "ohlc4"
+        }
+      }
+    },
+    "e_a138a92d13e1": {
+      "frame": "1d",
+      "generation": 2970,
+      "rule": {
+        "level": 1,
+        "metric": "histogram",
+        "name": "trix",
+        "op": "below",
+        "params": {
+          "n": 120,
+          "signal": 5,
           "source": "ohlc4"
         }
       }
@@ -1288,6 +1492,36 @@
         }
       }
     },
+    "e_c076c62a517e": {
+      "frame": "1d",
+      "generation": 2970,
+      "origin": "eaverse.parameter-grid-v1",
+      "rule": {
+        "level": -90,
+        "metric": "value",
+        "name": "williams_r",
+        "op": "cross_up",
+        "params": {
+          "n": 40
+        }
+      }
+    },
+    "e_c408f7fbe987": {
+      "frame": "1d",
+      "generation": 2970,
+      "origin": "eaverse.parameter-grid-v1",
+      "rule": {
+        "level": -1,
+        "metric": "value",
+        "name": "supertrend",
+        "op": "cross_up",
+        "params": {
+          "average": "wilder",
+          "multiplier": 3,
+          "n": 150
+        }
+      }
+    },
     "e_c44f30b32ac3": {
       "frame": "1w",
       "rule": {
@@ -1459,6 +1693,19 @@
         }
       }
     },
+    "e_d8c44939e5a7": {
+      "frame": "1w",
+      "generation": 2970,
+      "rule": {
+        "level": null,
+        "metric": "value",
+        "name": "vortex",
+        "op": "rising",
+        "params": {
+          "n": 26
+        }
+      }
+    },
     "e_dc52f1f5765d": {
       "frame": "1w",
       "generation": 2969,
@@ -1483,6 +1730,21 @@
         "op": "cross_up",
         "params": {
           "n": 7
+        }
+      }
+    },
+    "e_dfd3f8c719a6": {
+      "frame": "1w",
+      "generation": 2970,
+      "rule": {
+        "level": 40,
+        "metric": "value",
+        "name": "adx",
+        "op": "cross_down",
+        "params": {
+          "average": "wilder",
+          "n": 40,
+          "smooth": 3
         }
       }
     },
@@ -1565,6 +1827,23 @@
         }
       }
     },
+    "e_f522b3a6330b": {
+      "frame": "1d",
+      "generation": 2970,
+      "origin": "eaverse.parameter-grid-v1",
+      "rule": {
+        "level": -0.25,
+        "metric": "percent_b",
+        "name": "bollinger",
+        "op": "cross_up",
+        "params": {
+          "average": "wilder",
+          "multiplier": 2,
+          "n": 21,
+          "source": "hl2"
+        }
+      }
+    },
     "e_f5dbb88608e5": {
       "frame": "1d",
       "rule": {
@@ -1605,6 +1884,22 @@
         }
       }
     },
+    "e_f8d2a0634c90": {
+      "frame": "1w",
+      "generation": 2970,
+      "rule": {
+        "level": null,
+        "metric": "histogram",
+        "name": "tsi",
+        "op": "rising",
+        "params": {
+          "fast": 10,
+          "signal": 4,
+          "slow": 20,
+          "source": "ohlc4"
+        }
+      }
+    },
     "e_fddb1732af80": {
       "frame": "1w",
       "rule": {
@@ -1614,6 +1909,22 @@
         "op": "above",
         "params": {
           "n": 14
+        }
+      }
+    },
+    "e_fff346d7110a": {
+      "frame": "1d",
+      "generation": 2970,
+      "rule": {
+        "level": -5,
+        "metric": "histogram",
+        "name": "macd",
+        "op": "cross_down",
+        "params": {
+          "fast": 5,
+          "signal": 2,
+          "slow": 40,
+          "source": "open"
         }
       }
     },
@@ -7792,6 +8103,20 @@
         }
       }
     },
+    "e_0036336b517e": {
+      "frame": "1h",
+      "generation": 2970,
+      "rule": {
+        "level": -2,
+        "metric": "line",
+        "name": "chaikin_oscillator",
+        "op": "cross_down",
+        "params": {
+          "fast": 3,
+          "slow": 21
+        }
+      }
+    },
     "e_009ff8155455": {
       "frame": "2h",
       "rule": {
@@ -8058,6 +8383,19 @@
         }
       }
     },
+    "e_12970022ec86": {
+      "frame": "4h",
+      "generation": 2970,
+      "rule": {
+        "level": -0.5,
+        "metric": "value",
+        "name": "cmf",
+        "op": "above",
+        "params": {
+          "n": 26
+        }
+      }
+    },
     "e_13423da8db6e": {
       "frame": "15m",
       "rule": {
@@ -8157,6 +8495,21 @@
           "fast": 12,
           "slow": 26,
           "source": "close"
+        }
+      }
+    },
+    "e_1b7c97cb7755": {
+      "frame": "15m",
+      "generation": 2970,
+      "rule": {
+        "level": null,
+        "metric": "line",
+        "name": "macd",
+        "op": "falling",
+        "params": {
+          "fast": 14,
+          "slow": 26,
+          "source": "ohlc4"
         }
       }
     },
@@ -8446,6 +8799,22 @@
         }
       }
     },
+    "e_2a03b02800f9": {
+      "frame": "15m",
+      "generation": 2970,
+      "origin": "eaverse.parameter-grid-v1",
+      "rule": {
+        "level": 55,
+        "metric": "line",
+        "name": "rsi",
+        "op": "below",
+        "params": {
+          "average": "wilder",
+          "n": 18,
+          "source": "hl2"
+        }
+      }
+    },
     "e_2a8baf0119dc": {
       "frame": "30m",
       "rule": {
@@ -8596,6 +8965,21 @@
         }
       }
     },
+    "e_361983fca232": {
+      "frame": "2h",
+      "generation": 2970,
+      "rule": {
+        "level": 30,
+        "metric": "value",
+        "name": "ultimate_oscillator",
+        "op": "cross_up",
+        "params": {
+          "fast": 5,
+          "middle": 10,
+          "slow": 20
+        }
+      }
+    },
     "e_38a670e400ac": {
       "frame": "30m",
       "rule": {
@@ -8607,6 +8991,21 @@
           "fast": 13,
           "slow": 25,
           "source": "close"
+        }
+      }
+    },
+    "e_39149963bcf0": {
+      "frame": "2h",
+      "generation": 2970,
+      "rule": {
+        "level": null,
+        "metric": "line",
+        "name": "tsi",
+        "op": "rising",
+        "params": {
+          "fast": 12,
+          "slow": 18,
+          "source": "ohlc4"
         }
       }
     },
@@ -8847,6 +9246,22 @@
         }
       }
     },
+    "e_4a057e0600a0": {
+      "frame": "15m",
+      "generation": 2970,
+      "origin": "eaverse.parameter-grid-v1",
+      "rule": {
+        "level": -1,
+        "metric": "value",
+        "name": "supertrend",
+        "op": "cross_up",
+        "params": {
+          "average": "wilder",
+          "multiplier": 3,
+          "n": 14
+        }
+      }
+    },
     "e_4a13ad1cabfa": {
       "frame": "1h",
       "rule": {
@@ -8887,6 +9302,22 @@
           "average": "wilder",
           "multiplier": 6,
           "n": 9
+        }
+      }
+    },
+    "e_51f1bb9303b9": {
+      "frame": "30m",
+      "generation": 2970,
+      "rule": {
+        "level": -1,
+        "metric": "value",
+        "name": "kama",
+        "op": "above",
+        "params": {
+          "fast": 5,
+          "n": 30,
+          "slow": 15,
+          "source": "open"
         }
       }
     },
@@ -9286,6 +9717,21 @@
         }
       }
     },
+    "e_6ba18dd75375": {
+      "frame": "1h",
+      "generation": 2970,
+      "rule": {
+        "level": null,
+        "metric": "histogram",
+        "name": "trix",
+        "op": "rising",
+        "params": {
+          "n": 9,
+          "signal": 5,
+          "source": "close"
+        }
+      }
+    },
     "e_6ed5e8c99c3d": {
       "frame": "1h",
       "rule": {
@@ -9493,6 +9939,22 @@
         }
       }
     },
+    "e_79d47ed142c2": {
+      "frame": "15m",
+      "generation": 2970,
+      "origin": "eaverse.parameter-grid-v1",
+      "rule": {
+        "level": 10,
+        "metric": "line",
+        "name": "wavetrend",
+        "op": "below",
+        "params": {
+          "average": 18,
+          "channel": 18,
+          "source": "hl2"
+        }
+      }
+    },
     "e_7caa52fffd19": {
       "frame": "2h",
       "rule": {
@@ -9559,6 +10021,21 @@
         "op": "cross_down",
         "params": {
           "n": 18
+        }
+      }
+    },
+    "e_807647a77398": {
+      "frame": "30m",
+      "generation": 2970,
+      "rule": {
+        "level": 15,
+        "metric": "value",
+        "name": "adx",
+        "op": "below",
+        "params": {
+          "average": "ema",
+          "n": 5,
+          "smooth": 40
         }
       }
     },
@@ -9689,6 +10166,22 @@
         }
       }
     },
+    "e_8b3ce2441d46": {
+      "frame": "4h",
+      "generation": 2970,
+      "rule": {
+        "level": -5,
+        "metric": "cross",
+        "name": "stochastic",
+        "op": "above",
+        "params": {
+          "d": 14,
+          "k": 5,
+          "n": 3,
+          "source": "open"
+        }
+      }
+    },
     "e_8b73ba753f08": {
       "frame": "15m",
       "rule": {
@@ -9787,6 +10280,25 @@
         }
       }
     },
+    "e_8f68e5083f75": {
+      "frame": "15m",
+      "generation": 2970,
+      "origin": "eaverse.parameter-grid-v1",
+      "rule": {
+        "level": 35,
+        "metric": "d",
+        "name": "stochastic_rsi",
+        "op": "below",
+        "params": {
+          "average": "wilder",
+          "d": 5,
+          "k": 5,
+          "n": 18,
+          "source": "hl2",
+          "stoch_window": 18
+        }
+      }
+    },
     "e_8fc3e315840c": {
       "frame": "1h",
       "rule": {
@@ -9826,6 +10338,23 @@
         "op": "below",
         "params": {
           "n": 10
+        }
+      }
+    },
+    "e_905a876272ee": {
+      "frame": "15m",
+      "generation": 2970,
+      "origin": "eaverse.parameter-grid-v1",
+      "rule": {
+        "level": 0,
+        "metric": "percent_b",
+        "name": "bollinger",
+        "op": "below",
+        "params": {
+          "average": "wilder",
+          "multiplier": 2,
+          "n": 18,
+          "source": "hl2"
         }
       }
     },
@@ -9967,6 +10496,19 @@
           "multiplier": 2,
           "n": 20,
           "source": "close"
+        }
+      }
+    },
+    "e_990c4ad32fab": {
+      "frame": "15m",
+      "generation": 2970,
+      "rule": {
+        "level": 50,
+        "metric": "value",
+        "name": "donchian",
+        "op": "above",
+        "params": {
+          "n": 14
         }
       }
     },
@@ -10688,6 +11230,23 @@
         }
       }
     },
+    "e_c764e49da56c": {
+      "frame": "15m",
+      "generation": 2970,
+      "origin": "eaverse.parameter-grid-v1",
+      "rule": {
+        "level": -1,
+        "metric": "cloud",
+        "name": "ichimoku",
+        "op": "cross_up",
+        "params": {
+          "displacement": 20,
+          "kijun": 12,
+          "span_b": 60,
+          "tenkan": 7
+        }
+      }
+    },
     "e_c88e462d0a53": {
       "frame": "30m",
       "rule": {
@@ -10768,6 +11327,20 @@
         }
       }
     },
+    "e_cd319f6a7287": {
+      "frame": "15m",
+      "generation": 2970,
+      "origin": "eaverse.parameter-grid-v1",
+      "rule": {
+        "level": -90,
+        "metric": "value",
+        "name": "williams_r",
+        "op": "cross_up",
+        "params": {
+          "n": 14
+        }
+      }
+    },
     "e_ce0ebffec1c1": {
       "frame": "4h",
       "generation": 2969,
@@ -10782,6 +11355,19 @@
           "signal": 5,
           "slow": 14,
           "source": "hl2"
+        }
+      }
+    },
+    "e_d2488dbe60a8": {
+      "frame": "15m",
+      "generation": 2970,
+      "rule": {
+        "level": 0.2,
+        "metric": "value",
+        "name": "vortex",
+        "op": "cross_up",
+        "params": {
+          "n": 12
         }
       }
     },
@@ -10990,6 +11576,22 @@
         }
       }
     },
+    "e_e1731a9c42d8": {
+      "frame": "30m",
+      "generation": 2970,
+      "rule": {
+        "level": null,
+        "metric": "histogram",
+        "name": "ppo",
+        "op": "rising",
+        "params": {
+          "fast": 12,
+          "signal": 7,
+          "slow": 20,
+          "source": "close"
+        }
+      }
+    },
     "e_e23a1fe9809a": {
       "frame": "2h",
       "rule": {
@@ -11129,6 +11731,22 @@
         "op": "below",
         "params": {
           "n": 60
+        }
+      }
+    },
+    "e_ed6f3bfe5f38": {
+      "frame": "15m",
+      "generation": 2970,
+      "origin": "eaverse.parameter-grid-v1",
+      "rule": {
+        "level": -250,
+        "metric": "value",
+        "name": "cci",
+        "op": "cross_up",
+        "params": {
+          "constant": 0.02,
+          "n": 18,
+          "source": "hl2"
         }
       }
     },
@@ -26833,6 +27451,22 @@
     }
   },
   "US": {
+    "e_01138800f68d": {
+      "frame": "1d",
+      "generation": 2970,
+      "origin": "eaverse.parameter-grid-v1",
+      "rule": {
+        "level": -200,
+        "metric": "value",
+        "name": "cci",
+        "op": "cross_up",
+        "params": {
+          "constant": 0.02,
+          "n": 75,
+          "source": "hl2"
+        }
+      }
+    },
     "e_018a7acf7548": {
       "frame": "1w",
       "rule": {
@@ -26859,6 +27493,23 @@
         }
       }
     },
+    "e_0453ebbcd9ef": {
+      "frame": "1d",
+      "generation": 2970,
+      "origin": "eaverse.parameter-grid-v1",
+      "rule": {
+        "level": -20,
+        "metric": "histogram",
+        "name": "wavetrend",
+        "op": "cross_down",
+        "params": {
+          "average": 26,
+          "channel": 26,
+          "signal": 5,
+          "source": "hl2"
+        }
+      }
+    },
     "e_0539abd4b9d9": {
       "frame": "1w",
       "rule": {
@@ -26870,6 +27521,19 @@
           "fast": 12,
           "slow": 26,
           "source": "close"
+        }
+      }
+    },
+    "e_05e48ad0068a": {
+      "frame": "1d",
+      "generation": 2970,
+      "rule": {
+        "level": null,
+        "metric": "value",
+        "name": "donchian",
+        "op": "falling",
+        "params": {
+          "n": 9
         }
       }
     },
@@ -27069,6 +27733,34 @@
         }
       }
     },
+    "e_1e71464c5f32": {
+      "frame": "1d",
+      "generation": 2970,
+      "rule": {
+        "level": -0.1,
+        "metric": "value",
+        "name": "cmf",
+        "op": "above",
+        "params": {
+          "n": 14
+        }
+      }
+    },
+    "e_21c2fbc7f5e1": {
+      "frame": "1w",
+      "generation": 2970,
+      "rule": {
+        "level": 25,
+        "metric": "k",
+        "name": "stochastic",
+        "op": "below",
+        "params": {
+          "k": 3,
+          "n": 10,
+          "source": "ohlc4"
+        }
+      }
+    },
     "e_350029bf0bcb": {
       "frame": "1d",
       "rule": {
@@ -27181,6 +27873,21 @@
         }
       }
     },
+    "e_3f99f279f8ff": {
+      "frame": "1w",
+      "generation": 2970,
+      "rule": {
+        "level": 20,
+        "metric": "value",
+        "name": "adx",
+        "op": "below",
+        "params": {
+          "average": "wilder",
+          "n": 20,
+          "smooth": 7
+        }
+      }
+    },
     "e_42fa402e2bcf": {
       "frame": "1d",
       "rule": {
@@ -27266,6 +27973,25 @@
           "n": 12,
           "source": "hlc3",
           "stoch_window": 20
+        }
+      }
+    },
+    "e_504f6c6d8882": {
+      "frame": "1d",
+      "generation": 2970,
+      "origin": "eaverse.parameter-grid-v1",
+      "rule": {
+        "level": 10,
+        "metric": "d",
+        "name": "stochastic_rsi",
+        "op": "cross_up",
+        "params": {
+          "average": "wilder",
+          "d": 5,
+          "k": 5,
+          "n": 9,
+          "source": "hl2",
+          "stoch_window": 26
         }
       }
     },
@@ -27468,6 +28194,21 @@
         }
       }
     },
+    "e_6e96e01f7693": {
+      "frame": "1d",
+      "generation": 2970,
+      "rule": {
+        "level": 35,
+        "metric": "value",
+        "name": "ultimate_oscillator",
+        "op": "above",
+        "params": {
+          "fast": 5,
+          "middle": 30,
+          "slow": 90
+        }
+      }
+    },
     "e_751c80d98fde": {
       "frame": "1d",
       "rule": {
@@ -27539,6 +28280,22 @@
         }
       }
     },
+    "e_7fea18c53427": {
+      "frame": "1w",
+      "generation": 2970,
+      "rule": {
+        "level": 1,
+        "metric": "histogram",
+        "name": "ppo",
+        "op": "above",
+        "params": {
+          "fast": 18,
+          "signal": 12,
+          "slow": 40,
+          "source": "open"
+        }
+      }
+    },
     "e_8502a2a2b7aa": {
       "frame": "1d",
       "rule": {
@@ -27583,6 +28340,22 @@
           "constant": 0.015,
           "n": 20,
           "source": "hlc3"
+        }
+      }
+    },
+    "e_8beb78c12f69": {
+      "frame": "1d",
+      "generation": 2970,
+      "origin": "eaverse.parameter-grid-v1",
+      "rule": {
+        "level": 15,
+        "metric": "line",
+        "name": "rsi",
+        "op": "cross_up",
+        "params": {
+          "average": "wilder",
+          "n": 75,
+          "source": "hl2"
         }
       }
     },
@@ -27666,6 +28439,23 @@
         "params": {
           "n": 15,
           "source": "close"
+        }
+      }
+    },
+    "e_98be5029a669": {
+      "frame": "1d",
+      "generation": 2970,
+      "origin": "eaverse.parameter-grid-v1",
+      "rule": {
+        "level": -1,
+        "metric": "cloud",
+        "name": "ichimoku",
+        "op": "cross_up",
+        "params": {
+          "displacement": 20,
+          "kijun": 14,
+          "span_b": 50,
+          "tenkan": 9
         }
       }
     },
@@ -27875,6 +28665,21 @@
         }
       }
     },
+    "e_adcda85cae28": {
+      "frame": "1w",
+      "generation": 2970,
+      "rule": {
+        "level": -5,
+        "metric": "histogram",
+        "name": "chaikin_oscillator",
+        "op": "above",
+        "params": {
+          "fast": 9,
+          "signal": 9,
+          "slow": 50
+        }
+      }
+    },
     "e_b1dac1e3e95f": {
       "frame": "1w",
       "rule": {
@@ -28023,6 +28828,20 @@
         }
       }
     },
+    "e_c076c62a517e": {
+      "frame": "1d",
+      "generation": 2970,
+      "origin": "eaverse.parameter-grid-v1",
+      "rule": {
+        "level": -90,
+        "metric": "value",
+        "name": "williams_r",
+        "op": "cross_up",
+        "params": {
+          "n": 40
+        }
+      }
+    },
     "e_c0bf41533e5f": {
       "frame": "1d",
       "rule": {
@@ -28035,6 +28854,38 @@
           "multiplier": 3,
           "n": 14,
           "source": "hl2"
+        }
+      }
+    },
+    "e_c314734497d4": {
+      "frame": "1d",
+      "generation": 2970,
+      "rule": {
+        "level": -0.5,
+        "metric": "histogram",
+        "name": "macd",
+        "op": "above",
+        "params": {
+          "fast": 3,
+          "signal": 12,
+          "slow": 10,
+          "source": "ohlc4"
+        }
+      }
+    },
+    "e_c408f7fbe987": {
+      "frame": "1d",
+      "generation": 2970,
+      "origin": "eaverse.parameter-grid-v1",
+      "rule": {
+        "level": -1,
+        "metric": "value",
+        "name": "supertrend",
+        "op": "cross_up",
+        "params": {
+          "average": "wilder",
+          "multiplier": 3,
+          "n": 150
         }
       }
     },
@@ -28131,6 +28982,22 @@
         }
       }
     },
+    "e_d0e3932ee2bb": {
+      "frame": "1d",
+      "generation": 2970,
+      "rule": {
+        "level": 2,
+        "metric": "value",
+        "name": "kama",
+        "op": "above",
+        "params": {
+          "fast": 5,
+          "n": 18,
+          "slow": 20,
+          "source": "hlc3"
+        }
+      }
+    },
     "e_d27ca7dc57f7": {
       "frame": "1w",
       "rule": {
@@ -28167,6 +29034,21 @@
         "op": "cross_down",
         "params": {
           "n": 9
+        }
+      }
+    },
+    "e_d94140118d82": {
+      "frame": "1d",
+      "generation": 2970,
+      "rule": {
+        "level": null,
+        "metric": "histogram",
+        "name": "trix",
+        "op": "falling",
+        "params": {
+          "n": 12,
+          "signal": 4,
+          "source": "hlc3"
         }
       }
     },
@@ -28279,6 +29161,21 @@
         }
       }
     },
+    "e_edbb7dc3013e": {
+      "frame": "1w",
+      "generation": 2970,
+      "rule": {
+        "level": -15,
+        "metric": "line",
+        "name": "tsi",
+        "op": "cross_up",
+        "params": {
+          "fast": 7,
+          "slow": 18,
+          "source": "ohlc4"
+        }
+      }
+    },
     "e_eee8f546836d": {
       "frame": "1w",
       "rule": {
@@ -28301,6 +29198,23 @@
         "op": "cross_down",
         "params": {
           "n": 26
+        }
+      }
+    },
+    "e_f522b3a6330b": {
+      "frame": "1d",
+      "generation": 2970,
+      "origin": "eaverse.parameter-grid-v1",
+      "rule": {
+        "level": -0.25,
+        "metric": "percent_b",
+        "name": "bollinger",
+        "op": "cross_up",
+        "params": {
+          "average": "wilder",
+          "multiplier": 2,
+          "n": 21,
+          "source": "hl2"
         }
       }
     },
@@ -28398,6 +29312,19 @@
           "fast": 30,
           "slow": 50,
           "source": "hlc3"
+        }
+      }
+    },
+    "e_fd20066bbd18": {
+      "frame": "1w",
+      "generation": 2970,
+      "rule": {
+        "level": null,
+        "metric": "value",
+        "name": "vortex",
+        "op": "falling",
+        "params": {
+          "n": 10
         }
       }
     },
