@@ -278,8 +278,11 @@ def macro_context(path, asof):
         symbol=a["symbol"]
         primary=a
         if primary.get("error") or primary.get("status")=="VERİ EKSİK":
-            alt=doc.get("continuity",{}).get("assets",{}).get(symbol,{}).get("selected",{})
-            if alt.get("status")!="OBSERVED" or alt.get("stale") is not False:
+            continuity=doc.get("continuity")
+            alternatives=continuity.get("assets") if isinstance(continuity,dict) else None
+            record=alternatives.get(symbol) if isinstance(alternatives,dict) else None
+            alt=record.get("selected") if isinstance(record,dict) else None
+            if not isinstance(alt,dict) or alt.get("status")!="OBSERVED" or alt.get("stale") is not False:
                 continue
             a=alt
         h=a.get("horizons",{}).get("1H",{})
