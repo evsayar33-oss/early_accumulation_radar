@@ -682,6 +682,8 @@ def run(state,panels,settle,asof,metadata,macro,specs_by_market,cursor=None,allo
     flow_plans={plan["rule_id"]:plan for market in MARKETS
                 for plan in v18_flow_synthesis.plans(market,specs_by_market[market],source.COHORT if market=="CRYPTO" else None,
                                                       make_rule=rule,rule_id=rule_id)}
+    for plan in flow_plans.values():
+        plan["additional_trials"]=len(flow_plans)
     for market in MARKETS:
         market_locks=[x for x in locks.values() if x["rule"]["market"]==market]
         def holdout_overlap(r):
@@ -816,7 +818,7 @@ def run(state,panels,settle,asof,metadata,macro,specs_by_market,cursor=None,allo
             alerts.append(alert)
     alerts=alerts[:5]
     strategy_new,strategy_decisions,strategy_active=strategy_forward.run(old,[*strategy_forward_plans,*attempts.values(),*flow_plans.values()],locks,obs,outcomes,asof,
-        evaluate=evaluate,rows_for_rule=rows_for_rule,validate=validate,n_trials=total_attempts+len(new_attempts)+len(flow_plans))
+        evaluate=evaluate,rows_for_rule=rows_for_rule,validate=validate,n_trials=total_attempts+len(new_attempts))
     batch={"schema":VERSION,"observed_ms":asof,"cursor":prior_cursor if cursor is None else cursor,
            "observations":new,"settlements":new_out,"attempts":new_attempts,"locks":new_locks,
            "decisions":new_decisions,"shadows":new_shadows,"source":metadata,"macro":macro,"v8_recovery":legacy or [],"catalog":specs_by_market,"alerts":alerts,"strategy_scan":strategy_scans,

@@ -4,7 +4,7 @@ from unittest.mock import patch
 import unittest
 from pathlib import Path
 
-from research_v4 import v18_adaptive as adaptive, v18_flow_synthesis as flow, v18_numeric as numeric
+from research_v4 import v18_adaptive as adaptive, v18_flow_synthesis as flow, v18_numeric as numeric, v18_strategy_forward as forward
 
 
 class TestFlowSynthesis(unittest.TestCase):
@@ -48,6 +48,19 @@ class TestFlowSynthesis(unittest.TestCase):
                          {"observed": 3, "positive": 3, "negative": 3})
         self.assertEqual({arm: s["tp"] for arm, s in stats.items()},
                          {"observed": 3, "positive": 1, "negative": 1})
+
+    def test_flow_multiplicity_does_not_change_legacy_gate(self):
+        flow_rule = next(flow.plans("CRYPTO", self.specs()["CRYPTO"], "exact_cohort",
+                                   make_rule=adaptive.rule, rule_id=adaptive.rule_id))
+        legacy = adaptive.rule("CRYPTO", "UP", [("volume_high", True)])
+        legacy = {"rule_id": adaptive.rule_id(legacy), "rule": legacy, "dataset": "existing", "stats": {}}
+        offered = [legacy, {**flow_rule, "additional_trials": 54}]
+        registrations, _, _ = forward.run([], offered, {}, {}, {}, 42*86400000,
+                                           evaluate=adaptive.evaluate, rows_for_rule=adaptive.rows_for_rule,
+                                           validate=lambda *a, **k: self.fail("unmeasured study reached gate"),
+                                           n_trials=200)
+        self.assertEqual({r["rule_id"]:r["n_trials"] for r in registrations},
+                         {legacy["rule_id"]: 200, flow_rule["rule_id"]: 254})
 
     def test_run_registers_once_without_calling_it_measured(self):
         specs = self.specs()
