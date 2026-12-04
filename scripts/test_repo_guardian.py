@@ -1,3 +1,4 @@
+import base64
 import importlib.util
 import json
 from pathlib import Path
@@ -66,6 +67,16 @@ class GuardianTests(unittest.TestCase):
         self.assertEqual(result['min_disk_free'], 500)
         self.assertEqual(result['samples'], 3)
         self.assertEqual(len(result), 5)
+
+    def test_v18_replay_budget_uses_logical_bytes_not_compressed_transport(self):
+        obj={'schema':'EAR.v18.archive.v1','shards':[{'name':'ledger-000000.jsonl','bytes':1234},
+             {'name':'ledger-000001.jsonl','bytes':2345,'transport_bytes':1500}]}
+        def encoded():return {'content':base64.b64encode(json.dumps(obj).encode()).decode()}
+        with patch.object(guardian,'api',return_value=encoded()):
+            self.assertEqual(guardian.v18_replay_bytes('a/b'),3579)
+        obj['shards'][1]['bytes']=0
+        with patch.object(guardian,'api',return_value=encoded()):
+            with self.assertRaises(ValueError):guardian.v18_replay_bytes('a/b')
 
     def test_api_error_is_not_empty_capacity(self):
         with patch.object(guardian, 'api', side_effect=subprocess.CalledProcessError(1, 'gh')):

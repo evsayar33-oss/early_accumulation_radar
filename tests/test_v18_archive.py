@@ -1,4 +1,6 @@
+import json
 import os
+import subprocess
 import random
 import shutil
 import tempfile
@@ -9,16 +11,26 @@ from unittest.mock import patch
 from research_v4 import v18_archive as archive, v18_adaptive as adaptive
 
 
-class Store:
+class Store(archive.ReleaseStore):
+    """Real transport verification, local emulation of immutable gh assets only."""
     def __init__(self, root): self.root = root
-    def exists(self): return self.root.exists()
-    def ensure(self): self.root.mkdir(exist_ok=True)
-    def save(self, path, row, dest):
-        shutil.copyfile(path, self.root / row["asset"])
-        self.download(row, dest)
-    def download(self, row, dest):
-        shutil.copyfile(self.root / row["asset"], dest)
-        archive.verify(dest, row)
+    def gh(self, action, tag, *args, check=True):
+        release=self.root/tag
+        if action=='view':status=0 if release.is_dir() else 1
+        elif action=='create':release.mkdir(parents=True,exist_ok=True);status=0
+        elif action=='upload':
+            src=Path(args[0]);target=release/src.name
+            status=1 if target.exists() else 0
+            if not status:shutil.copyfile(src,target)
+        elif action=='download':
+            src=release/args[args.index('--pattern')+1]
+            status=0 if src.is_file() else 1
+            if not status:shutil.copyfile(src,Path(args[args.index('--dir')+1])/src.name)
+        else:raise AssertionError(action)
+        if status and check:raise subprocess.CalledProcessError(status,action)
+        return subprocess.CompletedProcess(action,status)
+    def ensure(self, tag=archive.TAG):
+        with patch.dict(os.environ,{'GITHUB_SHA':'a'*40}):super().ensure(tag)
 
 
 class ArchiveTests(unittest.TestCase):
@@ -75,5 +87,41 @@ class ArchiveTests(unittest.TestCase):
             with patch.object(store,"save",side_effect=RuntimeError("remote unavailable")):
                 with self.assertRaises(RuntimeError):archive.prepare(root,cache,store,seal_all=True)
             self.assertEqual(old,{x.name:x.read_bytes() for x in root.iterdir()})
+
+    def test_legacy_and_segmented_gzip_hashes_and_tamper(self):
+        with tempfile.TemporaryDirectory() as tmp, patch.dict(os.environ,{},clear=False), patch.object(archive,'SHARDS_PER_RELEASE',1):
+            root=Path(tmp)/'ledger';cache=Path(tmp)/'cache';store=Store(Path(tmp)/'release')
+            adaptive.append_batch(root,[],{'observed_ms':1,'payload':'legacy'})
+            old=adaptive.read_state(root);p=root/'ledger-000000.jsonl';h=archive.sha(p)
+            row=dict(name=p.name,sha256=h,bytes=p.stat().st_size,asset=f'v18-shard-000000-{h}.jsonl')
+            store.ensure();shutil.copyfile(p,store.root/archive.TAG/row['asset']);p.unlink()
+            (root/archive.MANIFEST).write_text(json.dumps({'schema':'EAR.v18.archive.v1','shards':[row]}))
+            archive.prepare(root,cache,store)
+            adaptive.append_batch(root,old,{'observed_ms':2,'payload':'new'*2000})
+            expected=adaptive.read_state(root)
+            self.assertEqual(list(adaptive.iter_state(root)),expected)
+            archive.prepare(root,cache,store,seal_all=True)
+            rows=archive.manifest(root);self.assertEqual(rows[0],row)
+            newer=rows[1];self.assertEqual(newer['encoding'],'gzip')
+            self.assertEqual(archive.tag_for(newer),archive.TAG+'-000001')
+            archive.prepare(root,Path(tmp)/'fresh',store)
+            self.assertEqual(adaptive.read_state(root),expected)
+            target=store.root/archive.tag_for(newer)/newer['asset']
+            target.write_bytes(b'changed transport')
+            bad=Path(tmp)/'bad';bad.mkdir()
+            with self.assertRaisesRegex(ValueError,'TRANSPORT_INTEGRITY'):
+                store.download(newer,bad/newer['name'])
+            self.assertFalse((bad/newer['name']).exists())
+
+    def test_expansion_bounded_and_no_partial_destination(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp);store=Store(root/'release');store.ensure()
+            raw=root/'ledger-000000.jsonl';raw.write_bytes(b'x'*10000)
+            row=archive.receipt(raw,0);store.save(raw,row,root/'hydrated')
+            self.assertEqual((root/'hydrated').read_bytes(),raw.read_bytes())
+            row['bytes']=500
+            with self.assertRaisesRegex(ValueError,'EXPANSION_LIMIT'):
+                store.download(row,root/'partial')
+            self.assertFalse((root/'partial').exists())
 
 if __name__=="__main__":unittest.main()
