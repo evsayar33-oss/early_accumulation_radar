@@ -1,13 +1,14 @@
 {
   "repository": "evsayar33-oss/early_accumulation_radar",
-  "observed_at": "2026-12-03T07:12:51.038489+00:00",
+  "observed_at": "2026-12-04T13:20:09.419509+00:00",
   "metrics": {
-    "repository_bytes": 133152768,
+    "repository_bytes": 135523328,
     "cache_bytes": 0,
-    "artifact_bytes": 114578492,
-    "artifact_count": 768,
+    "artifact_bytes": 128386561,
+    "artifact_count": 829,
     "release_count": 11,
-    "release_asset_bytes": 137159054
+    "v18_logical_replay_bytes": 201681022,
+    "release_asset_bytes": 201722582
   },
   "alerts": [],
   "errors": [],
@@ -23,6 +24,7 @@
     ".github/workflows/expanded_historical_discovery.yml": "active",
     ".github/workflows/historical_discovery.yml": "active",
     ".github/workflows/live_source_diagnostics.yml": "active",
+    ".github/workflows/native_research_scope_ci.yml": "active",
     ".github/workflows/native_strategy_research.yml": "active",
     ".github/workflows/perp_early_watch.yml": "active",
     ".github/workflows/public_market_scan.yml": "active",
@@ -52,7 +54,8 @@
     "repository_bytes": 734003200,
     "artifact_bytes": 419430400,
     "cache_bytes": 8589934592,
-    "checkpoint_uncompressed_bytes": 603979776
+    "checkpoint_uncompressed_bytes": 603979776,
+    "v18_logical_replay_bytes": 734003200
   },
   "large_files": [],
   "default_branch_commit_age_days": 0,
