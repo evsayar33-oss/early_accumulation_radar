@@ -41,7 +41,8 @@ jobs:
         run: |
           set -euo pipefail
           python - <<'PY'
-          import json, os, subprocess, time, urllib.request
+          import json, os, subprocess, tempfile, time, urllib.request
+          from radar.audit import audit
           from datetime import datetime, timezone
           repo=os.environ['GH_REPOSITORY']
           now=int(time.time()*1000)
@@ -52,20 +53,50 @@ jobs:
           )
           stale=[]
           dispatch_failures=[]
+          degraded=[]
+          integrity_failures=[]
           for label,branch,path,workflow in targets:
               try:
                   subprocess.run(['git','fetch','--no-tags','origin',branch],
                                  check=True,stdout=subprocess.PIPE,stderr=subprocess.PIPE,timeout=35)
                   raw=subprocess.check_output(['git','show',f'FETCH_HEAD:{path}'],timeout=20)
-                  rows=[json.loads(line) for line in raw.splitlines() if line.strip()]
-                  if not rows: raise ValueError('EMPTY_EVIDENCE')
-                  last=rows[-1]
-                  stamp=last.get('scan_utc_ms')
-                  if not isinstance(stamp,int): raise ValueError('MISSING_SCAN_UTC_MS')
-                  age=(now-stamp)/60000
-                  if age < -5: raise ValueError('FUTURE_EVIDENCE_TIMESTAMP')
-                  print(f'{label}: age_minutes={age:.1f}, last_utc={datetime.fromtimestamp(stamp/1000,timezone.utc).isoformat()}, status={last.get("status","n/a")}')
-                  if age>120: stale.append((label,workflow,f'STALE_EVIDENCE age={age:.1f}m'))
+                  if label == 'V2':
+                      try:
+                          with tempfile.NamedTemporaryFile(suffix='.jsonl') as ledger:
+                              ledger.write(raw)
+                              ledger.flush()
+                              health=audit(ledger.name, now_ms=now)
+                      except (ValueError, KeyError, TypeError) as exc:
+                          # The producer cannot append onto a corrupt SHA chain.
+                          # Preserve the ledger and surface the integrity failure.
+                          integrity_failures.append(f'{label}: {exc}')
+                          print(f'::error title={label} evidence integrity::{exc}')
+                          continue
+                      if not health.get('entries'):
+                          stale.append((label,workflow,'EMPTY_EVIDENCE'))
+                          continue
+                      age=health['latest_age_minutes']
+                      print(f'{label}: age_minutes={age:.1f}, status={health["status"]}')
+                      if not health.get('ok'):
+                          degraded.append(label)
+                          print(f'::warning title={label} evidence quality::{health["status"]}; '
+                                f'candles_ok={health.get("candle_observation_ok")} '
+                                f'weak_quotes={health.get("unhealthy_quote_assets")}')
+                          # Retry only once the next ordinary 30-minute sample is due.
+                          # A freshly captured illiquid book is not a provider outage.
+                          if age >= 30:
+                              stale.append((label,workflow,f'DATA_HEALTH_DEGRADED age={age:.1f}m'))
+                  else:
+                      rows=[json.loads(line) for line in raw.splitlines() if line.strip()]
+                      if not rows: raise ValueError('EMPTY_EVIDENCE')
+                      last=rows[-1]
+                      stamp=last.get('scan_utc_ms')
+                      if not isinstance(stamp,int): raise ValueError('MISSING_SCAN_UTC_MS')
+                      age=(now-stamp)/60000
+                      if age < -5: raise ValueError('FUTURE_EVIDENCE_TIMESTAMP')
+                      print(f'{label}: age_minutes={age:.1f}, last_utc={datetime.fromtimestamp(stamp/1000,timezone.utc).isoformat()}, status={last.get("status","n/a")}')
+                      if age>120:
+                          stale.append((label,workflow,f'STALE_EVIDENCE age={age:.1f}m'))
               except Exception as exc:
                   stale.append((label,workflow,f'EVIDENCE_READ_FAILURE {type(exc).__name__}: {exc}'))
           for label,workflow,reason in stale:
@@ -93,10 +124,14 @@ jobs:
               except Exception as exc:
                   dispatch_failures.append(f'{label}: {exc}')
                   print(f'::error title={label} recovery dispatch failed::{exc}')
+          if integrity_failures:
+              raise SystemExit('EVIDENCE_INTEGRITY_FAILED: ' + '; '.join(integrity_failures))
           if dispatch_failures:
               raise SystemExit('RECOVERY_DISPATCH_FAILED: ' + '; '.join(dispatch_failures))
           if stale:
               print('RECOVERY_PENDING: producer workflow dispatched or active; evidence remains stale until a new receipt')
+          elif degraded:
+              print('EVIDENCE_QUALITY_DEGRADED: no new sample due; do not claim healthy evidence')
           else:
               print('EVIDENCE_FRESHNESS_OK')
           PY

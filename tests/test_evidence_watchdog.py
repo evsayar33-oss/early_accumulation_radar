@@ -8,10 +8,11 @@ import unittest
 from contextlib import redirect_stdout
 from pathlib import Path
 from unittest.mock import patch
+from radar.ledger import canonical, digest
 
 
 class RecoveryTests(unittest.TestCase):
-    def run_watchdog(self, age_minutes, active=False):
+    def run_watchdog(self, age_minutes, active=False, weak=False, corrupt=False):
         workflow = (Path(__file__).resolve().parents[1] /
                     ".github/workflows/evidence_watchdog.yml").read_text()
         self.assertIn("Independent V2 evidence and freshness audit", workflow)
@@ -19,6 +20,21 @@ class RecoveryTests(unittest.TestCase):
         code = compile(textwrap.dedent(script), "watchdog", "exec")
         calls = []
         stamp = int(time.time()*1000) - age_minutes*60000
+
+        row = {"scan_utc_ms":stamp, "prev_sha256":"GENESIS",
+               "quote_health":[{"asset":a,"status":"INSUFFICIENT_VERIFIED_LIQUIDITY"
+                                if weak and a=="SOL" else "WATCH_ONLY"} for a in ("BTC","ETH","SOL")],
+               "candle_diagnostics":[{"asset":a,"status":"HYPOTHESIS_ONLY",
+                                      "last_closed_bar_ms":stamp-60000} for a in ("BTC","ETH","SOL")],
+               "zero_valid_candle_sources":False}
+        row["sha256"]=digest(row)
+        if corrupt:
+            row["sha256"]="invalid"
+        def show(cmd, **kwargs):
+            if "observations/scan.jsonl" in cmd[-1]:
+                if corrupt == 'malformed': return b'{broken'
+                return (canonical(row)+"\n").encode()
+            return json.dumps({"scan_utc_ms":stamp}).encode()
 
         class Response(io.BytesIO):
             status = 204
@@ -30,7 +46,7 @@ class RecoveryTests(unittest.TestCase):
         output = io.StringIO()
         with patch.dict(os.environ, {"GH_REPOSITORY":"test/repo","GH_TOKEN":"test"}), \
              patch("subprocess.run"), \
-             patch("subprocess.check_output", return_value=json.dumps({"scan_utc_ms":stamp}).encode()), \
+             patch("subprocess.check_output", side_effect=show), \
              patch("urllib.request.urlopen", side_effect=request), redirect_stdout(output):
             exec(code, {})
         return calls, output.getvalue()
@@ -51,3 +67,24 @@ class RecoveryTests(unittest.TestCase):
         calls, log = self.run_watchdog(20)
         self.assertFalse(calls)
         self.assertIn("EVIDENCE_FRESHNESS_OK", log)
+
+    def test_fresh_weak_quotes_not_healthy_or_immediately_retried(self):
+        calls, log = self.run_watchdog(5, weak=True)
+        self.assertFalse(calls)
+        self.assertIn("EVIDENCE_QUALITY_DEGRADED", log)
+        self.assertNotIn("EVIDENCE_FRESHNESS_OK", log)
+
+    def test_weak_quotes_retry_once_next_sample_due(self):
+        calls, log = self.run_watchdog(31, weak=True)
+        posts = [url for method,url in calls if method=="POST"]
+        self.assertEqual(len(posts),1)
+        self.assertIn("/research_v2.yml/dispatches", posts[0])
+        self.assertIn("RECOVERY_PENDING", log)
+
+    def test_bad_chain_fails_without_rewriting(self):
+        with self.assertRaisesRegex(SystemExit,"EVIDENCE_INTEGRITY_FAILED"):
+            self.run_watchdog(5, corrupt=True)
+
+    def test_malformed_v2_evidence_is_not_dispatched(self):
+        with self.assertRaisesRegex(SystemExit,"EVIDENCE_INTEGRITY_FAILED"):
+            self.run_watchdog(5, corrupt="malformed")
