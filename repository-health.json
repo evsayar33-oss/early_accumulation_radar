@@ -1,14 +1,14 @@
 {
   "repository": "evsayar33-oss/early_accumulation_radar",
-  "observed_at": "2026-12-04T17:33:18.465895+00:00",
+  "observed_at": "2026-12-04T20:12:47.099958+00:00",
   "metrics": {
-    "repository_bytes": 128593920,
+    "repository_bytes": 129341440,
     "cache_bytes": 0,
-    "artifact_bytes": 129960919,
-    "artifact_count": 850,
+    "artifact_bytes": 130625185,
+    "artifact_count": 857,
     "release_count": 11,
-    "v18_logical_replay_bytes": 236250618,
-    "release_asset_bytes": 227657984
+    "v18_logical_replay_bytes": 247651346,
+    "release_asset_bytes": 236217431
   },
   "alerts": [],
   "errors": [],
@@ -28,6 +28,7 @@
   "workflow_states": {
     ".github/workflows/audit_evidence.yml": "active",
     ".github/workflows/ci.yml": "active",
+    ".github/workflows/critical_incidents.yml": "active",
     ".github/workflows/evidence_watchdog.yml": "active",
     ".github/workflows/expanded_historical_discovery.yml": "active",
     ".github/workflows/historical_discovery.yml": "active",
