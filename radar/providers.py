@@ -77,6 +77,19 @@ def _parse(venue, asset, obj, recv_ms):
             if str(obj["code"])!="00000": raise ValueError("code")
             row=obj["data"][0]
             bid,ask,bq,aq=row["bidPr"],row["askPr"],row["bidSz"],row["askSz"];event=int(row["ts"])
+        elif venue=="kucoin":
+            if str(obj["code"])!="200000": raise ValueError("code")
+            data=obj["data"]
+            if data["tradeType"]!="SPOT": raise ValueError("market type")
+            rows=data["list"]
+            if len(rows)!=1 or rows[0]["symbol"]!=asset+"-USDT":
+                raise ValueError("symbol")
+            row=rows[0]
+            bid,ask,bq,aq=(row["bestBidPrice"],row["bestAskPrice"],
+                           row["bestBidSize"],row["bestAskSize"])
+            ns=int(data["ts"])
+            if ns < 10**17: raise ValueError("timestamp unit")
+            event=ns//1_000_000
         elif venue=="gate":
             bid,ask,bq,aq=obj["highest_bid"],obj["lowest_ask"],obj["highest_size"],obj["lowest_size"]
             event=recv_ms
@@ -100,6 +113,7 @@ def url_for(venue, asset):
     if venue=="okx": return "https://www.okx.com/api/v5/market/ticker?"+urlencode({"instId":asset+"-USDT"})
     if venue=="bybit": return "https://api.bybit.com/v5/market/tickers?"+urlencode({"category":"spot","symbol":sym})
     if venue=="bitget": return "https://api.bitget.com/api/v2/spot/market/tickers?"+urlencode({"symbol":sym})
+    if venue=="kucoin": return "https://api.kucoin.com/api/ua/v1/market/ticker?"+urlencode({"tradeType":"SPOT","symbol":asset+"-USDT"})
     if venue=="gate": return "https://api.gateio.ws/api/v4/spot/order_book?"+urlencode({"currency_pair":asset+"_USDT","limit":1})
     if venue=="kraken": return "https://api.kraken.com/0/public/Ticker?"+urlencode({"pair":asset+"USD"})
     if venue=="coinbase": return "https://api.exchange.coinbase.com/products/"+asset+"-USD/book?level=1"

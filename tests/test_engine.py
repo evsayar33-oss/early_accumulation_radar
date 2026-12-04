@@ -50,6 +50,32 @@ class TestEngine(unittest.TestCase):
         q=fetch_quote("binance","BTC",get=fake,clock=lambda:NOW)
         self.assertIn("api.binance.com",q.source)
         self.assertEqual(len(hits),2)
+    def test_kucoin_native_spot_exact_symbol_and_timestamp(self):
+        obj={"code":"200000","data":{"tradeType":"SPOT","ts":NOW*1_000_000,
+             "list":[{"symbol":"SOL-USDT","bestBidPrice":"100","bestAskPrice":"100.1",
+                      "bestBidSize":"20","bestAskSize":"20"}]}}
+        q=fetch_quote("kucoin","SOL",get=lambda u:obj,clock=lambda:NOW)
+        self.assertEqual((q.venue,q.symbol,q.quote_currency,q.observed_ms),("kucoin","SOL","USDT",NOW))
+        self.assertEqual(q.top_bid_usd,2000)
+        self.assertIn("tradeType=SPOT&symbol=SOL-USDT",q.source)
+        obj["data"]["list"][0]["symbol"]="ETH-USDT"
+        with self.assertRaises(FeedError): _parse("kucoin","SOL",obj,NOW)
+        obj["data"]["list"][0]["symbol"]="SOL-USDT"
+        obj["data"]["tradeType"]="FUTURES"
+        with self.assertRaises(FeedError): _parse("kucoin","SOL",obj,NOW)
+        obj["data"]["tradeType"]="SPOT"
+        obj["data"]["ts"]=(NOW-121000)*1_000_000
+        with self.assertRaises(FeedError): _parse("kucoin","SOL",obj,NOW)
+        obj["data"]["ts"]=NOW
+        with self.assertRaises(FeedError): _parse("kucoin","SOL",obj,NOW)
+    def test_kucoin_v2_only(self):
+        from radar.providers import VENUES
+        from radar.research import v2_quotes
+        from unittest.mock import patch
+        self.assertNotIn("kucoin",VENUES)
+        with patch("radar.research.scan") as collect:
+            v2_quotes(("SOL",))
+            collect.assert_called_once_with(assets=("SOL",),venues=VENUES+("kucoin",))
     def test_no_fake_fallback(self):
         def worker(v,a):raise FeedError("blocked")
         report=scan(assets=("BTC",),venues=("binance","okx"),worker=worker)

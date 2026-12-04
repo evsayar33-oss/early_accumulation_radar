@@ -6,10 +6,14 @@ from concurrent.futures import ThreadPoolExecutor,as_completed
 from .scan import scan
 from .tape import TRADE_VENUES,fetch as fetch_tape
 from .accumulation import fetch as fetch_candles
-from .providers import SYMBOLS
+from .providers import SYMBOLS, VENUES
 from .flow_coherence import annotate
 
-def collect(assets=("BTC","ETH","SOL"),tape=fetch_tape,candles=fetch_candles,quotes=scan):
+def v2_quotes(assets):
+    # Extra independent public spot source only here; V3/PAPER defaults remain pinned.
+    return scan(assets=assets, venues=VENUES+("kucoin",))
+
+def collect(assets=("BTC","ETH","SOL"),tape=fetch_tape,candles=fetch_candles,quotes=v2_quotes):
     quotes_report=quotes(assets=assets)
     flow=[];candle_features=[];errors=[]
     with ThreadPoolExecutor(max_workers=9) as pool:

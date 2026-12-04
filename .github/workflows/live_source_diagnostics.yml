@@ -5,6 +5,7 @@ on:
       - feature/v2-flow-prospective-evidence
       - fix/v2-source-integrity-and-alert-audit
       - fix/binance-quote-public-host
+      - 'fix/v2-independent-quote-*'
   workflow_dispatch:
 permissions:
   contents: read
@@ -34,6 +35,20 @@ jobs:
           print('candle_feeds',[(r['asset'],r['status']) for r in d['candle_diagnostics']])
           print('quote_source_failures',len(d['quotes']['failed_sources']))
           print('flow_failures',len(d['errors']))
+          PY
+      - name: Require actual independent USDT spot quote coverage on adapter validation branch
+        if: startsWith(github.ref_name, 'fix/v2-independent-quote-')
+        run: |
+          python - <<'PY'
+          import json,math
+          d=json.load(open('out/research.json',encoding='utf8'))
+          q=[r for r in d['quotes']['snapshots'] if r['venue']=='kucoin']
+          print('KUCOIN_NATIVE_QUOTE_PROBE',[(r['symbol'],r['spread_bps'],min(r['top_bid_usd'],r['top_ask_usd'])) for r in q])
+          assert {r['symbol'] for r in q}=={'BTC','ETH','SOL'}, 'Source unavailable or incomplete'
+          assert all(r['market_type']=='SPOT' and r['quote_currency']=='USDT' and
+                     '-USDT' in r['source'] and 0<=r['retrieved_ms']-r['observed_ms']<=120000 for r in q)
+          assert any(r['symbol'] in ('ETH','SOL') and r['spread_bps']<=25 and
+                     min(r['top_bid_usd'],r['top_ask_usd'])>=1000 for r in q), 'No independently qualifying quote on affected assets'
           PY
       - uses: actions/upload-artifact@v4
         if: always()
