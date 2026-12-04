@@ -1,11 +1,11 @@
 {
   "repository": "evsayar33-oss/early_accumulation_radar",
-  "observed_at": "2026-12-04T14:48:21.927494+00:00",
+  "observed_at": "2026-12-04T16:37:43.592028+00:00",
   "metrics": {
-    "repository_bytes": 135794688,
+    "repository_bytes": 135796736,
     "cache_bytes": 0,
-    "artifact_bytes": 129271188,
-    "artifact_count": 840,
+    "artifact_bytes": 129769090,
+    "artifact_count": 844,
     "release_count": 11,
     "v18_logical_replay_bytes": 224468682,
     "release_asset_bytes": 218818447
@@ -15,6 +15,14 @@
   "repaired": [],
   "archives": [],
   "billing_quota": "unknown: account billing permission required",
+  "cache_inventory": {
+    "listed_bytes": 0,
+    "listed_count": 0,
+    "usage_bytes": 0,
+    "difference_bytes": 0,
+    "status": "MATCHED",
+    "families": {}
+  },
   "archive_candidates": 0,
   "archive_pending": 0,
   "workflow_states": {
@@ -49,6 +57,15 @@
     ".github/workflows/v4_equities.yml": "active",
     ".github/workflows/v4_original_universe.yml": "active",
     ".github/workflows/v7_forward_evidence.yml": "active"
+  },
+  "archive_restore": {
+    "status": "VERIFIED",
+    "artifact_id": 14248934631,
+    "tag": "evidence-archive-28497869",
+    "verified_at": "2026-12-04T16:37:43.592028+00:00",
+    "bytes": 2988,
+    "sha256": "bfbb79d539a5f859f1d451e0c3b533bcffd681f9cf226b864e35f7f1d374ded4",
+    "eligible_count": 10
   },
   "operational_warning_budgets": {
     "repository_bytes": 734003200,
