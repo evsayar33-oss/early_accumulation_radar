@@ -315,42 +315,48 @@ def records_from_panel(key,panel,asof,specs,known,allow_forward,macro):
             rows.append(row)
     return rows,errors
 
-def read_state(path):
+def iter_state(path):
+    """Stream verified logical batches; existing callers can still use read_state."""
     root=Path(path)
-    if not root.exists():return []
+    if not root.exists():return
     files=sorted(root.glob("ledger-*.jsonl"))
     if sum(f.stat().st_size for f in files)>MAX_COMPRESSED_STATE:raise ValueError("V18_STATE_CAPACITY_ARCHIVE_REQUIRED")
     files=v18_archive.combined_files(root)
-    result=[];prev="GENESIS";last=0;fragments=[];fragment_id=None;fragment_total=0;fragment_clock=None
+    seen=False;prev="GENESIS";last=0;fragments=[];fragment_id=None;fragment_total=0;fragment_clock=None
     for index,file in enumerate(files):
         if file.name!=f"ledger-{index:06d}.jsonl":raise ValueError("V18_MISSING_SHARD")
-        for line in file.read_text(encoding="utf8").splitlines():
-            r=json.loads(line);h=r.pop("sha256")
-            if r["prev_sha256"]!=prev or digest(r)!=h or r["scan_utc_ms"]<=last:
-                raise ValueError("V18_LEDGER_HASH_CHAIN_CORRUPT")
-            prev=h;last=r["scan_utc_ms"]
-            part=r.get("fragment")
-            if part is not None:
-                if not fragments:
-                    fragment_id=part["id"];fragment_total=part["total"];fragment_clock=r["observed_ms"]
-                if (part["id"]!=fragment_id or part["total"]!=fragment_total or fragment_total<2
-                    or part["index"]!=len(fragments) or r["observed_ms"]!=fragment_clock):
-                    raise ValueError("V18_LEDGER_FRAGMENT_SEQUENCE")
-                fragments.append(r["compressed"])
-                if len(fragments)<fragment_total:continue
-                payload="".join(fragments)
-                if digest(payload)!=fragment_id:raise ValueError("V18_LEDGER_FRAGMENT_HASH")
-                fragments=[];fragment_id=None;fragment_total=0;fragment_clock=None
-            else:
-                if fragments:raise ValueError("V18_LEDGER_INCOMPLETE_FRAGMENT")
-                payload=r["compressed"]
-            raw=zlib.decompress(base64.b64decode(payload,validate=True))
-            b=json.loads(raw)
-            if b["observed_ms"]!=r["observed_ms"]:raise ValueError("V18_LEDGER_CLOCK")
-            result.append({**b,"scan_utc_ms":r["scan_utc_ms"],"sha256":h})
+        with file.open(encoding="utf8") as stream:
+            for line in stream:
+                r=json.loads(line);h=r.pop("sha256")
+                if r["prev_sha256"]!=prev or digest(r)!=h or r["scan_utc_ms"]<=last:
+                    raise ValueError("V18_LEDGER_HASH_CHAIN_CORRUPT")
+                prev=h;last=r["scan_utc_ms"]
+                part=r.get("fragment")
+                if part is not None:
+                    if not fragments:
+                        fragment_id=part["id"];fragment_total=part["total"];fragment_clock=r["observed_ms"]
+                    if (part["id"]!=fragment_id or part["total"]!=fragment_total or fragment_total<2
+                        or part["index"]!=len(fragments) or r["observed_ms"]!=fragment_clock):
+                        raise ValueError("V18_LEDGER_FRAGMENT_SEQUENCE")
+                    fragments.append(r["compressed"])
+                    if len(fragments)<fragment_total:continue
+                    payload="".join(fragments)
+                    if digest(payload)!=fragment_id:raise ValueError("V18_LEDGER_FRAGMENT_HASH")
+                    fragments=[];fragment_id=None;fragment_total=0;fragment_clock=None
+                else:
+                    if fragments:raise ValueError("V18_LEDGER_INCOMPLETE_FRAGMENT")
+                    payload=r["compressed"]
+                raw=zlib.decompress(base64.b64decode(payload,validate=True))
+                b=json.loads(raw)
+                if b["observed_ms"]!=r["observed_ms"]:raise ValueError("V18_LEDGER_CLOCK")
+                seen=True
+                yield {**b,"scan_utc_ms":r["scan_utc_ms"],"sha256":h}
     if fragments:raise ValueError("V18_LEDGER_INCOMPLETE_FRAGMENT")
-    if root.exists() and not result:raise ValueError("V18_EXISTING_STATE_EMPTY")
-    return result
+    if not seen:raise ValueError("V18_EXISTING_STATE_EMPTY")
+
+
+def read_state(path):
+    return list(iter_state(path))
 
 def append_batch(path, prior, batch):
     """Append one logical batch as one or more hash-linked physical records.
@@ -391,7 +397,9 @@ def append_batch(path, prior, batch):
                 index+=1;current=root/f"ledger-{index:06d}.jsonl"
             with current.open("ab") as f:f.write(line)
             sizes[current]=sizes.get(current,0)+len(line)
-        if read_state(root)[-1]["sha256"]!=record["sha256"]:raise ValueError("V18_LEDGER_NOT_VERIFIED")
+        tail=None
+        for tail in iter_state(root):pass
+        if tail is None or tail["sha256"]!=record["sha256"]:raise ValueError("V18_LEDGER_NOT_VERIFIED")
     except Exception:
         # A failed local append must not leave a partial logical batch.
         for file in root.glob("ledger-*.jsonl"):
@@ -621,9 +629,9 @@ def qualified(row):
     market=row.get("market",row.get("rule",{}).get("market"))
     return market!="CRYPTO" or row.get("cohort")==source.COHORT
 
-def run(state,panels,settle,asof,metadata,macro,specs_by_market,cursor=None,allow_forward=True,legacy=None):
+def run(state,panels,settle,asof,metadata,macro,specs_by_market,cursor=None,allow_forward=True,legacy=None,*,verified_prior=None):
     path=Path(state)
-    old=read_state(path)
+    old=read_state(path) if verified_prior is None else verified_prior
     raw_obs,raw_outcomes,raw_attempts,raw_locks,raw_decisions,raw_shadows,prior_cursor=restore(old)
     # Old mixed-underlying evidence is immutable, but not eligible for crypto training.
     obs={i:r for i,r in raw_obs.items() if qualified(r)}
@@ -946,7 +954,7 @@ def main():
             for key in tuple(missing.intersection(available)):
                 retained[m][key]=available[key];missing.remove(key)
     specs={m:catalog(m,generation,retained[m],keep) for m in MARKETS}
-    report=run(path,panels,settle,seen,meta,macro,specs,cursor,legacy=legacy)
+    report=run(path,panels,settle,seen,meta,macro,specs,cursor,legacy=legacy,verified_prior=prior)
     out=Path(a.out);out.mkdir(parents=True,exist_ok=True)
     (out/"report.json").write_text(json.dumps(report,indent=2,ensure_ascii=False,allow_nan=False)+"\n")
     (out/"catalog.json").write_text(json.dumps(specs,indent=2,sort_keys=True)+"\n")

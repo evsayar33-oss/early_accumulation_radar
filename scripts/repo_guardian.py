@@ -149,6 +149,20 @@ def read_status(repo):
     return json.loads(base64.b64decode(item["content"]))
 
 
+def v18_replay_bytes(repo):
+    """Measure logical archive bytes, not compressed assets or orphan uploads."""
+    ref=quote('research/v18-adaptive-evidence',safe='')
+    item=api(f'repos/{repo}/contents/research_archive/v18/ledger/archive_manifest.json?ref={ref}')
+    obj=json.loads(base64.b64decode(item['content']))
+    rows=obj.get('shards')
+    if obj.get('schema')!='EAR.v18.archive.v1' or not isinstance(rows,list) or not rows:
+        raise ValueError('invalid V18 replay manifest')
+    for i,r in enumerate(rows):
+        if r.get('name')!=f'ledger-{i:06d}.jsonl' or type(r.get('bytes')) is not int or not 0<r['bytes']<=8*MIB:
+            raise ValueError('invalid V18 replay shard')
+    return sum(r['bytes'] for r in rows)
+
+
 def put_file(repo, branch, path, contents, message):
     endpoint = f"repos/{repo}/contents/{path}"
     payload = {"branch": branch, "message": message,
@@ -248,6 +262,9 @@ def audit(repo, apply=False, archive=True):
     try:
         releases = paged(f"repos/{repo}/releases")
         metrics['release_count'] = len(releases)
+        if any(r['tag_name']=='v18-evidence-archive-v1' for r in releases):
+            try:metrics['v18_logical_replay_bytes']=v18_replay_bytes(repo)
+            except Exception as exc:errors.append(f'V18 replay capacity: {type(exc).__name__}')
         metrics['release_asset_bytes'] = 0
         for release in releases:
             assets = paged(f"repos/{repo}/releases/{release['id']}/assets")
@@ -278,7 +295,7 @@ def audit(repo, apply=False, archive=True):
     except Exception as exc:
         errors.append(f"release capacity: {type(exc).__name__}")
     limits = {"repository_bytes": 700 * MIB, "artifact_bytes": 400 * MIB, "cache_bytes": 8 * GIB,
-              'checkpoint_uncompressed_bytes': 576 * MIB}
+              'checkpoint_uncompressed_bytes': 576 * MIB, 'v18_logical_replay_bytes': 700 * MIB}
     report["operational_warning_budgets"] = limits
     alerts.extend(threshold_alerts(metrics, limits, previous, now))
     # Inspect every branch's tree without checking out or downloading data/history.
