@@ -7,6 +7,7 @@ an open preceding that time. Existing V3/V8--V17 records are read-only.
 from __future__ import annotations
 
 import argparse
+from itertools import chain
 from collections import Counter, defaultdict
 from datetime import datetime, timezone
 import json
@@ -19,7 +20,7 @@ from radar.ledger import canonical, digest, read_verify
 import base64
 import zlib
 from research_v4 import v18_sources as source
-from research_v4 import v18_archive, v18_flow_synthesis
+from research_v4 import v18_archive, v18_flow_synthesis, v18_history
 from research_v4 import v18_strategy_coverage as strategy_coverage
 from research_v4 import v18_strategy_forward as strategy_forward
 from research_v4.multimarket_exploratory import COST
@@ -315,13 +316,13 @@ def records_from_panel(key,panel,asof,specs,known,allow_forward,macro):
             rows.append(row)
     return rows,errors
 
-def iter_state(path):
+def iter_state(path, *, streaming=True):
     """Stream verified logical batches; existing callers can still use read_state."""
     root=Path(path)
     if not root.exists():return
     files=sorted(root.glob("ledger-*.jsonl"))
     if sum(f.stat().st_size for f in files)>MAX_COMPRESSED_STATE:raise ValueError("V18_STATE_CAPACITY_ARCHIVE_REQUIRED")
-    files=v18_archive.combined_files(root)
+    files=v18_archive.combined_files(root,streaming=streaming)
     seen=False;prev="GENESIS";last=0;fragments=[];fragment_id=None;fragment_total=0;fragment_clock=None
     for index,file in enumerate(files):
         if file.name!=f"ledger-{index:06d}.jsonl":raise ValueError("V18_MISSING_SHARD")
@@ -346,7 +347,7 @@ def iter_state(path):
                 else:
                     if fragments:raise ValueError("V18_LEDGER_INCOMPLETE_FRAGMENT")
                     payload=r["compressed"]
-                raw=zlib.decompress(base64.b64decode(payload,validate=True))
+                raw=v18_history.decode(base64.b64decode(payload,validate=True))
                 b=json.loads(raw)
                 if b["observed_ms"]!=r["observed_ms"]:raise ValueError("V18_LEDGER_CLOCK")
                 seen=True
@@ -356,7 +357,7 @@ def iter_state(path):
 
 
 def read_state(path):
-    return list(iter_state(path))
+    return list(iter_state(path,streaming=False))
 
 def append_batch(path, prior, batch):
     """Append one logical batch as one or more hash-linked physical records.
@@ -631,7 +632,10 @@ def qualified(row):
 
 def run(state,panels,settle,asof,metadata,macro,specs_by_market,cursor=None,allow_forward=True,legacy=None,*,verified_prior=None):
     path=Path(state)
-    old=read_state(path) if verified_prior is None else verified_prior
+    if verified_prior is None:
+        with v18_history.verified_history(iter_state(path)) as history:
+            return run(state,panels,settle,asof,metadata,macro,specs_by_market,cursor,allow_forward,legacy,verified_prior=history)
+    old=verified_prior
     raw_obs,raw_outcomes,raw_attempts,raw_locks,raw_decisions,raw_shadows,prior_cursor=restore(old)
     # Old mixed-underlying evidence is immutable, but not eligible for crypto training.
     obs={i:r for i,r in raw_obs.items() if qualified(r)}
@@ -641,6 +645,7 @@ def run(state,panels,settle,asof,metadata,macro,specs_by_market,cursor=None,allo
     decisions={i:r for i,r in raw_decisions.items() if i in locks}
     shadows={i:r for i,r in raw_shadows.items() if i in locks}
     quarantined={"observations":len(raw_obs)-len(obs),"rules":len(raw_attempts)-len(attempts),"locks":len(raw_locks)-len(locks)}
+    del raw_obs,raw_outcomes,raw_attempts,raw_locks,raw_decisions,raw_shadows
     if old and asof<=old[-1]["observed_ms"]:raise ValueError("V18_CLOCK_REWIND")
     new=[];new_out=[];errors={}
     historical_intervals=defaultdict(list)
@@ -878,7 +883,7 @@ def run(state,panels,settle,asof,metadata,macro,specs_by_market,cursor=None,allo
                 "registrations":sum(len(b.get("asset_forward_new",[])) for b in old),
                 "new_asset_registrations":0},
             "coverage_audit":coverage,
-            "v8_recovery_total":dict(Counter(r["status"] for b in old+[batch] for r in b.get("v8_recovery",[]))),
+            "v8_recovery_total":dict(Counter(r["status"] for b in chain(old,(batch,)) for r in b.get("v8_recovery",[]))),
             "new_locks":new_locks,"new_decisions":new_decisions,"new_shadows":new_shadows,"new_alerts":alerts,
             "active_locks":[x for x in locks.values() if x["id"] not in decisions],"mark_paper":shadow_reports,
             "paper_approved":False,"trade_authorized":False,"official_gate":"NOT_RUN"}
@@ -892,7 +897,11 @@ def main():
     p.add_argument("--skip-crypto",action="store_true");a=p.parse_args()
     if not 1<=a.symbols<=source.MAX_SYMBOLS:raise ValueError("SYMBOL_BUDGET")
     path=Path(a.state)
-    prior=read_state(path);obs,settlements,_,locks,decisions,shadows,cursor=restore(prior)
+    with v18_history.verified_history(iter_state(path)) as prior:
+        _run_main(a,path,prior)
+
+def _run_main(a,path,prior):
+    obs,settlements,_,locks,decisions,shadows,cursor=restore(prior)
     t=source.now_ms()
     pending=[r for i,r in obs.items() if r["kind"]=="FIRST_SEEN" and i not in settlements and qualified(r)]
     if prior and not any(b.get("source",{}).get("CRYPTO",{}).get("cohort")==source.COHORT for b in prior):cursor=0
@@ -954,6 +963,7 @@ def main():
             for key in tuple(missing.intersection(available)):
                 retained[m][key]=available[key];missing.remove(key)
     specs={m:catalog(m,generation,retained[m],keep) for m in MARKETS}
+    del obs,settlements,_,locks,decisions,shadows,pending
     report=run(path,panels,settle,seen,meta,macro,specs,cursor,legacy=legacy,verified_prior=prior)
     out=Path(a.out);out.mkdir(parents=True,exist_ok=True)
     (out/"report.json").write_text(json.dumps(report,indent=2,ensure_ascii=False,allow_nan=False)+"\n")
