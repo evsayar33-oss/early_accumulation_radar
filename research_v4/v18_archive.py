@@ -89,7 +89,7 @@ def verify(path, row):
         raise ValueError("V18_ARCHIVE_SHARD_INTEGRITY:" + row["name"])
 
 
-def combined_files(root):
+def combined_files(root, *, streaming=False):
     rows = manifest(root)
     archived = []
     if rows:
@@ -102,7 +102,7 @@ def combined_files(root):
             archived.append(path)
     active = sorted(root.glob("ledger-*.jsonl"))
     files = archived + active
-    if sum(f.stat().st_size for f in files) > MAX_REPLAY:
+    if not streaming and sum(f.stat().st_size for f in files) > MAX_REPLAY:
         raise ValueError("V18_REPLAY_CAPACITY_REVIEW_REQUIRED")
     for i, path in enumerate(files):
         if path.name != f"ledger-{i:06d}.jsonl":
@@ -174,11 +174,10 @@ def prepare(root, cache, store, *, threshold=ROTATE_AT, seal_all=False):
     os.environ["V18_ARCHIVE_CACHE"] = str(cache.resolve())
     rows = manifest(root)
     # Do not download data that cannot fit the currently measured runner.
-    raw_bytes=sum(r['bytes'] for r in rows)+sum(p.stat().st_size for p in root.glob('ledger-*.jsonl'))
-    if raw_bytes>MAX_REPLAY:raise ValueError('V18_REPLAY_CAPACITY_REVIEW_REQUIRED')
+    active_bytes=sum(p.stat().st_size for p in root.glob('ledger-*.jsonl'))
     missing=sum(r['bytes'] for r in rows if not (cache/r['name']).exists())
     disk=shutil.disk_usage(cache)
-    if missing+2*MAX_SHARD>max(0,disk.free-max(GIB,disk.total//10)):
+    if missing+active_bytes+2*MAX_SHARD>max(0,disk.free-max(GIB,disk.total//10)):
         raise ValueError('V18_ARCHIVE_MEASURED_DISK_CAPACITY')
     for tag in sorted({tag_for(r) for r in rows}):
         if not store.exists(tag):raise ValueError('V18_ARCHIVE_RELEASE_MISSING')
@@ -189,7 +188,12 @@ def prepare(root, cache, store, *, threshold=ROTATE_AT, seal_all=False):
         verify(target, row)
     if not root.exists():
         return 0
-    before = [(x["scan_utc_ms"], x["sha256"]) for x in iter_state(root)]
+    def chain_receipt():
+        h=hashlib.sha256();n=0
+        for x in iter_state(root):
+            h.update(f"{x['scan_utc_ms']}:{x['sha256']}\n".encode());n+=1
+        return n,h.hexdigest()
+    before = chain_receipt()
     active = sorted(root.glob("ledger-*.jsonl"))
     if not active or (not seal_all and (
         sum(f.stat().st_size for f in active) <= threshold or len(active) < 2
@@ -211,7 +215,7 @@ def prepare(root, cache, store, *, threshold=ROTATE_AT, seal_all=False):
     tmp.replace(root / MANIFEST)
     for path in moved:
         path.unlink()
-    after = [(x["scan_utc_ms"], x["sha256"]) for x in iter_state(root)]
+    after = chain_receipt()
     if before != after:
         raise ValueError("V18_ARCHIVE_REPLAY_MISMATCH")
     return len(moved)

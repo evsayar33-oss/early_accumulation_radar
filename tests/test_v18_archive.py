@@ -113,6 +113,43 @@ class ArchiveTests(unittest.TestCase):
                 store.download(newer,bad/newer['name'])
             self.assertFalse((bad/newer['name']).exists())
 
+    def test_spill_and_streaming_cross_legacy_replay_limit(self):
+        from research_v4 import v18_history
+        with tempfile.TemporaryDirectory() as tmp, patch.dict(os.environ,{},clear=False):
+            root=Path(tmp)/'ledger';cache=Path(tmp)/'cache';store=Store(Path(tmp)/'release')
+            rng=random.Random(44)
+            sample=''.join(chr(rng.randrange(32,126)) for _ in range(5000))
+            base={'schema':adaptive.VERSION,'cursor':0,'observations':[],'settlements':[],
+                  'attempts':[],'locks':[],'decisions':[],'payload':sample}
+            adaptive.append_batch(root,[],{**base,'observed_ms':1})
+            old=adaptive.read_state(root)
+            with patch.object(archive,'MAX_REPLAY',100):
+                with self.assertRaisesRegex(ValueError,'REPLAY_CAPACITY'):
+                    adaptive.read_state(root)
+                self.assertEqual(archive.prepare(root,cache,store,seal_all=True),1)
+                with v18_history.verified_history(adaptive.iter_state(root),memory_budget=1) as history:
+                    self.assertIsNotNone(history.db)
+                    self.assertEqual(list(history),old)
+                    self.assertEqual(list(reversed(history)),old[::-1])
+                    self.assertEqual(adaptive.restore(history),adaptive.restore(old))
+                    self.assertEqual(history[-1],old[-1])
+                    spill=history.path
+                    adaptive.append_batch(root,history,{**base,'observed_ms':2,'cursor':1})
+                self.assertFalse(spill.exists())
+                archive.prepare(root,Path(tmp)/'fresh',store,seal_all=True)
+                actual=list(adaptive.iter_state(root))
+                self.assertEqual(actual[0],old[0])
+                self.assertEqual(actual[1]['payload'],sample)
+                self.assertEqual(actual[1]['cursor'],1)
+
+    def test_measured_memory_prevents_unbounded_decompression(self):
+        from research_v4 import v18_history
+        import zlib
+        with patch.object(v18_history,'available_memory',return_value=40*1024*1024):
+            self.assertEqual(v18_history.decode(zlib.compress(b'test')),b'test')
+            with self.assertRaisesRegex(ValueError,'MEASURED_BATCH_CAPACITY'):
+                v18_history.decode(zlib.compress(b'x'*(9*1024*1024)))
+
     def test_expansion_bounded_and_no_partial_destination(self):
         with tempfile.TemporaryDirectory() as tmp:
             root=Path(tmp);store=Store(root/'release');store.ensure()

@@ -59,27 +59,30 @@ def main():
     current=json.loads(Path(a.report).read_text())
     if not a.ledger or not a.receipts:
         print(deliver(message(current),os.environ.get("TELEGRAM_BOT_TOKEN"),os.environ.get("TELEGRAM_CHAT_ID")));return
-    from research_v4.v18_adaptive import read_state,DAY
-    ledger=read_state(a.ledger)
+    from research_v4.v18_adaptive import iter_state,DAY
+    latest=None
+    for batch in iter_state(a.ledger):latest=batch["observed_ms"]
+    if latest is None:raise ValueError("V18_NO_VERIFIED_NOTIFICATION_HISTORY")
     path=Path(a.receipts)
     delivered=json.loads(path.read_text()) if path.exists() else {}
-    queue=[]
-    for b in ledger:
+    queue={}
+    for b in iter_state(a.ledger):
         r={"new_decisions":b["decisions"],"new_shadows":b.get("shadows",[]),
-           "new_alerts":[x for x in b.get("alerts",[]) if ledger[-1]["observed_ms"]-x["seen"]<=DAY]}
-        queue.extend((key,txt) for key,txt in events(r) if key not in delivered)
-    queue=list(dict(queue).items())[:8]
+           "new_alerts":[x for x in b.get("alerts",[]) if latest-x["seen"]<=DAY]}
+        for key,txt in events(r):
+            if key not in delivered and (key in queue or len(queue)<8):queue[key]=txt
+    queue=list(queue.items())
     milestone=format_lines([v for _,v in queue])
     last_digest=int(delivered.get("weekly-digest",0))
     weekly=None
-    if ledger[-1]["observed_ms"]-last_digest>=DIGEST_MS:
+    if latest-last_digest>=DIGEST_MS:
         weekly=digest_message(current)
     body="\n\n".join(x for x in (milestone,weekly) if x) or None
     status=deliver(body,os.environ.get("TELEGRAM_BOT_TOKEN"),os.environ.get("TELEGRAM_CHAT_ID"))
     print(status)
     if status=="ALPHA_RESEARCH_MILESTONE_DELIVERED":
-        delivered.update({k:ledger[-1]["observed_ms"] for k,_ in queue})
-        if weekly:delivered["weekly-digest"]=ledger[-1]["observed_ms"]
+        delivered.update({k:latest for k,_ in queue})
+        if weekly:delivered["weekly-digest"]=latest
         tmp=path.with_suffix(".tmp");tmp.write_text(json.dumps(delivered,sort_keys=True,indent=2)+"\n");tmp.replace(path)
 
 if __name__=="__main__":main()
