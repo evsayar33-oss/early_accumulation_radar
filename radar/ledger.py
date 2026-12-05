@@ -14,6 +14,8 @@ def read_verify(path):
     entries=[];prev="GENESIS";last_ms=0
     for line in p.read_text(encoding="utf8").splitlines():
         row=json.loads(line)
+        if not isinstance(row, dict):
+            raise ValueError("LEDGER_RECORD_NOT_OBJECT")
         record={k:v for k,v in row.items() if k!="sha256"}
         if record.get("prev_sha256")!=prev or row.get("sha256")!=digest(record):
             raise ValueError("LEDGER_HASH_CHAIN_CORRUPT")

@@ -35,6 +35,7 @@ def audit(path, now_ms=None, max_age_ms=7_200_000):
             "latest_age_minutes":round(age/60000,2),"chain_valid":True,
             "prior_gaps":gaps[-10:],"prior_gap_count":len(gaps),
             "latest_venue_tape":tapes,"missing_candle_assets":missing_candles,"unhealthy_quote_assets":weak_quotes,
+            "quote_status_by_asset":{a:quote_health.get(a,"NO_DATA") for a in ("BTC","ETH","SOL")},
             "latest_failed_source_count":last.get("failed_source_count"),
             "trade_allowed":False}
 
