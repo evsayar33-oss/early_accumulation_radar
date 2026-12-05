@@ -90,6 +90,13 @@ def _parse(venue, asset, obj, recv_ms):
             ns=int(data["ts"])
             if ns < 10**17: raise ValueError("timestamp unit")
             event=ns//1_000_000
+        elif venue=="htx":
+            if obj["status"]!="ok" or obj["ch"]!=f"market.{sym.lower()}.depth.step0":
+                raise ValueError("depth channel")
+            tick=obj["tick"]
+            bid,bq=tick["bids"][0]
+            ask,aq=tick["asks"][0]
+            event=int(tick["ts"])
         elif venue=="gate":
             bid,ask,bq,aq=obj["highest_bid"],obj["lowest_ask"],obj["highest_size"],obj["lowest_size"]
             event=recv_ms
@@ -114,6 +121,7 @@ def url_for(venue, asset):
     if venue=="bybit": return "https://api.bybit.com/v5/market/tickers?"+urlencode({"category":"spot","symbol":sym})
     if venue=="bitget": return "https://api.bitget.com/api/v2/spot/market/tickers?"+urlencode({"symbol":sym})
     if venue=="kucoin": return "https://api.kucoin.com/api/ua/v1/market/ticker?"+urlencode({"tradeType":"SPOT","symbol":asset+"-USDT"})
+    if venue=="htx": return "https://api.huobi.pro/market/depth?"+urlencode({"symbol":sym.lower(),"type":"step0","depth":5})
     if venue=="gate": return "https://api.gateio.ws/api/v4/spot/order_book?"+urlencode({"currency_pair":asset+"_USDT","limit":1})
     if venue=="kraken": return "https://api.kraken.com/0/public/Ticker?"+urlencode({"pair":asset+"USD"})
     if venue=="coinbase": return "https://api.exchange.coinbase.com/products/"+asset+"-USD/book?level=1"

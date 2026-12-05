@@ -68,14 +68,27 @@ class TestEngine(unittest.TestCase):
         with self.assertRaises(FeedError): _parse("kucoin","SOL",obj,NOW)
         obj["data"]["ts"]=NOW
         with self.assertRaises(FeedError): _parse("kucoin","SOL",obj,NOW)
-    def test_kucoin_v2_only(self):
+    def test_htx_native_spot_requires_exact_channel_and_fresh_book(self):
+        obj = {"status": "ok", "ch": "market.btcusdt.depth.step0",
+               "tick": {"ts": NOW, "bids": [[43000, .2]], "asks": [[43001, .04]]}}
+        q = fetch_quote("htx", "BTC", get=lambda url: obj, clock=lambda: NOW)
+        self.assertEqual((q.venue, q.quote_currency, q.observed_ms), ("htx", "USDT", NOW))
+        self.assertEqual((q.bid_qty, q.ask_qty), (.2, .04))
+        self.assertIn("symbol=btcusdt", q.source)
+        with self.assertRaises(FeedError):
+            _parse("htx", "ETH", obj, NOW)
+        with self.assertRaises(FeedError):
+            _parse("htx", "BTC", obj, NOW + 120001)
+
+    def test_extra_venues_v2_only(self):
         from radar.providers import VENUES
         from radar.research import v2_quotes
         from unittest.mock import patch
         self.assertNotIn("kucoin",VENUES)
+        self.assertNotIn("htx",VENUES)
         with patch("radar.research.scan") as collect:
             v2_quotes(("SOL",))
-            collect.assert_called_once_with(assets=("SOL",),venues=VENUES+("kucoin",))
+            collect.assert_called_once_with(assets=("SOL",),venues=VENUES+("kucoin","htx"))
     def test_no_fake_fallback(self):
         def worker(v,a):raise FeedError("blocked")
         report=scan(assets=("BTC",),venues=("binance","okx"),worker=worker)
