@@ -6,6 +6,7 @@ import shutil
 import tempfile
 import unittest
 from pathlib import Path
+from types import SimpleNamespace
 from unittest.mock import patch
 
 from research_v4 import v18_archive as archive, v18_adaptive as adaptive
@@ -34,6 +35,25 @@ class Store(archive.ReleaseStore):
 
 
 class ArchiveTests(unittest.TestCase):
+    def setUp(self):
+        capacity = patch.object(archive.shutil, "disk_usage",
+                                return_value=SimpleNamespace(total=16 * archive.GIB, free=14 * archive.GIB))
+        capacity.start()
+        self.addCleanup(capacity.stop)
+
+    def test_low_disk_preserves_active_shards(self):
+        with tempfile.TemporaryDirectory() as tmp, patch.dict(os.environ, {}, clear=False):
+            root = Path(tmp) / "ledger"
+            adaptive.append_batch(root, [], {"observed_ms": 1, "payload": "original"})
+            before = {path.name: path.read_bytes() for path in root.iterdir()}
+            store = Store(Path(tmp) / "release")
+            disk = SimpleNamespace(total=16 * archive.GIB, free=archive.GIB)
+            with patch.object(archive.shutil, "disk_usage", return_value=disk), patch.object(store, "save") as save:
+                with self.assertRaisesRegex(ValueError, "V18_ARCHIVE_MEASURED_DISK_CAPACITY"):
+                    archive.prepare(root, Path(tmp) / "cache", store, seal_all=True)
+            save.assert_not_called()
+            self.assertEqual(before, {path.name: path.read_bytes() for path in root.iterdir()})
+
     def test_lossless_cross_fragment_rotation_and_append(self):
         with tempfile.TemporaryDirectory() as tmp, patch.dict(os.environ,{},clear=False), patch.object(adaptive,"MAX_SHARD_BYTES",1600):
             root=Path(tmp)/"ledger"; cache=Path(tmp)/"cache"; store=Store(Path(tmp)/"release")

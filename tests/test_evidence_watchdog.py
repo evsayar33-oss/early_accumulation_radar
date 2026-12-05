@@ -1,90 +1,118 @@
-"""Offline behavior checks for the freshness recovery workflow."""
+"""Offline behavior checks for evidence assessment and dispatch."""
 import io
 import json
-import os
-import textwrap
-import time
+import subprocess
 import unittest
-from contextlib import redirect_stdout
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from unittest.mock import patch
+
+from radar import watchdog
 from radar.ledger import canonical, digest
 
+NOW = datetime(2026, 12, 4, 17, tzinfo=timezone.utc)
+NOW_MS = int(NOW.timestamp() * 1000)
+ASSETS = ("BTC", "ETH", "SOL")
 
-class RecoveryTests(unittest.TestCase):
-    def run_watchdog(self, age_minutes, active=False, weak=False, corrupt=False):
+
+def ledger(age, *, weak=False, candles=True, corrupt=False):
+    stamp = NOW_MS - age * watchdog.MINUTE_MS
+    row = {
+        "scan_utc_ms": stamp,
+        "prev_sha256": "GENESIS",
+        "quote_health": [{"asset": a, "status": "INSUFFICIENT_VERIFIED_LIQUIDITY"
+                          if weak and a == "SOL" else "WATCH_ONLY"} for a in ASSETS],
+        "candle_diagnostics": [{"asset": a, "status": "HYPOTHESIS_ONLY",
+                                 "last_closed_bar_ms": stamp - 60_000} for a in ASSETS] if candles else [],
+        "zero_valid_candle_sources": not candles,
+    }
+    row["sha256"] = "invalid" if corrupt else digest(row)
+    return (canonical(row) + "\n").encode()
+
+
+class Assessments(unittest.TestCase):
+    def test_workflow_uses_module_and_publishes_health(self):
         workflow = (Path(__file__).resolve().parents[1] /
                     ".github/workflows/evidence_watchdog.yml").read_text()
         self.assertIn("Independent V2 evidence and freshness audit", workflow)
-        script = workflow.split("python - <<'PY'\n", 1)[1].split("\n          PY", 1)[0]
-        code = compile(textwrap.dedent(script), "watchdog", "exec")
-        calls = []
-        stamp = int(time.time()*1000) - age_minutes*60000
+        self.assertIn("python -m radar.watchdog", workflow)
+        self.assertIn("out/watchdog_health.json", workflow)
 
-        row = {"scan_utc_ms":stamp, "prev_sha256":"GENESIS",
-               "quote_health":[{"asset":a,"status":"INSUFFICIENT_VERIFIED_LIQUIDITY"
-                                if weak and a=="SOL" else "WATCH_ONLY"} for a in ("BTC","ETH","SOL")],
-               "candle_diagnostics":[{"asset":a,"status":"HYPOTHESIS_ONLY",
-                                      "last_closed_bar_ms":stamp-60000} for a in ("BTC","ETH","SOL")],
-               "zero_valid_candle_sources":False}
-        row["sha256"]=digest(row)
-        if corrupt:
-            row["sha256"]="invalid"
-        def show(cmd, **kwargs):
-            if "observations/scan.jsonl" in cmd[-1]:
-                if corrupt == 'malformed': return b'{broken'
-                return (canonical(row)+"\n").encode()
-            return json.dumps({"scan_utc_ms":stamp}).encode()
+    def test_fresh_weak_quotes_do_not_dispatch_even_after_next_sample_due(self):
+        for age in (5, 31, 120):
+            result = watchdog.assess("V2", ledger(age, weak=True), NOW_MS)
+            self.assertEqual(result["status"], "QUOTE_QUALITY_DEGRADED")
+            self.assertFalse(result["recovery_due"])
+            self.assertEqual(result["quote_status_by_asset"]["SOL"], "INSUFFICIENT_VERIFIED_LIQUIDITY")
+
+    def test_rate_of_capture_is_distinct_from_candle_outage(self):
+        early = watchdog.assess("V2", ledger(29, candles=False), NOW_MS)
+        self.assertEqual(early["status"], "CANDLE_SOURCE_DEGRADED")
+        self.assertFalse(early["recovery_due"])
+        self.assertTrue(watchdog.assess("V2", ledger(30, candles=False), NOW_MS)["recovery_due"])
+        stale = watchdog.assess("V2", ledger(121, weak=True), NOW_MS)
+        self.assertEqual(stale["status"], "EVIDENCE_STALE")
+        self.assertTrue(stale["recovery_due"])
+
+    def test_corruption_in_each_ledger_and_unreadable_refs_do_not_dispatch(self):
+        for content in (ledger(181, corrupt=True), b"{bad", b"[]"):
+            with patch.object(watchdog, "read_ledger", return_value=content), patch.object(watchdog, "recover") as send:
+                result = watchdog.check_targets("test/repo", "test", "main", NOW_MS)
+            self.assertEqual({row["status"] for row in result.values()}, {"EVIDENCE_INTEGRITY_FAILED"})
+            send.assert_not_called()
+        with patch.object(watchdog, "read_ledger", side_effect=subprocess.TimeoutExpired("git", 1)), \
+                patch.object(watchdog, "recover") as send:
+            result = watchdog.check_targets("test/repo", "test", "main", NOW_MS)
+        self.assertEqual({row["status"] for row in result.values()}, {"EVIDENCE_UNREADABLE"})
+        send.assert_not_called()
+
+    def test_only_confirmed_missing_branch_can_bootstrap(self):
+        ref = subprocess.CompletedProcess("git", 2)
+        with patch.object(watchdog.subprocess, "run",
+                          side_effect=[subprocess.CalledProcessError(128, "git"), ref]):
+            self.assertIsNone(watchdog.read_ledger("missing", "ledger.jsonl"))
+        result = watchdog.assess("V3 PAPER", None, NOW_MS)
+        self.assertEqual(result["status"], "BRANCH_MISSING")
+        self.assertTrue(result["recovery_due"])
+
+
+class Dispatch(unittest.TestCase):
+    def run_recovery(self, runs):
+        calls = []
 
         class Response(io.BytesIO):
             status = 204
 
         def request(req, timeout):
-            calls.append((req.get_method(), req.full_url))
-            return Response(json.dumps({"total_count": int(active)}).encode())
+            calls.append(req)
+            return Response(json.dumps({"workflow_runs": runs}).encode())
 
-        output = io.StringIO()
-        with patch.dict(os.environ, {"GH_REPOSITORY":"test/repo","GH_TOKEN":"test"}), \
-             patch("subprocess.run"), \
-             patch("subprocess.check_output", side_effect=show), \
-             patch("urllib.request.urlopen", side_effect=request), redirect_stdout(output):
-            exec(code, {})
-        return calls, output.getvalue()
+        with patch.object(watchdog, "urlopen", side_effect=request):
+            result = watchdog.recover("research_v2.yml", "test/repo", "test", "main", NOW_MS)
+        return result, calls
 
-    def test_stale_dispatch_does_not_claim_fresh(self):
-        calls, log = self.run_watchdog(180)
-        self.assertEqual(len([c for c in calls if c[0] == "POST"]), 3)
-        self.assertIn("RECOVERY_PENDING", log)
-        self.assertNotIn("EVIDENCE_FRESHNESS_OK", log)
+    def test_running_job_and_recent_offcycle_dispatch_prevent_duplicates(self):
+        for run, reason in [
+            ({"status": "pending"}, "ALREADY_ACTIVE"),
+            ({"status": "completed", "event": "workflow_dispatch",
+              "created_at": (NOW - timedelta(minutes=45)).isoformat()}, "COOLDOWN"),
+        ]:
+            with self.subTest(reason=reason):
+                result, calls = self.run_recovery([run])
+                self.assertEqual(result, reason)
+                self.assertEqual([x.get_method() for x in calls], ["GET"])
 
-    def test_active_producer_is_not_dispatched_again(self):
-        calls, log = self.run_watchdog(180, active=True)
-        self.assertTrue(calls)
-        self.assertFalse(any(c[0] == "POST" for c in calls))
-        self.assertIn("RECOVERY_ALREADY_ACTIVE", log)
+    def test_dispatch_after_cooldown_without_claiming_recovery(self):
+        result, calls = self.run_recovery([{"status": "completed", "event": "workflow_dispatch",
+                                           "created_at": (NOW - timedelta(minutes=90)).isoformat()}])
+        self.assertEqual(result, "DISPATCHED")
+        self.assertEqual([x.get_method() for x in calls], ["GET", "POST"])
+        self.assertEqual(json.loads(calls[-1].data), {"ref": "main"})
 
-    def test_fresh_no_remote_dispatch(self):
-        calls, log = self.run_watchdog(20)
-        self.assertFalse(calls)
-        self.assertIn("EVIDENCE_FRESHNESS_OK", log)
-
-    def test_fresh_weak_quotes_not_healthy_or_immediately_retried(self):
-        calls, log = self.run_watchdog(5, weak=True)
-        self.assertFalse(calls)
-        self.assertIn("EVIDENCE_QUALITY_DEGRADED", log)
-        self.assertNotIn("EVIDENCE_FRESHNESS_OK", log)
-
-    def test_weak_quotes_retry_once_next_sample_due(self):
-        calls, log = self.run_watchdog(31, weak=True)
-        posts = [url for method,url in calls if method=="POST"]
-        self.assertEqual(len(posts),1)
-        self.assertIn("/research_v2.yml/dispatches", posts[0])
-        self.assertIn("RECOVERY_PENDING", log)
-
-    def test_bad_chain_fails_without_rewriting(self):
-        with self.assertRaisesRegex(SystemExit,"EVIDENCE_INTEGRITY_FAILED"):
-            self.run_watchdog(5, corrupt=True)
-
-    def test_malformed_v2_evidence_is_not_dispatched(self):
-        with self.assertRaisesRegex(SystemExit,"EVIDENCE_INTEGRITY_FAILED"):
-            self.run_watchdog(5, corrupt="malformed")
+    def test_recovery_attempt_result_preserves_stale_status(self):
+        with patch.object(watchdog, "read_ledger", return_value=ledger(180)), \
+                patch.object(watchdog, "recover", return_value="DISPATCHED") as send:
+            result = watchdog.check_targets("test/repo", "test", "main", NOW_MS)
+        self.assertEqual(send.call_count, 3)
+        self.assertTrue(all(row["status"] == "EVIDENCE_STALE" and row["recovery"] == "DISPATCHED"
+                            for row in result.values()))
