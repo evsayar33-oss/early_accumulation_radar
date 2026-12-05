@@ -1,21 +1,24 @@
 {
   "repository": "evsayar33-oss/early_accumulation_radar",
-  "observed_at": "2026-12-05T14:41:27.066388+00:00",
+  "observed_at": "2026-12-05T15:35:10.111698+00:00",
   "metrics": {
     "repository_bytes": 138665984,
     "cache_bytes": 0,
-    "artifact_bytes": 139236412,
-    "artifact_count": 912,
-    "release_count": 11,
-    "v18_logical_replay_bytes": 302123745,
-    "release_asset_bytes": 276940270
+    "artifact_bytes": 139414718,
+    "artifact_count": 915,
+    "release_count": 12,
+    "v18_logical_replay_bytes": 312684409,
+    "release_asset_bytes": 284869395
   },
-  "alerts": [
-    "v18_logical_replay_bytes: warning budget projected in 6.1 days (linear estimate)"
-  ],
+  "alerts": [],
   "errors": [],
   "repaired": [],
-  "archives": [],
+  "archives": [
+    {
+      "id": 15937242741,
+      "tag": "evidence-archive-31874485"
+    }
+  ],
   "billing_quota": "unknown: account billing permission required",
   "cache_inventory": {
     "listed_bytes": 0,
@@ -25,7 +28,7 @@
     "status": "MATCHED",
     "families": {}
   },
-  "archive_candidates": 0,
+  "archive_candidates": 1,
   "archive_pending": 0,
   "workflow_states": {
     ".github/workflows/audit_evidence.yml": "active",
@@ -69,7 +72,7 @@
     "verified_at": "2026-12-04T16:37:43.592028+00:00",
     "bytes": 2988,
     "sha256": "bfbb79d539a5f859f1d451e0c3b533bcffd681f9cf226b864e35f7f1d374ded4",
-    "eligible_count": 10
+    "eligible_count": 11
   },
   "operational_warning_budgets": {
     "repository_bytes": 734003200,
@@ -80,5 +83,5 @@
   },
   "large_files": [],
   "default_branch_commit_age_days": 0,
-  "status": "attention"
+  "status": "ok"
 }
