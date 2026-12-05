@@ -65,13 +65,17 @@ def assess(label, raw, now_ms):
             quote_status_by_asset=health["quote_status_by_asset"],
             missing_candle_assets=health["missing_candle_assets"],
             prior_gap_count=health["prior_gap_count"],
+            failed_source_count=health["latest_failed_source_count"],
         )
     if age > MAX_AGE:
         result.update(status="EVIDENCE_STALE", recovery_due=True)
     elif label == "V2" and not health["candle_observation_ok"]:
         result.update(status="CANDLE_SOURCE_DEGRADED", recovery_due=age >= 30 * MINUTE_MS)
     elif label == "V2" and not health["quote_quality_ok"]:
-        result["status"] = "QUOTE_QUALITY_DEGRADED"
+        # Retry delayed samples with source failures, not ordinary thin books.
+        result.update(status="QUOTE_QUALITY_DEGRADED", recovery_due=(
+            age >= 30 * MINUTE_MS and bool(health["latest_failed_source_count"])
+        ))
     return result
 
 

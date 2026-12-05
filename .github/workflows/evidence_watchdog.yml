@@ -2,7 +2,9 @@ name: Evidence freshness watchdog and recovery
 on:
   push:
     branches: [main]
-    paths: ['.github/workflows/evidence_watchdog.yml']
+    paths:
+      - '.github/workflows/evidence_watchdog.yml'
+      - 'radar/watchdog.py'
   workflow_dispatch:
   # Scheduled workflows can be delayed together. An independently completed
   # audit provides another recovery opportunity without rewriting missed ticks.

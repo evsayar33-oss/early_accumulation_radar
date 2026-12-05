@@ -15,7 +15,7 @@ NOW_MS = int(NOW.timestamp() * 1000)
 ASSETS = ("BTC", "ETH", "SOL")
 
 
-def ledger(age, *, weak=False, candles=True, corrupt=False):
+def ledger(age, *, weak=False, candles=True, corrupt=False, failed_sources=None):
     stamp = NOW_MS - age * watchdog.MINUTE_MS
     row = {
         "scan_utc_ms": stamp,
@@ -26,6 +26,8 @@ def ledger(age, *, weak=False, candles=True, corrupt=False):
                                  "last_closed_bar_ms": stamp - 60_000} for a in ASSETS] if candles else [],
         "zero_valid_candle_sources": not candles,
     }
+    if failed_sources is not None:
+        row["failed_source_count"] = failed_sources
     row["sha256"] = "invalid" if corrupt else digest(row)
     return (canonical(row) + "\n").encode()
 
@@ -44,6 +46,13 @@ class Assessments(unittest.TestCase):
             self.assertEqual(result["status"], "QUOTE_QUALITY_DEGRADED")
             self.assertFalse(result["recovery_due"])
             self.assertEqual(result["quote_status_by_asset"]["SOL"], "INSUFFICIENT_VERIFIED_LIQUIDITY")
+
+    def test_degraded_quotes_with_source_errors_retry_when_next_sample_is_due(self):
+        for age, due in ((29, False), (30, True)):
+            result = watchdog.assess("V2", ledger(age, weak=True, failed_sources=6), NOW_MS)
+            self.assertEqual(result["status"], "QUOTE_QUALITY_DEGRADED")
+            self.assertEqual(result["failed_source_count"], 6)
+            self.assertEqual(result["recovery_due"], due)
 
     def test_rate_of_capture_is_distinct_from_candle_outage(self):
         early = watchdog.assess("V2", ledger(29, candles=False), NOW_MS)
