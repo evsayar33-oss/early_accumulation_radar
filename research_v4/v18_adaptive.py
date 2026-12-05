@@ -104,8 +104,14 @@ def catalog(market,generation=0,retained=None,keep=None):
 def compute_flags(bars, market, specs):
     import numpy as np
     import pandas as pd
-    from eaverse import indicator_bank as bank
     from research_v4.v18_numeric import signal as numeric_signal
+
+    def evaluate_indicator(data, spec, cache):
+        if spec.get("kind") == "numeric":
+            return numeric_signal(data, spec, cache)
+        from eaverse.indicator_bank import signal
+        return signal(data, spec["rule"])
+
     frame=pd.DataFrame(bars)
     c,h,l,v=frame.close,frame.high,frame.low,frame.volume
     rng=(h-l)/c
@@ -155,8 +161,7 @@ def compute_flags(bars, market, specs):
         try:
             tf=spec["frame"]
             if tf in ("1d","15m"):
-                if spec.get("kind")=="numeric":f,ok=numeric_signal(frame,spec,numeric_caches[tf])
-                else:f,ok=bank.signal(frame,spec["rule"])
+                f,ok=evaluate_indicator(frame,spec,numeric_caches[tf])
                 flags[key]=[bool(x) if bool(y) else None for x,y in zip(f,ok)]
             else:
                 if tf not in aggregated:
@@ -185,8 +190,7 @@ def compute_flags(bars, market, specs):
                 larger,ends=aggregated[tf]
                 if larger.empty:
                     flags[key]=[None]*len(bars);continue
-                if spec.get("kind")=="numeric":f,ok=numeric_signal(larger,spec,numeric_caches[tf])
-                else:f,ok=bank.signal(larger,spec["rule"])
+                f,ok=evaluate_indicator(larger,spec,numeric_caches[tf])
                 from bisect import bisect_right
                 vals=[bool(x) if bool(y) else None for x,y in zip(f,ok)]
                 positions=[bisect_right(ends,b["end"])-1 for b in bars]

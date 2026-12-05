@@ -82,7 +82,7 @@ def main():
         lines.append(f"**{scenario}**: "+", ".join(f"{k}={v}" for k,v in sorted(counts.items())))
     lines+=["","## Limits"]+["- "+s for s in report["conclusions"]]
     (out/"report.md").write_text("\n".join(lines)+"\n")
-    print("V3_DIAGNOSTIC_DONE",len(per) if False else len(report["per_symbol"]))
+    print("V3_DIAGNOSTIC_DONE",len(report["per_symbol"]))
     return report
 
 if __name__=="__main__":
