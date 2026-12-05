@@ -10,8 +10,8 @@ from .providers import SYMBOLS, VENUES
 from .flow_coherence import annotate
 
 def v2_quotes(assets):
-    # Extra independent public spot source only here; V3/PAPER defaults remain pinned.
-    return scan(assets=assets, venues=VENUES+("kucoin",))
+    # Extra independent public spot sources only here; V3/PAPER defaults remain pinned.
+    return scan(assets=assets, venues=VENUES+("kucoin","htx"))
 
 def collect(assets=("BTC","ETH","SOL"),tape=fetch_tape,candles=fetch_candles,quotes=v2_quotes):
     quotes_report=quotes(assets=assets)
