@@ -2,7 +2,9 @@ import unittest,tempfile,subprocess,sys,json
 from pathlib import Path
 from radar.ledger import append,read_verify
 from radar.audit import audit
-from radar.telegram_health import validate
+from radar.telegram_health import validate, _call
+from urllib.error import URLError, HTTPError
+from io import BytesIO
 from radar.providers import Quote
 from radar.engine import analyze
 from radar.tape import parse as parse_tape
@@ -75,4 +77,50 @@ class Integrity(unittest.TestCase):
             return {"is_bot":True} if method=="getMe" else {"id":"123"} if method=="getChat" else {"message_id":42}
         self.assertEqual(validate("secret","123",True,call=mock),"TEST_MESSAGE_ACCEPTED_BY_TELEGRAM")
         self.assertEqual(calls,["getMe","getChat","sendMessage"])
+    def test_transient_read_retry_without_token_logging(self):
+        calls=[];delays=[]
+        def opener(request,timeout):
+            calls.append(request)
+            if len(calls)<3:raise URLError("secret")
+            response=BytesIO(b'{"ok":true,"result":{"is_bot":true}}')
+            response.status=200
+            return response
+        self.assertEqual(_call("secret","getMe",{},opener=opener,sleep=delays.append),{"is_bot":True})
+        self.assertEqual(delays,[1,2])
+        self.assertEqual(len(calls),3)
+
+    def test_no_retry_after_ambiguous_send(self):
+        calls=[]
+        def opener(request,timeout):
+            calls.append(request)
+            raise TimeoutError("secret")
+        with self.assertRaisesRegex(RuntimeError,"^TELEGRAM_NETWORK_UNREACHABLE$"):
+            _call("secret","sendMessage",{},opener=opener,sleep=lambda _: self.fail("duplicate send"))
+        self.assertEqual(len(calls),1)
+
+    def test_permanent_auth_error_does_not_retry(self):
+        def opener(request,timeout):
+            raise HTTPError(request.full_url,403,"Forbidden",{},None)
+        with self.assertRaisesRegex(RuntimeError,"^TELEGRAM_HTTP_403$"):
+            _call("secret","getChat",{},opener=opener,sleep=lambda _: self.fail("retry forbidden"))
+
+    def test_rate_limit_respects_retry_after(self):
+        calls=[];delays=[]
+        def opener(request,timeout):
+            calls.append(request)
+            if len(calls)==1:raise HTTPError(request.full_url,429,"Too Many Requests",{"Retry-After":"5"},None)
+            response=BytesIO(b'{"ok":true,"result":{"id":"123"}}')
+            response.status=200
+            return response
+        self.assertEqual(_call("secret","getChat",{},opener=opener,sleep=delays.append),{"id":"123"})
+        self.assertEqual(delays,[5])
+
+    def test_persistent_network_failure_stays_visible(self):
+        def opener(request,timeout):
+            raise URLError("secret")
+        delays=[]
+        with self.assertRaisesRegex(RuntimeError,"^TELEGRAM_NETWORK_UNREACHABLE$"):
+            _call("secret","getMe",{},opener=opener,sleep=delays.append)
+        self.assertEqual(delays,[1,2])
+
 if __name__=="__main__":unittest.main()
