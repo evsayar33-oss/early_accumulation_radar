@@ -86,3 +86,7 @@ permission is added. A registration or zero samples is not a result.
 - [Native research Actions](../../actions/workflows/native_strategy_research.yml): `research_scope.json` teknik, temel/olay, hesaplama, yön, işlem, sentez, bağımsız doğrulama ve kapasite boyutlarını ayırır. `IMPLEMENTATION_PRESENT_NOT_TEST_PROOF` gerçek test sonucu değildir.
 - Yerel veri yalnız kendi repo iş akışında; tek gerçek kaynak, sınırlı iş paketleri, mevcut guardian arşivi. PAPER ve LIVE onayından bağımsız.
 - Mevcut kapsam motorları kendi katalog ve ileri kanıt kapılarıyla çalışmaya devam eder.
+
+### V18 sonuçlarında örneklem belirsizliği (Eaverse istatistik denetimi)
+
+Yeni gerçek testlerin precision, recall ve false-positive rate alanları için ayrı paydalar ve betimsel Wilson %95 aralıkları raporlanır. Eksik örneklem null kalır. Çapraz varlık bağımlılığı, örtüşen olaylar ve çoklu deneme etkisi düzeltilmiş değildir; hiçbir keşif eşiği, kural kimliği, ileri test, PAPER veya Telegram karar kuralı değişmez. Eski kayıtlar yeniden yazılmaz.

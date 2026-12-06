@@ -17,6 +17,23 @@ def bars(n,start=T):
              "close":100.25+i*.01,"volume":1000.0+i} for i in range(n)]
 
 class Sources(unittest.TestCase):
+    def test_event_uncertainty_does_not_invent_zero_or_independent_evidence(self):
+        e=a.descriptive_event_uncertainty(0,0,0,0)
+        self.assertIsNone(e["precision"])
+        self.assertIsNone(e["recall"])
+        self.assertIsNone(e["fpr"])
+        self.assertFalse(e["dependence_adjusted"])
+        self.assertFalse(e["selection_adjusted"])
+        small=a.descriptive_event_uncertainty(8,2,2,8)
+        large=a.descriptive_event_uncertainty(800,200,200,800)
+        self.assertEqual(small["precision_n"],10)
+        self.assertLess(small["precision"][0],.8)
+        self.assertGreater(small["precision"][1],.8)
+        self.assertGreater(small["precision"][1]-small["precision"][0],
+                           large["precision"][1]-large["precision"][0])
+        self.assertEqual(a.descriptive_event_uncertainty(4,0,0,6)["precision"][1],1.0)
+
+
     def test_completed_only_validated(self):
         data={"code":"0","data":[[str(T),"100","102","99","101","2","4","400","1"],
                  [str(T+s.BAR_MS),"101","105","100","102","3","5","500","0"]]}
