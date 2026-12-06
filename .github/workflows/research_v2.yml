@@ -73,6 +73,7 @@ jobs:
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
         run: python -m radar.notify --input out/research.json
       - name: Fail closed if all valid candle sources unavailable
+        if: always() && !cancelled()
         run: |
           python - <<'PY'
           import json
