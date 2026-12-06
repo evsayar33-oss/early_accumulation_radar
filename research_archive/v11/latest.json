@@ -1,6 +1,6 @@
 {
   "active_trials": [],
-  "asof_utc": "2026-12-05T10:56:02.312934+00:00",
+  "asof_utc": "2026-12-06T10:36:06.817085+00:00",
   "claims": {
     "association_not_causation": true,
     "matched_controls_not_full_universe_ppv": true,
@@ -40,6 +40,6 @@
   "source_outcome_counts": {
     "PENDING_INCOMPLETE_FUTURE_SNAPSHOTS": 480
   },
-  "source_scans_in_window": 115,
-  "source_sha256": "6fe3c7f0216519eaf9899a3ec2193426248c792570470b69279131abc25fbe66"
+  "source_scans_in_window": 124,
+  "source_sha256": "8b930757f46ce3f0d788db09f19ccf66539db89003d674a2b80af7d788c39a3d"
 }
