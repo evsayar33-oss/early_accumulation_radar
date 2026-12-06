@@ -47,7 +47,8 @@ NATIVE = ("volume_high","volume_z2","volume_ratio_125","volume_ratio_300","quiet
           "failed_breakout","failed_breakdown","quiet_accumulation","quiet_distribution",
           "oi_rise","funding_positive","basis_positive","tight_spread")
 MACRO = tuple("macro_"+s+"_inflow" for s in ("SPY","IWM","IBIT","ETHA","GLD","SGOV"))
-FRAMES = {"CRYPTO":("15m","30m","1h","2h","4h"),"BIST":("1d","1w"),"US":("1d","1w")}
+CONTEXT_WIDTH = {"8h":8*3600000,"12h":12*3600000,"1d":24*3600000}
+FRAMES = {"CRYPTO":("15m","30m","1h","2h","4h","8h","12h","1d"),"BIST":("1d","1w"),"US":("1d","1w")}
 FRAME_WIDTH = {"30m":1_800_000,"1h":3_600_000,"2h":7_200_000,"4h":14_400_000}
 MAX_TERMS = 6
 PAIR_PROPOSAL_LIMIT = 96
@@ -101,7 +102,7 @@ def catalog(market,generation=0,retained=None,keep=None):
                 result[key]=spec
     return result
 
-def compute_flags(bars, market, specs):
+def compute_flags(bars, market, specs, context_bars=None):
     import numpy as np
     import pandas as pd
     from research_v4.v18_numeric import signal as numeric_signal
@@ -160,7 +161,31 @@ def compute_flags(bars, market, specs):
     for key,spec in specs.items():
         try:
             tf=spec["frame"]
-            if tf in ("1d","15m"):
+            if market=="CRYPTO" and tf in CONTEXT_WIDTH:
+                if tf not in aggregated:
+                    width=CONTEXT_WIDTH[tf]
+                    groups=defaultdict(list)
+                    for b in context_bars or []:
+                        groups[b["start"]//width].append(b)
+                    blocks=[];ends=[]
+                    for bucket,chunk in sorted(groups.items()):
+                        required=width//source.CONTEXT_BAR_MS
+                        if (len(chunk)!=required or chunk[0]["start"]!=bucket*width
+                                or chunk[-1]["end"]!=(bucket+1)*width or not valid_path(chunk,market)):
+                            continue
+                        blocks.append({"open":chunk[0]["open"],"high":max(b["high"] for b in chunk),
+                                       "low":min(b["low"] for b in chunk),"close":chunk[-1]["close"],
+                                       "volume":sum(b["volume"] for b in chunk)})
+                        ends.append(chunk[-1]["end"])
+                    bounds=[0]+[i for i in range(1,len(ends)) if ends[i]-ends[i-1]!=width]+[len(ends)]
+                    aggregated[tf]=[(pd.DataFrame(blocks[a:z]),ends[a:z])
+                                    for a,z in zip(bounds,bounds[1:]) if z>a]
+                by_end={}
+                for part,(larger,ends) in enumerate(aggregated[tf]):
+                    f,ok=evaluate_indicator(larger,spec,numeric_caches[(tf,part)])
+                    by_end.update(zip(ends,[bool(x) if bool(y) else None for x,y in zip(f,ok)]))
+                flags[key]=[by_end.get(b["end"]//CONTEXT_WIDTH[tf]*CONTEXT_WIDTH[tf]) for b in bars]
+            elif tf in ("1d","15m"):
                 f,ok=evaluate_indicator(frame,spec,numeric_caches[tf])
                 flags[key]=[bool(x) if bool(y) else None for x,y in zip(f,ok)]
             else:
@@ -276,7 +301,7 @@ def records_from_panel(key,panel,asof,specs,known,allow_forward,macro):
     last_break=max((i for i in range(1,len(bars)) if not valid_path(bars[i-1:i+1],market)),default=0)
     bars=bars[last_break:]
     if len(bars)<61:return [],{}
-    flagrows,errors=compute_flags(bars,market,specs)
+    flagrows,errors=compute_flags(bars,market,specs,panel.get("context_bars"))
     rows=[]
     n=HORIZON[market]
     # Nonoverlapping retrospective blocks; uniformly sample across the available
@@ -292,7 +317,11 @@ def records_from_panel(key,panel,asof,specs,known,allow_forward,macro):
         return valid_path(bars[max(0,i-90):i+1],market) and bool(flags_at(i))
     def make(i,kind,seen):
         bar=bars[i]
-        return {"id":obs_id(market,symbol,venue,bar["end"],kind,panel.get("cohort")), "kind":kind,"market":market,
+        context=[b for b in panel.get("context_bars",[]) if b["end"]<=bar["end"]]
+        receipt={"native_frame":"4h","venue":venue,"bars":len(context),
+                 "first_start":context[0]["start"],"last_end":context[-1]["end"],
+                 "sha256":digest(context)} if context else None
+        return {"context_receipt":receipt,"id":obs_id(market,symbol,venue,bar["end"],kind,panel.get("cohort")), "kind":kind,"market":market,
                 "symbol":symbol,"venue":venue,"anchor":bar["end"],"seen":seen,"liquidity":liquidity(bars,i),
                 "features":flags_at(i),"asof_bar_sha":digest(bars[max(0,i-90):i+1]),
                 "corroboration":panel["corroboration"],"source_sha":panel.get("source_sha"),
