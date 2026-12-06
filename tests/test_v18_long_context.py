@@ -1,7 +1,10 @@
+import importlib.util
 import unittest
 from unittest.mock import Mock
 from research_v4 import v18_adaptive as a, v18_sources as s
 
+
+EXT=all(importlib.util.find_spec(n) for n in ("pandas","numpy","eaverse","research","scipy"))
 
 def bars(width,n,start=0):
     return [{"start":start+i*width,"end":start+(i+1)*width,
@@ -14,6 +17,7 @@ class LongContext(unittest.TestCase):
         return {"kind":"numeric","family":"return_pct","window":1,
                 "operator":"above","threshold":0.0,"frame":frame}
 
+    @unittest.skipUnless(EXT,"Dedicated research CI installs pinned engines")
     def test_exact_completed_context_and_no_future(self):
         day=24*3600000
         base=bars(s.BAR_MS,96*3)
@@ -28,6 +32,7 @@ class LongContext(unittest.TestCase):
         self.assertTrue(full["8h"][63])
         self.assertTrue(full["12h"][95])
 
+    @unittest.skipUnless(EXT,"Dedicated research CI installs pinned engines")
     def test_missing_context_unknown_not_negative(self):
         base=bars(s.BAR_MS,96*3)
         specs={"daily":self.spec("1d")}
