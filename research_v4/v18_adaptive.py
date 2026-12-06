@@ -466,6 +466,26 @@ def rows_for_rule(rows,r):
     return [x for x in rows if (not keys.intersection(ASOF_ONLY) or x.get("kind")=="FIRST_SEEN")
             and all(k in x.get("feature_catalog_keys",x["features"]) for k in keys if k.startswith(("e_", "n_")))]
 
+def descriptive_event_uncertainty(tp, fn, fp, tn):
+    """Eaverse statistical-audit Wilson method, separate from discovery gates.
+
+    Cross-asset and overlapping events are dependent; these intervals are
+    descriptive only, not selection-adjusted significance or forward proof.
+    """
+    def interval(hits, n):
+        if not n:
+            return None
+        z = 1.95996398454
+        p = hits / n
+        denom = 1 + z*z/n
+        center = (p + z*z/(2*n))/denom
+        radius = z*math.sqrt(p*(1-p)/n + z*z/(4*n*n))/denom
+        return [round(max(0., center-radius), 5), round(min(1., center+radius), 5)]
+    return {"method":"WILSON95_DESCRIPTIVE_ONLY", "selection_adjusted":False,
+            "dependence_adjusted":False, "precision_n":tp+fp, "recall_n":tp+fn,
+            "fpr_n":fp+tn, "precision":interval(tp,tp+fp),
+            "recall":interval(tp,tp+fn), "fpr":interval(fp,fp+tn)}
+
 def evaluate(rows,r):
     rows=rows_for_rule(rows,r)
     # Complete population denominator, including opposite-side moves.
@@ -514,6 +534,7 @@ def evaluate(rows,r):
         reason="COST_OR_CONTROL_FAILURE"
     else:reason="DISCOVERY_PROMISING"
     s["reason"]=reason
+    s["descriptive_uncertainty"]=descriptive_event_uncertainty(a,b,c,d)
     s["transfer"]=strategy_forward.transfer(rows,r,predicate,COST[r["market"]])
     return s
 
@@ -868,7 +889,8 @@ def run(state,panels,settle,asof,metadata,macro,specs_by_market,cursor=None,allo
                                  "reason":a["stats"]["reason"],"rows":a["stats"]["rows"],
                                  "lift":a["stats"]["lift"],"recall":a["stats"]["recall"],
                                  "fpr":a["stats"]["fpr"],
-                                 "stress_excess":a["stats"]["matched_stress_excess"]}
+                                 "stress_excess":a["stats"]["matched_stress_excess"],
+                                 "descriptive_uncertainty":a["stats"].get("descriptive_uncertainty")}
                                 for a in new_attempts],
             "rule_statuses":dict(Counter(a["stats"]["reason"] for a in attempts.values())),
             "event_audits":event_audits,
