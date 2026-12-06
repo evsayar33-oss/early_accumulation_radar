@@ -157,7 +157,7 @@ class Sources(unittest.TestCase):
 class Research(unittest.TestCase):
     def test_catalog_actual_multiframe_and_causal(self):
         specs=a.catalog("CRYPTO")
-        self.assertEqual({v["frame"] for v in specs.values()},{"15m","30m","1h","2h","4h"})
+        self.assertEqual({v["frame"] for v in specs.values()},{"15m","30m","1h","2h","4h","8h","12h","1d"})
         self.assertGreaterEqual(len(specs),1500)
         numeric=[v for v in specs.values() if v.get("kind")=="numeric"]
         self.assertEqual({v["family"] for v in numeric},{"return_pct","log_return","price_z","volume_z","range_z",

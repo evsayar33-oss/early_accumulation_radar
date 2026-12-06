@@ -61,6 +61,21 @@ jobs:
           python -m unittest discover -s tests -v
           python "$RUNNER_TEMP/quant_superlab/tests/test_ear_adaptive.py" -v
           python -m compileall -q research_v4 radar
+      - name: Read-only native 4h context smoke
+        run: |
+          python - <<'PY'
+          from research_v4.v18_sources import fetch_context_candles, now_ms, VENUES
+          successes = 0
+          instant = now_ms()
+          for venue in VENUES:
+              try:
+                  bars = fetch_context_candles("LINKUSDT", venue, instant)
+                  print("NATIVE_4H_CONTEXT", venue, len(bars), bars[0]["start"], bars[-1]["end"])
+                  successes += int(len(bars) >= 30)
+              except Exception as exc:
+                  print("NATIVE_4H_UNAVAILABLE", venue, type(exc).__name__)
+          assert successes, "No native 4h research source was verified"
+          PY
   research:
     if: >-
       (github.event_name == 'workflow_run' &&

@@ -15,6 +15,7 @@ from research_v4.v12_equity_patterns import read_quality
 from radar.ledger import digest, read_verify
 
 BAR_MS = 15 * 60_000
+CONTEXT_BAR_MS = 4 * 60 * 60_000
 VENUES = ("okx", "bitget", "binance")
 MAX_HISTORY = 300
 MAX_SYMBOLS = 32
@@ -24,7 +25,7 @@ CORE = {"BTCUSDT", "ETHUSDT", "SOLUSDT", "BNBUSDT", "XRPUSDT"}
 def now_ms():
     return int(datetime.now(timezone.utc).timestamp() * 1000)
 
-def parse_bars(raw, venue, asof):
+def parse_bars(raw, venue, asof, *, width=BAR_MS):
     if venue == "okx":
         if raw.get("code") != "0":
             raise ValueError("OKX_CANDLE_ERROR")
@@ -40,9 +41,9 @@ def parse_bars(raw, venue, asof):
     rows = {}
     for r in source:
         t = int(r[0])
-        if t % BAR_MS:
+        if t % width:
             raise ValueError("NONALIGNED_CANDLE")
-        if t + BAR_MS > asof or (venue == "okx" and (len(r) < 9 or str(r[8]) != "1")):
+        if t + width > asof or (venue == "okx" and (len(r) < 9 or str(r[8]) != "1")):
             continue
         op, hi, lo, cl = map(float, r[1:5])
         # Use venue-native base volume, not OKX contracts.
@@ -50,7 +51,7 @@ def parse_bars(raw, venue, asof):
         vals = (op, hi, lo, cl, vol)
         if not all(math.isfinite(v) for v in vals) or min(vals[:4]) <= 0 or vol < 0 or lo > min(op,cl) or hi < max(op,cl):
             raise ValueError("INVALID_CANDLE")
-        q = {"start": t, "end": t + BAR_MS, "open": op, "high": hi, "low": lo, "close": cl, "volume": vol}
+        q = {"start": t, "end": t + width, "open": op, "high": hi, "low": lo, "close": cl, "volume": vol}
         if venue == "binance" and len(r) > 10 and float(r[5]) > 0:
             ratio = float(r[9]) / float(r[5])
             if math.isfinite(ratio) and 0 <= ratio <= 1:
@@ -237,11 +238,31 @@ def collect_crypto(previous, pending, *, asof, cursor, limit=MAX_SYMBOLS, get=pu
             continue
         new_panels[("CRYPTO",s,venue)]={"bars":rows,"corroboration":corroboration,"asof_microstructure":assets[s][venue],"cohort":COHORT,
              "underlying_metadata":assets[s][venue]["underlying_metadata"]}
+    # At most one extra public request per newly selected contract. An
+    # unavailable long-context feed does not interrupt 15m research/settlement.
+    def context_one(key):
+        _,sym,venue=key
+        try:
+            history=fetch_context_candles(sym,venue,asof,get)
+            small={b["end"]:b["close"] for b in new_panels[key]["bars"]}
+            shared=[b for b in history if b["end"] in small]
+            if not shared or any(not math.isclose(b["close"],small[b["end"]],rel_tol=1e-8) for b in shared):
+                raise ValueError("NATIVE_CONTEXT_CLOSE_MISMATCH")
+            return key,history,None
+        except (ValueError,RuntimeError,KeyError,TypeError,IndexError,OSError) as exc:
+            return key,None,type(exc).__name__
+    context_count=0
+    with ThreadPoolExecutor(max_workers=4) as pool:
+        for key,rows,error in pool.map(context_one,new_panels):
+            if error:errors["context:"+":".join(key[1:])]=error
+            else:
+                new_panels[key]["context_bars"]=rows
+                context_count+=1
     recovery=recover_pending_windows(data,pending,set(req),asof,get,errors,min(limit,24))
     settle={("CRYPTO",s,v):b for (s,v),b in data.items()}
     return new_panels,settle,next_cursor,{"universe_status":universe_status,"universe_size":raw_size,"verified_crypto_universe":len(assets),
         "excluded_underlyings":excluded,"cohort":COHORT,
-        "selected":len(symbols),"priority_selected":sum(s in priority for s in symbols),"new_panels":len(new_panels),"settlement_requests":len(req),"native_outcome_recovery":recovery,"errors":errors}
+        "selected":len(symbols),"priority_selected":sum(s in priority for s in symbols),"new_panels":len(new_panels),"native_4h_context_panels":context_count,"settlement_requests":len(req),"native_outcome_recovery":recovery,"errors":errors}
 
 def equity_panels(csv, quality, asof):
     sha,_=read_quality(csv,quality)
@@ -295,3 +316,25 @@ def macro_context(path, asof):
         flags["macro_"+symbol+"_inflow"]=bool(flow>0)
         provenance[symbol]={"flow_asof":a["flow_asof"],"provider":a.get("provider","PRIMARY"),"flow_net_usd_m":flow}
     return {"status":"DATED_CONTEXT" if flags else "NO_VERIFIED_FLOW","seen":seen,"sha":digest(doc),"flags":flags,"provenance":provenance}
+
+
+def fetch_context_candles(symbol, venue, asof, get=public_json):
+    """Same native perpetual, independent completed 4h history; no venue stitching."""
+    if not re.fullmatch(r"[A-Z0-9]{2,25}USDT", symbol):
+        raise ValueError("UNSAFE_SYMBOL")
+    if venue == "okx":
+        url = f"https://www.okx.com/api/v5/market/candles?instId={symbol[:-4]}-USDT-SWAP&bar=4H&limit=300"
+    elif venue == "bitget":
+        url = f"https://api.bitget.com/api/v2/mix/market/candles?symbol={symbol}&productType=USDT-FUTURES&granularity=4H&limit=300"
+    elif venue == "binance":
+        url = f"https://fapi.binance.com/fapi/v1/klines?symbol={symbol}&interval=4h&limit=300"
+    else:
+        raise ValueError("UNKNOWN_VENUE")
+    candles = parse_bars(get(url), venue, asof, width=CONTEXT_BAR_MS)
+    if not candles or candles[-1]["end"] != asof // CONTEXT_BAR_MS * CONTEXT_BAR_MS:
+        raise ValueError("NO_FRESH_NATIVE_4H_CONTEXT")
+    # Recursion may not cross a missing bar or a suspected contract rebase.
+    start = max((i for i in range(1,len(candles))
+                 if candles[i]["start"] != candles[i-1]["end"]
+                 or abs(candles[i]["open"]/candles[i-1]["close"]-1)>.75),default=0)
+    return candles[start:]
