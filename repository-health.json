@@ -1,22 +1,100 @@
 {
   "repository": "evsayar33-oss/early_accumulation_radar",
-  "observed_at": "2026-12-05T15:35:10.111698+00:00",
+  "observed_at": "2026-12-06T15:37:41.242113+00:00",
   "metrics": {
-    "repository_bytes": 138665984,
+    "repository_bytes": 142252032,
     "cache_bytes": 0,
-    "artifact_bytes": 139414718,
-    "artifact_count": 915,
-    "release_count": 12,
-    "v18_logical_replay_bytes": 312684409,
-    "release_asset_bytes": 284869395
+    "artifact_bytes": 144537914,
+    "artifact_count": 992,
+    "release_count": 31,
+    "v18_logical_replay_bytes": 371662153,
+    "release_asset_bytes": 329151549
   },
-  "alerts": [],
+  "alerts": [
+    "v18_logical_replay_bytes: warning budget projected in 6.2 days (linear estimate)"
+  ],
   "errors": [],
   "repaired": [],
   "archives": [
     {
       "id": 15937242741,
       "tag": "evidence-archive-31874485"
+    },
+    {
+      "id": 15940764402,
+      "tag": "evidence-archive-31881528"
+    },
+    {
+      "id": 15942126510,
+      "tag": "evidence-archive-31884253"
+    },
+    {
+      "id": 15948996881,
+      "tag": "evidence-archive-31897993"
+    },
+    {
+      "id": 15949252100,
+      "tag": "evidence-archive-31898504"
+    },
+    {
+      "id": 15949112541,
+      "tag": "evidence-archive-31898225"
+    },
+    {
+      "id": 15949807183,
+      "tag": "evidence-archive-31899614"
+    },
+    {
+      "id": 15948823524,
+      "tag": "evidence-archive-31897647"
+    },
+    {
+      "id": 15951582939,
+      "tag": "evidence-archive-31903165"
+    },
+    {
+      "id": 15956194091,
+      "tag": "evidence-archive-31912388"
+    },
+    {
+      "id": 15956278805,
+      "tag": "evidence-archive-31912557"
+    },
+    {
+      "id": 15956708863,
+      "tag": "evidence-archive-31913417"
+    },
+    {
+      "id": 15964752094,
+      "tag": "evidence-archive-31929504"
+    },
+    {
+      "id": 15967577537,
+      "tag": "evidence-archive-31935155"
+    },
+    {
+      "id": 15967736855,
+      "tag": "evidence-archive-31935473"
+    },
+    {
+      "id": 15968691386,
+      "tag": "evidence-archive-31937382"
+    },
+    {
+      "id": 15983220521,
+      "tag": "evidence-archive-31966441"
+    },
+    {
+      "id": 15986797253,
+      "tag": "evidence-archive-31973594"
+    },
+    {
+      "id": 15987036610,
+      "tag": "evidence-archive-31974073"
+    },
+    {
+      "id": 15988933812,
+      "tag": "evidence-archive-31977867"
     }
   ],
   "billing_quota": "unknown: account billing permission required",
@@ -28,7 +106,7 @@
     "status": "MATCHED",
     "families": {}
   },
-  "archive_candidates": 1,
+  "archive_candidates": 19,
   "archive_pending": 0,
   "workflow_states": {
     ".github/workflows/audit_evidence.yml": "active",
@@ -72,7 +150,7 @@
     "verified_at": "2026-12-04T16:37:43.592028+00:00",
     "bytes": 2988,
     "sha256": "bfbb79d539a5f859f1d451e0c3b533bcffd681f9cf226b864e35f7f1d374ded4",
-    "eligible_count": 11
+    "eligible_count": 30
   },
   "operational_warning_budgets": {
     "repository_bytes": 734003200,
@@ -83,5 +161,5 @@
   },
   "large_files": [],
   "default_branch_commit_age_days": 0,
-  "status": "ok"
+  "status": "attention"
 }
