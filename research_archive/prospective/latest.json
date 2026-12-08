@@ -1,7 +1,7 @@
 {
-  "all_settlements": 41,
-  "all_signals": 61,
-  "asof_utc": "2026-12-05T12:41:45.244638+00:00",
+  "all_settlements": 45,
+  "all_signals": 72,
+  "asof_utc": "2026-12-08T14:58:53.895399+00:00",
   "by_family": [
     {
       "family": "baseline/pullback_rebound",
@@ -33,29 +33,29 @@
     {
       "family": "baseline/pullback_rebound",
       "market": "CRYPTO",
-      "mean_excess_pct": -0.77268,
-      "mean_net_pct": -5.97132,
+      "mean_excess_pct": -0.93396,
+      "mean_net_pct": -7.21915,
       "methodology_sha256": "3445f7e4f81e35df008258ef75d0b2dc1a2a847dd7166d415dbe3e8c3f5e0cbc",
-      "n": 10,
+      "n": 11,
       "symbols": 8
     },
     {
       "family": "v2/capitulation_reversal",
       "market": "CRYPTO",
-      "mean_excess_pct": -2.42564,
-      "mean_net_pct": -7.60947,
+      "mean_excess_pct": 2.95562,
+      "mean_net_pct": -10.32749,
       "methodology_sha256": "3445f7e4f81e35df008258ef75d0b2dc1a2a847dd7166d415dbe3e8c3f5e0cbc",
-      "n": 1,
-      "symbols": 1
+      "n": 3,
+      "symbols": 3
     },
     {
       "family": "v3/downside_exhaustion",
       "market": "CRYPTO",
-      "mean_excess_pct": -2.42564,
-      "mean_net_pct": -7.60947,
+      "mean_excess_pct": 1.58157,
+      "mean_net_pct": -9.67608,
       "methodology_sha256": "3445f7e4f81e35df008258ef75d0b2dc1a2a847dd7166d415dbe3e8c3f5e0cbc",
-      "n": 1,
-      "symbols": 1
+      "n": 2,
+      "symbols": 2
     },
     {
       "family": "v3/relative_strength_rotation",
@@ -121,11 +121,11 @@
       "symbols": 4
     }
   ],
-  "current_source_csv_sha256": "cdd27739f7bace71dd2604080ad252bc2bf2357182f90e46f8b2fdb56720b540",
+  "current_source_csv_sha256": "65540423f3913fb9e10026d354800728fb326f9ed03d0de0dee4e312c14fd2d9",
   "historical_pit_verified": false,
   "methodology_sha256": "3445f7e4f81e35df008258ef75d0b2dc1a2a847dd7166d415dbe3e8c3f5e0cbc",
-  "new_settlements": 5,
-  "new_signals": 6,
+  "new_settlements": 4,
+  "new_signals": 11,
   "notes": "First-observed signals only; entry strictly AFTER observation UTC date. Survivorship and data-provider revisions unresolved.",
   "paper_approved": false,
   "profitable_strategy_confirmed": false,
@@ -134,6 +134,6 @@
   "schema": "EAR.prospective_research_ledger.v1",
   "trade_authorized": false,
   "unsettled_reasons": {
-    "AWAITING_FUTURE_CLOSED_BARS": 20
+    "AWAITING_FUTURE_CLOSED_BARS": 27
   }
 }
