@@ -1,17 +1,17 @@
 {
   "repository": "evsayar33-oss/early_accumulation_radar",
-  "observed_at": "2026-12-07T21:36:11.255320+00:00",
+  "observed_at": "2026-12-08T18:19:39.531289+00:00",
   "metrics": {
-    "repository_bytes": 145680384,
+    "repository_bytes": 156806144,
     "cache_bytes": 0,
-    "artifact_bytes": 151755574,
-    "artifact_count": 1069,
-    "release_count": 45,
-    "v18_logical_replay_bytes": 517330569,
-    "release_asset_bytes": 439382817
+    "artifact_bytes": 160455476,
+    "artifact_count": 1133,
+    "release_count": 53,
+    "v18_logical_replay_bytes": 639141365,
+    "release_asset_bytes": 531526542
   },
   "alerts": [
-    "v18_logical_replay_bytes: warning budget projected in 1.9 days (linear estimate)"
+    "v18_logical_replay_bytes: warning budget projected in 0.7 days (linear estimate)"
   ],
   "errors": [],
   "repaired": [],
@@ -151,6 +151,38 @@
     {
       "id": 16101722424,
       "tag": "evidence-archive-32203444"
+    },
+    {
+      "id": 16116054853,
+      "tag": "evidence-archive-32232109"
+    },
+    {
+      "id": 16129811059,
+      "tag": "evidence-archive-32259622"
+    },
+    {
+      "id": 16132201532,
+      "tag": "evidence-archive-32264403"
+    },
+    {
+      "id": 16131388306,
+      "tag": "evidence-archive-32262776"
+    },
+    {
+      "id": 16159918059,
+      "tag": "evidence-archive-32319836"
+    },
+    {
+      "id": 16175531576,
+      "tag": "evidence-archive-32351063"
+    },
+    {
+      "id": 16184655366,
+      "tag": "evidence-archive-32369310"
+    },
+    {
+      "id": 16182159883,
+      "tag": "evidence-archive-32364319"
     }
   ],
   "billing_quota": "unknown: account billing permission required",
@@ -162,7 +194,7 @@
     "status": "MATCHED",
     "families": {}
   },
-  "archive_candidates": 14,
+  "archive_candidates": 8,
   "archive_pending": 0,
   "workflow_states": {
     ".github/workflows/audit_evidence.yml": "active",
@@ -180,6 +212,7 @@
     ".github/workflows/research_autonomous.yml": "active",
     ".github/workflows/research_coverage_ci.yml": "active",
     ".github/workflows/research_v2.yml": "active",
+    ".github/workflows/temel_islem_evidence.yml": "active",
     ".github/workflows/usd_reference_ci.yml": "active",
     ".github/workflows/v11_pattern_discovery.yml": "active",
     ".github/workflows/v12_equity_discovery.yml": "active",
@@ -206,7 +239,7 @@
     "verified_at": "2026-12-04T16:37:43.592028+00:00",
     "bytes": 2988,
     "sha256": "bfbb79d539a5f859f1d451e0c3b533bcffd681f9cf226b864e35f7f1d374ded4",
-    "eligible_count": 44
+    "eligible_count": 52
   },
   "operational_warning_budgets": {
     "repository_bytes": 734003200,
@@ -216,6 +249,6 @@
     "v18_logical_replay_bytes": 734003200
   },
   "large_files": [],
-  "default_branch_commit_age_days": 1,
+  "default_branch_commit_age_days": 0,
   "status": "attention"
 }
