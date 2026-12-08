@@ -7,6 +7,7 @@ No archive is ever overwritten or deleted. Missing/corrupt archives fail closed.
 from __future__ import annotations
 
 import argparse
+from concurrent.futures import ThreadPoolExecutor
 import gzip
 import hashlib
 import json
@@ -24,6 +25,7 @@ MAX_SHARD = 8 * 1024 * 1024
 MAX_REPLAY = 1024 * 1024 * 1024
 SHARDS_PER_RELEASE = 900
 GIB = 1024 ** 3
+DOWNLOAD_WORKERS = 4
 
 
 def sha(path):
@@ -173,27 +175,42 @@ def prepare(root, cache, store, *, threshold=ROTATE_AT, seal_all=False):
     cache.mkdir(parents=True, exist_ok=True)
     os.environ["V18_ARCHIVE_CACHE"] = str(cache.resolve())
     rows = manifest(root)
-    # Do not download data that cannot fit the currently measured runner.
+    # Hydrate missing or damaged local scratch copies only. The immutable
+    # remote asset remains the authority; a corrupt copy never becomes evidence.
+    pending = []
+    for row in rows:
+        try:
+            verify(cache / row["name"], row)
+        except ValueError:
+            pending.append(row)
     active_bytes=sum(p.stat().st_size for p in root.glob('ledger-*.jsonl'))
-    missing=sum(r['bytes'] for r in rows if not (cache/r['name']).exists())
+    workers=min(DOWNLOAD_WORKERS,max(1,len(pending)))
+    missing=sum(r['bytes'] for r in pending)
     disk=shutil.disk_usage(cache)
-    if missing+active_bytes+2*MAX_SHARD>max(0,disk.free-max(GIB,disk.total//10)):
+    # Reserve simultaneous transport + decoded scratch files for every worker.
+    if missing+active_bytes+2*workers*MAX_SHARD>max(0,disk.free-max(GIB,disk.total//10)):
         raise ValueError('V18_ARCHIVE_MEASURED_DISK_CAPACITY')
     for tag in sorted({tag_for(r) for r in rows}):
         if not store.exists(tag):raise ValueError('V18_ARCHIVE_RELEASE_MISSING')
-    for row in rows:
-        target = cache / row["name"]
-        if not target.exists():
-            store.download(row, target)
-        verify(target, row)
+    def hydrate(row):
+        target=cache / row["name"]
+        store.download(row,target)
+        verify(target,row)
+    if pending:
+        with ThreadPoolExecutor(max_workers=workers) as pool:
+            for _ in pool.map(hydrate,pending):
+                pass
+    print("V18_ARCHIVE_HYDRATION",json.dumps({
+        "shards":len(rows),"downloaded_shards":len(pending),"reused_shards":len(rows)-len(pending),
+        "logical_bytes":sum(r["bytes"] for r in rows),
+        "downloaded_transport_bytes":sum(r.get("transport_bytes",r["bytes"]) for r in pending),
+        "workers":workers},sort_keys=True),flush=True)
     if not root.exists():
         return 0
-    def chain_receipt():
-        h=hashlib.sha256();n=0
-        for x in iter_state(root):
-            h.update(f"{x['scan_utc_ms']}:{x['sha256']}\n".encode());n+=1
-        return n,h.hexdigest()
-    before = chain_receipt()
+    # Validate every logical batch and fragment once. Rotating files cannot
+    # change that verified result if their ordered physical bytes are identical.
+    logical_batches=0
+    for _ in iter_state(root):logical_batches+=1
     active = sorted(root.glob("ledger-*.jsonl"))
     if not active or (not seal_all and (
         sum(f.stat().st_size for f in active) <= threshold or len(active) < 2
@@ -209,15 +226,35 @@ def prepare(root, cache, store, *, threshold=ROTATE_AT, seal_all=False):
         store.save(path, row, cache / path.name)
         verify(cache / path.name, row)
         new.append(row)
-    # SHA chain is checked again after rotation, across shard/fragment boundaries.
-    tmp = root / (MANIFEST + ".tmp")
-    tmp.write_text(json.dumps({"schema":"EAR.v18.archive.v1","shards":new},sort_keys=True)+"\n")
-    tmp.replace(root / MANIFEST)
-    for path in moved:
-        path.unlink()
-    after = chain_receipt()
-    if before != after:
-        raise ValueError("V18_ARCHIVE_REPLAY_MISMATCH")
+    # Compare the complete ordered file identity, not a partial/sample checksum.
+    # All old archive bytes were verified, and every new archive was downloaded
+    # and verified. Avoid a second expensive logical decompression of these
+    # exact same immutable bytes. Keep original local files until this passes.
+    before=[(r["name"],r["bytes"],r["sha256"]) for r in rows]
+    before.extend((p.name,p.stat().st_size,sha(p)) for p in active)
+    manifest_path=root/MANIFEST
+    original=manifest_path.read_bytes() if manifest_path.exists() else None
+    tmp=root/(MANIFEST+".tmp")
+    with tempfile.TemporaryDirectory(prefix="v18-rotation-",dir=root.parent) as backup:
+        backup=Path(backup)
+        try:
+            tmp.write_text(json.dumps({"schema":"EAR.v18.archive.v1","shards":new},sort_keys=True)+"\n")
+            for path in moved:path.replace(backup/path.name)
+            tmp.replace(manifest_path)
+            after=[]
+            for path in combined_files(root,streaming=True):
+                after.append((path.name,path.stat().st_size,sha(path)))
+            if before!=after:
+                raise ValueError("V18_ARCHIVE_REPLAY_MISMATCH")
+        except BaseException:
+            if original is None:manifest_path.unlink(missing_ok=True)
+            else:
+                tmp.write_bytes(original);tmp.replace(manifest_path)
+            for path in backup.iterdir():path.replace(root/path.name)
+            raise
+        finally:tmp.unlink(missing_ok=True)
+    print("V18_ARCHIVE_PHYSICAL_EQUIVALENCE",{"logical_batches":logical_batches,
+          "shards":len(before),"new_sealed_shards":len(moved)},flush=True)
     return len(moved)
 
 
