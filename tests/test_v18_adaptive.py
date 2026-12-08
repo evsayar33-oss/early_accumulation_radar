@@ -266,3 +266,15 @@ class Research(unittest.TestCase):
             self.assertTrue(all("asset_scan" not in r and "asset_forward_new" not in r for r in ledger))
 
 if __name__=="__main__":unittest.main()
+
+class EventTimingV1(unittest.TestCase):
+    def test_observed_threshold_first_hit_and_legacy_missing(self):
+        from research_v4.v18_adaptive import event_timing,HORIZON
+        n=HORIZON["CRYPTO"]
+        bars=[{"start":i*100,"end":(i+1)*100,"open":100,"close":100,"high":113 if i==2 else 101,"low":99} for i in range(n)]
+        row={"outcome":{"bars":bars,"entry_open":100}}
+        tested=event_timing([(row,True,True,0,0),({"outcome":{}},True,True,0,0)],"CRYPTO","UP")
+        self.assertEqual(tested["exact_hits"],1)
+        self.assertEqual(tested["unavailable_hits"],1)
+        self.assertEqual(tested["mean_bars_to_threshold"],3)
+        self.assertEqual(tested["first_quarter_hits"],1)

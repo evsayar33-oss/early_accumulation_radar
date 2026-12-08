@@ -515,6 +515,32 @@ def descriptive_event_uncertainty(tp, fn, fp, tn):
             "fpr_n":fp+tn, "precision":interval(tp,tp+fp),
             "recall":interval(tp,tp+fn), "fpr":interval(fp,fp+tn)}
 
+def event_timing(items, market, direction):
+    """Time from entry to first threshold, retaining unknown legacy receipts."""
+    leads=[];unknown=0;terminal_only=0
+    for row,case,flag,*_ in items:
+        if not (case and flag):continue
+        out=row["outcome"];bars=out.get("bars") or []
+        if len(bars)!=HORIZON[market] or not valid_path(bars,market):
+            unknown+=1;continue
+        if market!="CRYPTO":
+            # Daily equity label uses terminal close, never infer an intraday hit.
+            terminal_only+=1;continue
+        entry=out.get("entry_open")
+        if not entry or entry<=0:unknown+=1;continue
+        threshold=THRESHOLD[market]
+        hit=next((i+1 for i,bar in enumerate(bars) if
+                  (100*(bar["high"]/entry-1)>=threshold if direction=="UP" else
+                   100*(bar["low"]/entry-1)<=-threshold)),None)
+        if hit is None:unknown+=1
+        else:leads.append(hit)
+    return {"exact_hits":len(leads),"unavailable_hits":unknown,"terminal_label_hits":terminal_only,
+            "first_quarter_hits":sum(i<=HORIZON[market]/4 for i in leads),
+            "first_half_hits":sum(i<=HORIZON[market]/2 for i in leads),
+            "mean_bars_to_threshold":sum(leads)/len(leads) if leads else None,
+            "bar_high_low_not_intrabar_order_or_fill":True}
+
+
 def evaluate(rows,r):
     rows=rows_for_rule(rows,r)
     # Complete population denominator, including opposite-side moves.
@@ -563,6 +589,7 @@ def evaluate(rows,r):
         reason="COST_OR_CONTROL_FAILURE"
     else:reason="DISCOVERY_PROMISING"
     s["reason"]=reason
+    s["event_timing_v1"]=event_timing(p,r["market"],r["direction"])
     s["descriptive_uncertainty"]=descriptive_event_uncertainty(a,b,c,d)
     s["transfer"]=strategy_forward.transfer(rows,r,predicate,COST[r["market"]])
     return s
