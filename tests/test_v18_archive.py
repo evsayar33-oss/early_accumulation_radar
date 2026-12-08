@@ -41,6 +41,45 @@ class ArchiveTests(unittest.TestCase):
         capacity.start()
         self.addCleanup(capacity.stop)
 
+    def test_rotation_rolls_back_when_physical_verification_fails(self):
+        with tempfile.TemporaryDirectory() as tmp, patch.dict(os.environ,{},clear=False):
+            root=Path(tmp)/"ledger";cache=Path(tmp)/"cache";store=Store(Path(tmp)/"release")
+            adaptive.append_batch(root,[],{"observed_ms":1,"payload":"old"})
+            original={p.name:p.read_bytes() for p in root.iterdir()}
+            real=archive.combined_files
+            calls=0
+            def fail_after(*a,**kw):
+                nonlocal calls
+                calls+=1
+                if calls==2:raise ValueError("simulated post-rotation integrity failure")
+                return real(*a,**kw)
+            with patch.object(archive,"combined_files",side_effect=fail_after):
+                with self.assertRaisesRegex(ValueError,"post-rotation"):
+                    archive.prepare(root,cache,store,seal_all=True)
+            self.assertEqual(original,{p.name:p.read_bytes() for p in root.iterdir()})
+            self.assertEqual(archive.prepare(root,cache,store,seal_all=True),1)
+
+    def test_hydration_repairs_only_damaged_scratch_and_preserves_order(self):
+        with tempfile.TemporaryDirectory() as tmp, patch.dict(os.environ,{},clear=False), patch.object(adaptive,"MAX_SHARD_BYTES",1500):
+            root=Path(tmp)/"ledger";cache=Path(tmp)/"cache";store=Store(Path(tmp)/"release")
+            rng=random.Random(55)
+            payload="".join(chr(rng.randrange(32,126)) for _ in range(7000))
+            adaptive.append_batch(root,[],{"observed_ms":1,"payload":payload})
+            original=adaptive.read_state(root)
+            archive.prepare(root,cache,store,seal_all=True)
+            rows=archive.manifest(root)
+            self.assertGreater(len(rows),4)
+            fresh=Path(tmp)/"fresh"
+            with patch.object(store,"download",wraps=store.download) as download:
+                archive.prepare(root,fresh,store)
+                self.assertEqual(download.call_count,len(rows))
+            self.assertEqual(adaptive.read_state(root),original)
+            (fresh/rows[2]["name"]).write_bytes(b"damaged scratch")
+            with patch.object(store,"download",wraps=store.download) as download:
+                archive.prepare(root,fresh,store)
+                self.assertEqual(download.call_count,1)
+            self.assertEqual(adaptive.read_state(root),original)
+
     def test_low_disk_preserves_active_shards(self):
         with tempfile.TemporaryDirectory() as tmp, patch.dict(os.environ, {}, clear=False):
             root = Path(tmp) / "ledger"
