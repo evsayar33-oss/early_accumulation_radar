@@ -62,22 +62,9 @@ jobs:
           python -m unittest discover -s tests -v
           python "$RUNNER_TEMP/quant_superlab/tests/test_ear_adaptive.py" -v
           python -m compileall -q research_v4 radar
-      - name: Compare codecs on three verified existing V18 shards (read only)
-        if: github.event_name == 'push' && startsWith(github.ref, 'refs/heads/fix/ear-v18-codec-')
-        timeout-minutes: 3
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          set -euo pipefail
-          command -v zstd
-          git fetch -q --depth 1 origin research/v18-adaptive-evidence
-          mkdir -p "$RUNNER_TEMP/v18-codec-sample"
-          git show FETCH_HEAD:research_archive/v18/ledger/archive_manifest.json > "$RUNNER_TEMP/v18-codec-sample/archive_manifest.json"
-          echo "V18_CODEC_SOURCE_COMMIT $(git rev-parse FETCH_HEAD)"
-          python -m research_v4.v18_codec_benchmark --ledger "$RUNNER_TEMP/v18-codec-sample" --repo "$GITHUB_REPOSITORY"
       - name: Package exact V18 source for local archive regression
         if: github.event_name == 'push' && github.ref == 'refs/heads/fix/ear-v18-codec-benchmark-20261209'
-        run: git archive --format=zip --output="$RUNNER_TEMP/v18-test-source.zip" HEAD -- research_v4 radar tests
+        run: git archive --format=zip --output="$RUNNER_TEMP/v18-test-source.zip" HEAD -- research_v4 research_v3 radar tests .github/workflows
       - uses: actions/upload-artifact@v4
         if: github.event_name == 'push' && github.ref == 'refs/heads/fix/ear-v18-codec-benchmark-20261209'
         with:
