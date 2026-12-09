@@ -1,14 +1,24 @@
 {
-  "asof_utc": "2026-12-08T14:59:25.538762+00:00",
+  "asof_utc": "2026-12-09T17:27:34.091250+00:00",
   "by_family": [
+    {
+      "code_sha256": "cdca45818d067c731ba30f6aeb3717a16138d5ad320e67e632e5abb731539d45",
+      "distinct_symbols": 1,
+      "family": "absorption_probe",
+      "hold_sessions": 2,
+      "market": "BIST",
+      "mean_long_net_pct": -15.84083,
+      "n": 1,
+      "status": "RESEARCH_INSUFFICIENT"
+    },
     {
       "code_sha256": "cdca45818d067c731ba30f6aeb3717a16138d5ad320e67e632e5abb731539d45",
       "distinct_symbols": 6,
       "family": "prebreakout_pressure",
       "hold_sessions": 2,
       "market": "BIST",
-      "mean_long_net_pct": -6.97134,
-      "n": 7,
+      "mean_long_net_pct": -5.51754,
+      "n": 9,
       "status": "RESEARCH_INSUFFICIENT"
     },
     {
@@ -37,8 +47,8 @@
       "family": "quiet_base",
       "hold_sessions": 2,
       "market": "BIST",
-      "mean_long_net_pct": -1.47336,
-      "n": 7,
+      "mean_long_net_pct": -0.38234,
+      "n": 8,
       "status": "RESEARCH_INSUFFICIENT"
     },
     {
@@ -47,8 +57,8 @@
       "family": "quiet_base",
       "hold_sessions": 5,
       "market": "BIST",
-      "mean_long_net_pct": -4.26311,
-      "n": 4,
+      "mean_long_net_pct": -4.81607,
+      "n": 5,
       "status": "RESEARCH_INSUFFICIENT"
     },
     {
@@ -63,12 +73,12 @@
     },
     {
       "code_sha256": "cdca45818d067c731ba30f6aeb3717a16138d5ad320e67e632e5abb731539d45",
-      "distinct_symbols": 4,
+      "distinct_symbols": 5,
       "family": "supply_absorption_risk",
       "hold_sessions": 2,
       "market": "BIST",
-      "mean_long_net_pct": -0.52126,
-      "n": 4,
+      "mean_long_net_pct": -1.67877,
+      "n": 5,
       "status": "RESEARCH_INSUFFICIENT"
     },
     {
@@ -113,12 +123,12 @@
     },
     {
       "code_sha256": "cdca45818d067c731ba30f6aeb3717a16138d5ad320e67e632e5abb731539d45",
-      "distinct_symbols": 4,
+      "distinct_symbols": 6,
       "family": "absorption_probe",
       "hold_sessions": 10,
       "market": "CRYPTO",
-      "mean_long_net_pct": -17.75776,
-      "n": 4,
+      "mean_long_net_pct": -15.50635,
+      "n": 6,
       "status": "RESEARCH_INSUFFICIENT"
     },
     {
@@ -133,12 +143,12 @@
     },
     {
       "code_sha256": "cdca45818d067c731ba30f6aeb3717a16138d5ad320e67e632e5abb731539d45",
-      "distinct_symbols": 6,
+      "distinct_symbols": 7,
       "family": "supply_absorption_risk",
       "hold_sessions": 5,
       "market": "CRYPTO",
-      "mean_long_net_pct": -3.92644,
-      "n": 9,
+      "mean_long_net_pct": -4.7795,
+      "n": 10,
       "status": "RESEARCH_INSUFFICIENT"
     },
     {
@@ -173,11 +183,21 @@
     },
     {
       "code_sha256": "cdca45818d067c731ba30f6aeb3717a16138d5ad320e67e632e5abb731539d45",
-      "distinct_symbols": 1,
+      "distinct_symbols": 2,
       "family": "prebreakout_pressure",
       "hold_sessions": 2,
       "market": "US",
-      "mean_long_net_pct": -16.81396,
+      "mean_long_net_pct": 23.43247,
+      "n": 2,
+      "status": "RESEARCH_INSUFFICIENT"
+    },
+    {
+      "code_sha256": "cdca45818d067c731ba30f6aeb3717a16138d5ad320e67e632e5abb731539d45",
+      "distinct_symbols": 1,
+      "family": "prebreakout_pressure",
+      "hold_sessions": 5,
+      "market": "US",
+      "mean_long_net_pct": 111.61468,
       "n": 1,
       "status": "RESEARCH_INSUFFICIENT"
     },
@@ -214,18 +234,18 @@
   ],
   "code_sha256": "cdca45818d067c731ba30f6aeb3717a16138d5ad320e67e632e5abb731539d45",
   "historical_pit_verified": false,
-  "new_settlements": 23,
-  "new_signals": 9,
+  "new_settlements": 11,
+  "new_signals": 3,
   "notes": "No old signals backfilled; entry day strictly after first observation UTC date, with closed daily bars only. Old V5 ledger untouched.",
   "paper_approved": false,
   "pending": {
-    "AWAITING_FUTURE_CLOSED_SESSIONS": 49,
+    "AWAITING_FUTURE_CLOSED_SESSIONS": 41,
     "SOURCE_SYMBOL_MISSING": 39
   },
   "profitable_strategy_confirmed": false,
   "schema": "EAR.v7_forward_summary.v1",
   "short_execution_model": false,
-  "total_settlements": 110,
-  "total_signals": 198,
+  "total_settlements": 121,
+  "total_signals": 201,
   "trade_authorized": false
 }
