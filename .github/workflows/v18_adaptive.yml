@@ -62,16 +62,6 @@ jobs:
           python -m unittest discover -s tests -v
           python "$RUNNER_TEMP/quant_superlab/tests/test_ear_adaptive.py" -v
           python -m compileall -q research_v4 radar
-      - name: Package exact V18 source for local archive regression
-        if: github.event_name == 'push' && github.ref == 'refs/heads/fix/ear-v18-codec-benchmark-20261209'
-        run: git archive --format=zip --output="$RUNNER_TEMP/v18-test-source.zip" HEAD -- research_v4 research_v3 radar tests .github/workflows
-      - uses: actions/upload-artifact@v4
-        if: github.event_name == 'push' && github.ref == 'refs/heads/fix/ear-v18-codec-benchmark-20261209'
-        with:
-          name: v18-exact-offline-test-source
-          path: ${{ runner.temp }}/v18-test-source.zip
-          retention-days: 1
-          if-no-files-found: error
       - name: Read-only native 4h context smoke
         run: |
           python - <<'PY'
