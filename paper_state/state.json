@@ -1,10 +1,10 @@
 {
-  "cash": 7803.112460301236,
+  "cash": 6827.023031515686,
   "closed_trades": 29,
   "first_seen_ms": 1794855908001,
   "gross_losses": 355.7451455451121,
   "gross_wins": 110.23466827271614,
-  "last_event_sha256": "f2cb99c3015b6ad037a64f0a868046db71dc4eda69a90d6922f7e5679d271dba",
+  "last_event_sha256": "7ebcb983695f9e54b4ef4eac3e9ad6ec5774b1139560359fe9e7ecc2dc035c82",
   "last_exit_ms": {
     "ADA": 1796589856689,
     "BTC": 1795471247351,
@@ -14,10 +14,10 @@
     "SUI": 1795243229187,
     "XRP": 1796758162232
   },
-  "last_liquidation_nav": 9755.847502063803,
-  "last_observed_ms": 1796820046144,
+  "last_liquidation_nav": 9757.383940630785,
+  "last_observed_ms": 1796820204987,
   "last_status": "MARKED",
-  "last_valid_mark_ms": 1796820046144,
+  "last_valid_mark_ms": 1796820204987,
   "max_drawdown_pct": 2.7945855973578806,
   "model_sha256": "239ac5299ce742d49e7fcb5e16c4e3fa5eaffff2c2fb199775bcfaf121d5cbe2",
   "model_version": "EAR-V3-FIXED-20261116",
@@ -25,6 +25,14 @@
   "paper_start_ms": 1794855908001,
   "peak_liquidation_nav": 10031.354544400561,
   "positions": {
+    "DOGE": {
+      "cost_usdt": 976.0894287855496,
+      "entry_effective": 0.049344517,
+      "entry_ms": 1796820204987,
+      "entry_reference": 0.04931,
+      "entry_venue": "binance",
+      "qty": 19761.35088060703
+    },
     "SOL": {
       "cost_usdt": 975.4489522727599,
       "entry_effective": 61.23283299999999,
