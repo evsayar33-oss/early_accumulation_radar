@@ -75,6 +75,16 @@ jobs:
           git show FETCH_HEAD:research_archive/v18/ledger/archive_manifest.json > "$RUNNER_TEMP/v18-codec-sample/archive_manifest.json"
           echo "V18_CODEC_SOURCE_COMMIT $(git rev-parse FETCH_HEAD)"
           python -m research_v4.v18_codec_benchmark --ledger "$RUNNER_TEMP/v18-codec-sample" --repo "$GITHUB_REPOSITORY"
+      - name: Package exact V18 source for local archive regression
+        if: github.event_name == 'push' && github.ref == 'refs/heads/fix/ear-v18-codec-benchmark-20261209'
+        run: git archive --format=zip --output="$RUNNER_TEMP/v18-test-source.zip" HEAD -- research_v4 radar tests
+      - uses: actions/upload-artifact@v4
+        if: github.event_name == 'push' && github.ref == 'refs/heads/fix/ear-v18-codec-benchmark-20261209'
+        with:
+          name: v18-exact-offline-test-source
+          path: ${{ runner.temp }}/v18-test-source.zip
+          retention-days: 1
+          if-no-files-found: error
       - name: Read-only native 4h context smoke
         run: |
           python - <<'PY'
