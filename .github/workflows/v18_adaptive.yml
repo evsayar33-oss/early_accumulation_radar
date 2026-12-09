@@ -62,6 +62,19 @@ jobs:
           python -m unittest discover -s tests -v
           python "$RUNNER_TEMP/quant_superlab/tests/test_ear_adaptive.py" -v
           python -m compileall -q research_v4 radar
+      - name: Compare codecs on three verified existing V18 shards (read only)
+        if: github.event_name == 'push' && startsWith(github.ref, 'refs/heads/fix/ear-v18-codec-')
+        timeout-minutes: 3
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          command -v zstd
+          git fetch -q --depth 1 origin research/v18-adaptive-evidence
+          mkdir -p "$RUNNER_TEMP/v18-codec-sample"
+          git show FETCH_HEAD:research_archive/v18/ledger/archive_manifest.json > "$RUNNER_TEMP/v18-codec-sample/archive_manifest.json"
+          echo "V18_CODEC_SOURCE_COMMIT $(git rev-parse FETCH_HEAD)"
+          python -m research_v4.v18_codec_benchmark --ledger "$RUNNER_TEMP/v18-codec-sample" --repo "$GITHUB_REPOSITORY"
       - name: Read-only native 4h context smoke
         run: |
           python - <<'PY'
@@ -94,6 +107,9 @@ jobs:
       - uses: actions/checkout@v6
         with:
           persist-credentials: true
+      - name: Start bounded resource telemetry
+        continue-on-error: true
+        run: python3 scripts/resource_probe.py start
       - uses: actions/setup-python@v6
         with:
           python-version: '3.11'
@@ -260,3 +276,9 @@ jobs:
           path: out/v18_adaptive/
           retention-days: 30
           if-no-files-found: warn
+      - name: Report runner capacity
+        if: always()
+        continue-on-error: true
+        run: |
+          probe="$RUNNER_TEMP/repo-resource-$GITHUB_RUN_ID-$GITHUB_JOB/probe.py"
+          if test -f "$probe"; then python3 "$probe" finish; else echo "::warning::Resource telemetry unavailable"; fi
