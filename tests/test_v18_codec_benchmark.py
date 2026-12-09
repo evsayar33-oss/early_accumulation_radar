@@ -17,10 +17,10 @@ class CodecBenchmarkTests(unittest.TestCase):
             benchmark(oversized, self.row(oversized))
 
     @unittest.skipUnless(shutil.which("zstd"), "zstd not available")
-    def test_both_codecs_exact(self):
+    def test_all_codecs_exact(self):
         raw = b'{"immutable":true}\n' * 500
         report = benchmark(raw, self.row(raw))
-        self.assertEqual(len(report["codecs"]), 2)
+        self.assertEqual(len(report["codecs"]), 4)
         self.assertEqual(report["raw_bytes"], len(raw))
         self.assertTrue(all(c["exact"] and c["bytes"] > 0 for c in report["codecs"]))
 

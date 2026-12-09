@@ -2,6 +2,8 @@
 from __future__ import annotations
 
 import argparse
+import gzip
+import io
 import hashlib
 import json
 from pathlib import Path
@@ -21,6 +23,22 @@ def benchmark(raw, row):
     original = row.get("transport_bytes", len(raw))
     result = {"name": row["name"], "sha256": row["sha256"],
               "raw_bytes": len(raw), "existing_transport_bytes": original, "codecs": []}
+    for level in (7, 9):
+        start = time.monotonic()
+        buffer = io.BytesIO()
+        with gzip.GzipFile(filename="", mode="wb", fileobj=buffer, mtime=0,
+                           compresslevel=level) as stream:
+            stream.write(raw)
+        encoded = buffer.getvalue()
+        encode_seconds = time.monotonic() - start
+        start = time.monotonic()
+        decoded = gzip.decompress(encoded)
+        decode_seconds = time.monotonic() - start
+        if decoded != raw:
+            raise ValueError("codec roundtrip mismatch")
+        result["codecs"].append({"codec": f"gzip-{level}", "bytes": len(encoded),
+                                 "encode_seconds": round(encode_seconds, 4),
+                                 "decode_seconds": round(decode_seconds, 4), "exact": True})
     for level in (3, 9):
         start = time.monotonic()
         encoded = subprocess.run(["zstd", "-q", "-T1", f"-{level}", "-c"],
