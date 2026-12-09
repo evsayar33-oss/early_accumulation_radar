@@ -209,6 +209,35 @@ class ArchiveTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError,'MEASURED_BATCH_CAPACITY'):
                 v18_history.decode(zlib.compress(b'x'*(9*1024*1024)))
 
+    def test_prepare_compresses_each_new_shard_once(self):
+        with tempfile.TemporaryDirectory() as tmp, patch.dict(os.environ,{},clear=False):
+            root=Path(tmp)/'ledger';cache=Path(tmp)/'cache';store=Store(Path(tmp)/'release')
+            adaptive.append_batch(root,[],{'observed_ms':1,'payload':'repeated'*10000})
+            expected=adaptive.read_state(root)
+            original={p.name:archive.receipt(p,i) for i,p in enumerate(sorted(root.glob('ledger-*.jsonl')))}
+            with patch.object(archive,'gzip_file',wraps=archive.gzip_file) as compress:
+                moved=archive.prepare(root,cache,store,seal_all=True)
+                self.assertEqual(compress.call_count,moved)
+            self.assertGreater(moved,0)
+            self.assertEqual(archive.manifest(root),list(original.values()))
+            archive.prepare(root,Path(tmp)/'fresh',store)
+            self.assertEqual(adaptive.read_state(root),expected)
+
+    def test_prepared_transport_tamper_fails_before_upload(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp);store=Store(root/'release');store.ensure()
+            raw=root/'ledger-000000.jsonl';raw.write_bytes(b'x'*10000)
+            packed=root/'prepared.gz'
+            row=archive.receipt(raw,0,prepared_transport=packed)
+            self.assertEqual(row,archive.receipt(raw,0))
+            data=packed.read_bytes();packed.write_bytes(data[:-1]+bytes([data[-1]^1]))
+            with patch.object(store,'gh',wraps=store.gh) as gh:
+                with self.assertRaisesRegex(ValueError,'TRANSPORT_INTEGRITY'):
+                    store.save(raw,row,root/'hydrated',prepared_transport=packed)
+                gh.assert_not_called()
+            self.assertFalse((root/'hydrated').exists())
+            self.assertEqual(raw.read_bytes(),b'x'*10000)
+
     def test_expansion_bounded_and_no_partial_destination(self):
         with tempfile.TemporaryDirectory() as tmp:
             root=Path(tmp);store=Store(root/'release');store.ensure()

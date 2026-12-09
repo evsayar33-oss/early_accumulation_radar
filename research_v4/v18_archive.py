@@ -45,12 +45,13 @@ def gzip_file(path, target):
             shutil.copyfileobj(src,out)
 
 
-def receipt(path, i):
+def receipt(path, i, *, prepared_transport=None):
     h=sha(path); size=path.stat().st_size
     base=f'v18-shard-{i:06d}-{h}'
     row=dict(name=path.name,sha256=h,bytes=size,asset=base+'.jsonl')
     with tempfile.TemporaryDirectory(dir=path.parent) as tmp:
-        packed=Path(tmp)/'transport.gz';gzip_file(path,packed)
+        packed=Path(prepared_transport) if prepared_transport is not None else Path(tmp)/'transport.gz'
+        gzip_file(path,packed)
         if packed.stat().st_size<size:
             transport=sha(packed)
             row.update(encoding='gzip',transport_bytes=packed.stat().st_size,
@@ -149,13 +150,18 @@ class ReleaseStore:
             hydrated.replace(destination)
         verify(destination, row)
 
-    def save(self, path, row, destination):
+    def save(self, path, row, destination, *, prepared_transport=None):
         # If a previous run uploaded successfully but failed before Git push,
         # verify and reuse that exact asset; never clobber any release asset.
         with tempfile.TemporaryDirectory(dir=destination.parent) as tmp:
             candidate = Path(tmp) / row["asset"]
             if row.get('encoding')=='gzip':
-                gzip_file(path,candidate)
+                # Reuse the exact scratch encoding already used to build the receipt.
+                # Verify the copied transport before any upload; no trust in a local path alone.
+                if prepared_transport is None:
+                    gzip_file(path,candidate)
+                else:
+                    shutil.copyfile(prepared_transport,candidate)
                 if candidate.stat().st_size!=row['transport_bytes'] or sha(candidate)!=row['transport_sha256']:
                     raise ValueError('V18_ARCHIVE_TRANSPORT_INTEGRITY')
             else:
@@ -219,13 +225,28 @@ def prepare(root, cache, store, *, threshold=ROTATE_AT, seal_all=False):
     moved = active if seal_all else active[:-1]
     new = list(rows)
     ensured=set()
+    reused_transports=0
+    reused_transport_bytes=0
     for path in moved:
-        row=receipt(path,len(new))
-        tag=tag_for(row)
-        if tag not in ensured:store.ensure(tag);ensured.add(tag)
-        store.save(path, row, cache / path.name)
-        verify(cache / path.name, row)
-        new.append(row)
+        # One bounded scratch encoding per shard; the upload still verifies the
+        # exact transport hash, downloads it and verifies the raw shard hash.
+        with tempfile.TemporaryDirectory(prefix="v18-transport-",dir=cache) as scratch:
+            packed=Path(scratch)/'transport.gz'
+            row=receipt(path,len(new),prepared_transport=packed)
+            tag=tag_for(row)
+            if tag not in ensured:store.ensure(tag);ensured.add(tag)
+            if isinstance(store,ReleaseStore):
+                store.save(path,row,cache/path.name,prepared_transport=packed)
+                if row.get('encoding')=='gzip':
+                    reused_transports+=1
+                    reused_transport_bytes+=row['transport_bytes']
+            else:
+                store.save(path,row,cache/path.name)
+            verify(cache/path.name,row)
+            new.append(row)
+    print("V18_ARCHIVE_TRANSPORT_REUSE",json.dumps({
+        "sealed_shards":len(moved),"reused_gzip_encodings":reused_transports,
+        "reused_transport_bytes":reused_transport_bytes},sort_keys=True),flush=True)
     # Compare the complete ordered file identity, not a partial/sample checksum.
     # All old archive bytes were verified, and every new archive was downloaded
     # and verified. Avoid a second expensive logical decompression of these
