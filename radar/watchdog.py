@@ -58,7 +58,8 @@ def assess(label, raw, now_ms):
     age = now_ms - int(stamp)
     if age < -30_000:
         raise ValueError("future observation")
-    result = {"status": "HEALTHY", "recovery_due": False, "age_minutes": round(age / MINUTE_MS, 1)}
+    result = {"status": "HEALTHY", "recovery_due": False, "age_minutes": round(age / MINUTE_MS, 1),
+              "latest_scan_utc_ms": int(stamp)}
     if label == "V2":
         result.update(
             weak_quote_assets=health["unhealthy_quote_assets"],
@@ -104,6 +105,59 @@ def recover(workflow, repo, token, branch, now_ms):
     return "DISPATCHED"
 
 
+def audit_retry_eligible(result, run):
+    """Only a newer independently verified healthy sample can reopen a failed audit."""
+    if result.get('status') != 'HEALTHY' or result.get('recovery_due') is not False:
+        return False
+    if run.get('status') != 'completed' or run.get('conclusion') != 'failure':
+        return False
+    try:
+        finished = datetime.fromisoformat(run['updated_at'].replace('Z', '+00:00'))
+        stamp = result['latest_scan_utc_ms']
+        return (finished.tzinfo is not None and type(stamp) is int
+                and stamp > int(finished.timestamp() * 1000))
+    except (KeyError, TypeError, ValueError, AttributeError, OverflowError):
+        return False
+
+
+def failed_evidence_step(jobs):
+    """Do not retry code/test/notification failures as market data failures."""
+    if not isinstance(jobs, list) or len(jobs) != 1:
+        return False
+    job = jobs[0]
+    if job.get('name') != 'verify' or job.get('conclusion') != 'failure':
+        return False
+    steps = job.get('steps', [])
+    return [s.get('name') for s in steps if s.get('conclusion') == 'failure'] == [
+        'Fetch independent state branch without modifying it']
+
+
+def recover_independent_audit(result, repo, token, branch, now_ms):
+    workflow = 'audit_evidence.yml'
+    root = f'https://api.github.com/repos/{repo}/actions'
+    headers = {'Authorization': f'Bearer {token}', 'Accept': 'application/vnd.github+json',
+               'X-GitHub-Api-Version': '2022-11-28'}
+    def read(path):
+        with urlopen(Request(root + path, headers=headers), timeout=15) as response:
+            return json.load(response)
+    endpoint = '/workflows/' + workflow
+    # Manual disable is never overridden.
+    if read(endpoint).get('state') != 'active':
+        return 'AUDIT_NOT_ACTIVE'
+    runs = read(endpoint + '/runs?' + urlencode({'branch': branch, 'per_page': 1}))['workflow_runs']
+    if not runs or not audit_retry_eligible(result, runs[0]):
+        return 'AUDIT_NOT_DUE'
+    run = runs[0]
+    if type(run.get('id')) is not int or run.get('head_branch') != branch:
+        raise ValueError('invalid audit run identity')
+    jobs = read(f"/runs/{run['id']}/jobs?per_page=10")
+    if jobs.get('total_count') != 1 or not failed_evidence_step(jobs['jobs']):
+        return 'AUDIT_NON_DATA_FAILURE'
+    # Existing dispatch guard checks active runs and the 90-minute manual cooldown.
+    # A new dispatch is not a successful independent audit receipt.
+    return recover(workflow, repo, token, branch, now_ms)
+
+
 def check_targets(repo, token, branch, now_ms):
     results = {}
     for label, evidence_branch, path, workflow in TARGETS:
@@ -123,6 +177,11 @@ def check_targets(repo, token, branch, now_ms):
                 result["recovery"] = recover(workflow, repo, token, branch, now_ms)
             except (OSError, KeyError, TypeError, ValueError) as exc:
                 result.update(recovery="RECOVERY_FAILED", error_type=type(exc).__name__)
+        elif label == "V2" and result["status"] == "HEALTHY":
+            try:
+                result["independent_audit_recovery"] = recover_independent_audit(result, repo, token, branch, now_ms)
+            except (OSError, KeyError, TypeError, ValueError) as exc:
+                result.update(independent_audit_recovery="AUDIT_RECOVERY_FAILED", audit_error_type=type(exc).__name__)
     return results
 
 
@@ -144,7 +203,9 @@ def main():
     if summary := os.environ.get("GITHUB_STEP_SUMMARY"):
         with open(summary, "a", encoding="utf-8") as stream:
             stream.write(table)
-    return int(any(r["status"] in ERRORS or r.get("recovery") in ERRORS for r in results.values()))
+    return int(any(r["status"] in ERRORS or r.get("recovery") in ERRORS
+                   or r.get("independent_audit_recovery") == "AUDIT_RECOVERY_FAILED"
+                   for r in results.values()))
 
 
 if __name__ == "__main__":
