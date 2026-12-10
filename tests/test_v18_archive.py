@@ -249,4 +249,37 @@ class ArchiveTests(unittest.TestCase):
                 store.download(row,root/'partial')
             self.assertFalse((root/'partial').exists())
 
+    def test_sealed_prefix_append_only_decodes_new_batch(self):
+        from research_v4 import v18_history
+        with tempfile.TemporaryDirectory() as tmp, patch.dict(os.environ,{},clear=False):
+            root=Path(tmp)/'ledger';cache=Path(tmp)/'cache';store=Store(Path(tmp)/'release')
+            adaptive.append_batch(root,[],{'observed_ms':1,'payload':'old'})
+            old=adaptive.read_state(root)
+            archive.prepare(root,cache,store,seal_all=True)
+            with adaptive.verified_prior_history(root) as prior:
+                self.assertIsNotNone(prior._sealed_prefix)
+                with patch.object(v18_history,'decode',wraps=v18_history.decode) as decode:
+                    adaptive.append_batch(root,prior,{'observed_ms':2,'payload':'new'})
+                    self.assertEqual(decode.call_count,1)
+            actual=adaptive.read_state(root)
+            self.assertEqual(actual[:1],old)
+            self.assertEqual(actual[-1]['payload'],'new')
+
+    def test_incremental_append_fails_closed_on_corrupt_prefix(self):
+        with tempfile.TemporaryDirectory() as tmp, patch.dict(os.environ,{},clear=False):
+            root=Path(tmp)/'ledger';cache=Path(tmp)/'cache';store=Store(Path(tmp)/'release')
+            adaptive.append_batch(root,[],{'observed_ms':1,'payload':'old'})
+            archive.prepare(root,cache,store,seal_all=True)
+            before=(root/archive.MANIFEST).read_bytes()
+            with adaptive.verified_prior_history(root) as prior:
+                old=cache/'ledger-000000.jsonl'
+                original=old.read_bytes()
+                old.write_bytes(bytes([original[0]^1])+original[1:])
+                with self.assertRaisesRegex(ValueError,'SHARD_INTEGRITY'):
+                    adaptive.append_batch(root,prior,{'observed_ms':2,'payload':'new'})
+            self.assertEqual(list(root.glob('ledger-*.jsonl')),[])
+            self.assertEqual((root/archive.MANIFEST).read_bytes(),before)
+            archive.prepare(root,cache,store)
+            self.assertEqual(adaptive.read_state(root)[-1]['payload'],'old')
+
 if __name__=="__main__":unittest.main()
