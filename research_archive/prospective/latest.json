@@ -1,7 +1,7 @@
 {
   "all_settlements": 48,
-  "all_signals": 77,
-  "asof_utc": "2026-12-09T17:27:03.628315+00:00",
+  "all_signals": 81,
+  "asof_utc": "2026-12-10T19:00:47.049960+00:00",
   "by_family": [
     {
       "family": "baseline/pullback_rebound",
@@ -130,11 +130,11 @@
       "symbols": 5
     }
   ],
-  "current_source_csv_sha256": "a8102489a08982e3603fb65e914cee07b45ae755d03d244ea84567d291b76ad7",
+  "current_source_csv_sha256": "956057cabf7103ed35cbdf3ef8442bb46f01bac797a8da9074063e1f88a96e73",
   "historical_pit_verified": false,
   "methodology_sha256": "3445f7e4f81e35df008258ef75d0b2dc1a2a847dd7166d415dbe3e8c3f5e0cbc",
-  "new_settlements": 3,
-  "new_signals": 5,
+  "new_settlements": 0,
+  "new_signals": 4,
   "notes": "First-observed signals only; entry strictly AFTER observation UTC date. Survivorship and data-provider revisions unresolved.",
   "paper_approved": false,
   "profitable_strategy_confirmed": false,
@@ -143,6 +143,6 @@
   "schema": "EAR.prospective_research_ledger.v1",
   "trade_authorized": false,
   "unsettled_reasons": {
-    "AWAITING_FUTURE_CLOSED_BARS": 29
+    "AWAITING_FUTURE_CLOSED_BARS": 33
   }
 }
