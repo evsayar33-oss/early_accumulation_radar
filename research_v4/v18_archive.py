@@ -175,7 +175,43 @@ class ReleaseStore:
                 raise
 
 
-def prepare(root, cache, store, *, threshold=ROTATE_AT, seal_all=False):
+def replay_for_archive(root, rows, *, reuse_verified=False):
+    """Optimization only for native archive maintenance, not research or audit."""
+    from research_v4 import v18_history, v18_replay, v18_replay_receipt as rr
+    from research_v4.v18_adaptive import digest, iter_state, MAX_COMPRESSED_STATE
+    version=rr.digest([sha(Path(__file__).with_name(name)) for name in
+        ('v18_archive.py','v18_replay.py','v18_history.py','v18_adaptive.py','v18_replay_receipt.py')])
+    prior=None
+    if reuse_verified and rows:
+        files=combined_files(root,streaming=True)
+        if sum(f.stat().st_size for f in files[len(rows):])>MAX_COMPRESSED_STATE:
+            raise ValueError('V18_STATE_CAPACITY_ARCHIVE_REQUIRED')
+        def physical_tail(n):
+            line=None
+            with files[n-1].open(encoding='utf8') as stream:
+                for line in stream:pass
+            record=json.loads(line)
+            h=record.pop('sha256')
+            if digest(record)!=h:raise ValueError('V18_LEDGER_HASH_CHAIN_CORRUPT')
+            return {'sha256':h,'scan_utc_ms':record['scan_utc_ms']}
+        prior=rr.load(root,rows,version,physical_tail)
+    count=0;tail=None
+    if prior is not None:
+        count=prior['batches'];tail={'sha256':prior['tail_sha256'],'scan_utc_ms':prior['tail_scan_ms']}
+        n=prior['shards']
+        if files[n:]:
+            for tail in v18_replay.iter_verified_files(files[n:],digest=digest,decode=v18_history.decode,
+                         start=n,prev=tail['sha256'],last=tail['scan_utc_ms']):
+                count+=1
+    else:
+        for tail in iter_state(root):count+=1
+    if reuse_verified:
+        print('V18_PERSISTENT_REPLAY',json.dumps({'reused_batches':prior['batches'] if prior else 0,
+            'decoded_batches':count-(prior['batches'] if prior else 0),'logical_batches':count},sort_keys=True),flush=True)
+    return count,tail,version
+
+
+def prepare(root, cache, store, *, threshold=ROTATE_AT, seal_all=False, reuse_verified=False):
     """Hydrate and verify the chain; seal all active shards before publishing."""
     from research_v4.v18_adaptive import iter_state
     cache.mkdir(parents=True, exist_ok=True)
@@ -215,12 +251,14 @@ def prepare(root, cache, store, *, threshold=ROTATE_AT, seal_all=False):
         return 0
     # Validate every logical batch and fragment once. Rotating files cannot
     # change that verified result if their ordered physical bytes are identical.
-    logical_batches=0
-    for _ in iter_state(root):logical_batches+=1
+    from research_v4 import v18_replay_receipt as rr
+    logical_batches,tail,version=replay_for_archive(root,rows,reuse_verified=reuse_verified)
     active = sorted(root.glob("ledger-*.jsonl"))
     if not active or (not seal_all and (
         sum(f.stat().st_size for f in active) <= threshold or len(active) < 2
     )):
+        if reuse_verified and rows and not active:
+            rr.write(root,rr.proof(rows,tail,logical_batches,version))
         return 0
     moved = active if seal_all else active[:-1]
     new = list(rows)
@@ -267,6 +305,8 @@ def prepare(root, cache, store, *, threshold=ROTATE_AT, seal_all=False):
                 after.append((path.name,path.stat().st_size,sha(path)))
             if before!=after:
                 raise ValueError("V18_ARCHIVE_REPLAY_MISMATCH")
+            if reuse_verified and len(moved)==len(active):
+                rr.write(root,rr.proof(new,tail,logical_batches,version))
         except BaseException:
             if original is None:manifest_path.unlink(missing_ok=True)
             else:
@@ -286,8 +326,11 @@ def main():
     parser.add_argument("--repo", required=True)
     parser.add_argument("--seal-all", action="store_true",
                         help="Verify and archive every active shard before Git publication")
+    parser.add_argument("--reuse-verified-replay", action="store_true",
+                        help="Use a prior trusted evidence-branch receipt for archive maintenance only")
     args = parser.parse_args()
-    moved = prepare(args.ledger, args.cache, ReleaseStore(args.repo), seal_all=args.seal_all)
+    moved = prepare(args.ledger, args.cache, ReleaseStore(args.repo), seal_all=args.seal_all,
+                    reuse_verified=args.reuse_verified_replay)
     print("V18_ARCHIVE_VERIFIED", moved, "new sealed shards")
 
 
