@@ -108,9 +108,9 @@ def archive_candidates(artifacts, now):
 
 
 def archive_batch_limit(candidates, now):
-    """Prioritize imminent expiry, with a hard attempt and time budget."""
-    urgent = sum(utc(a["expires_at"]) <= now + timedelta(days=3) for a in candidates)
-    return min(60, max(20, urgent))
+    """Drain the seven-day backlog within the existing hard attempt/time bounds."""
+    due = sum(utc(a["expires_at"]) <= now + timedelta(days=7) for a in candidates)
+    return min(60, max(20, due))
 
 
 def predictive_archive_plan(artifacts, archived_ids, previous, now):
