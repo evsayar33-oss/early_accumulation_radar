@@ -1,5 +1,5 @@
 {
-  "asof_utc": "2026-12-09T17:27:34.091250+00:00",
+  "asof_utc": "2026-12-10T19:01:14.071781+00:00",
   "by_family": [
     {
       "code_sha256": "cdca45818d067c731ba30f6aeb3717a16138d5ad320e67e632e5abb731539d45",
@@ -113,12 +113,12 @@
     },
     {
       "code_sha256": "cdca45818d067c731ba30f6aeb3717a16138d5ad320e67e632e5abb731539d45",
-      "distinct_symbols": 6,
+      "distinct_symbols": 7,
       "family": "absorption_probe",
       "hold_sessions": 5,
       "market": "CRYPTO",
-      "mean_long_net_pct": -1.11971,
-      "n": 6,
+      "mean_long_net_pct": -0.52472,
+      "n": 7,
       "status": "RESEARCH_INSUFFICIENT"
     },
     {
@@ -163,32 +163,42 @@
     },
     {
       "code_sha256": "cdca45818d067c731ba30f6aeb3717a16138d5ad320e67e632e5abb731539d45",
-      "distinct_symbols": 6,
+      "distinct_symbols": 7,
       "family": "absorption_probe",
       "hold_sessions": 2,
       "market": "US",
-      "mean_long_net_pct": 2.97613,
-      "n": 7,
+      "mean_long_net_pct": 1.43744,
+      "n": 8,
+      "status": "RESEARCH_INSUFFICIENT"
+    },
+    {
+      "code_sha256": "cdca45818d067c731ba30f6aeb3717a16138d5ad320e67e632e5abb731539d45",
+      "distinct_symbols": 4,
+      "family": "absorption_probe",
+      "hold_sessions": 5,
+      "market": "US",
+      "mean_long_net_pct": 5.70568,
+      "n": 5,
+      "status": "RESEARCH_INSUFFICIENT"
+    },
+    {
+      "code_sha256": "cdca45818d067c731ba30f6aeb3717a16138d5ad320e67e632e5abb731539d45",
+      "distinct_symbols": 1,
+      "family": "absorption_probe",
+      "hold_sessions": 10,
+      "market": "US",
+      "mean_long_net_pct": 7.77193,
+      "n": 1,
       "status": "RESEARCH_INSUFFICIENT"
     },
     {
       "code_sha256": "cdca45818d067c731ba30f6aeb3717a16138d5ad320e67e632e5abb731539d45",
       "distinct_symbols": 3,
-      "family": "absorption_probe",
-      "hold_sessions": 5,
-      "market": "US",
-      "mean_long_net_pct": 6.94351,
-      "n": 4,
-      "status": "RESEARCH_INSUFFICIENT"
-    },
-    {
-      "code_sha256": "cdca45818d067c731ba30f6aeb3717a16138d5ad320e67e632e5abb731539d45",
-      "distinct_symbols": 2,
       "family": "prebreakout_pressure",
       "hold_sessions": 2,
       "market": "US",
-      "mean_long_net_pct": 23.43247,
-      "n": 2,
+      "mean_long_net_pct": 9.59078,
+      "n": 4,
       "status": "RESEARCH_INSUFFICIENT"
     },
     {
@@ -198,6 +208,16 @@
       "hold_sessions": 5,
       "market": "US",
       "mean_long_net_pct": 111.61468,
+      "n": 1,
+      "status": "RESEARCH_INSUFFICIENT"
+    },
+    {
+      "code_sha256": "cdca45818d067c731ba30f6aeb3717a16138d5ad320e67e632e5abb731539d45",
+      "distinct_symbols": 1,
+      "family": "prebreakout_pressure",
+      "hold_sessions": 10,
+      "market": "US",
+      "mean_long_net_pct": 37.07339,
       "n": 1,
       "status": "RESEARCH_INSUFFICIENT"
     },
@@ -234,18 +254,18 @@
   ],
   "code_sha256": "cdca45818d067c731ba30f6aeb3717a16138d5ad320e67e632e5abb731539d45",
   "historical_pit_verified": false,
-  "new_settlements": 11,
-  "new_signals": 3,
+  "new_settlements": 7,
+  "new_signals": 21,
   "notes": "No old signals backfilled; entry day strictly after first observation UTC date, with closed daily bars only. Old V5 ledger untouched.",
   "paper_approved": false,
   "pending": {
-    "AWAITING_FUTURE_CLOSED_SESSIONS": 41,
-    "SOURCE_SYMBOL_MISSING": 39
+    "AWAITING_FUTURE_CLOSED_SESSIONS": 59,
+    "SOURCE_SYMBOL_MISSING": 35
   },
   "profitable_strategy_confirmed": false,
   "schema": "EAR.v7_forward_summary.v1",
   "short_execution_model": false,
-  "total_settlements": 121,
-  "total_signals": 201,
+  "total_settlements": 128,
+  "total_signals": 222,
   "trade_authorized": false
 }
