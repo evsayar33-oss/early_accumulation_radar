@@ -1,18 +1,18 @@
 {
   "repository": "evsayar33-oss/early_accumulation_radar",
-  "observed_at": "2026-12-09T20:53:31.257067+00:00",
+  "observed_at": "2026-12-10T12:37:59.621820+00:00",
   "metrics": {
-    "repository_bytes": 150760448,
-    "cache_bytes": 0,
-    "artifact_bytes": 170846814,
-    "artifact_count": 1199,
-    "release_count": 73,
-    "v18_logical_replay_bytes": 769726157,
-    "release_asset_bytes": 631108267
+    "repository_bytes": 161888256,
+    "cache_bytes": 320659849,
+    "artifact_bytes": 173593698,
+    "artifact_count": 1237,
+    "release_count": 93,
+    "v18_logical_replay_bytes": 855789009,
+    "release_asset_bytes": 696334356
   },
   "alerts": [
-    "Archive backlog: 1 near-expiry artifacts remain",
-    "v18_logical_replay_bytes: 769726157 >= operational warning budget 734003200"
+    "Archive backlog: 8 near-expiry artifacts remain",
+    "v18_logical_replay_bytes: 855789009 >= operational warning budget 734003200"
   ],
   "errors": [],
   "repaired": [],
@@ -186,14 +186,6 @@
       "tag": "evidence-archive-32364319"
     },
     {
-      "id": 16267345482,
-      "tag": "evidence-archive-32534690"
-    },
-    {
-      "id": 16267300911,
-      "tag": "evidence-archive-32534601"
-    },
-    {
       "id": 16206326654,
       "tag": "evidence-archive-32412653"
     },
@@ -264,19 +256,119 @@
     {
       "id": 14263015492,
       "tag": "evidence-archive-28526030"
+    },
+    {
+      "id": 14262819694,
+      "tag": "evidence-archive-28525639"
+    },
+    {
+      "id": 16341069587,
+      "tag": "evidence-archive-32682139"
+    },
+    {
+      "id": 16343265904,
+      "tag": "evidence-archive-32686531"
+    },
+    {
+      "id": 14282407451,
+      "tag": "evidence-archive-28564814"
+    },
+    {
+      "id": 14287383893,
+      "tag": "evidence-archive-28574767"
+    },
+    {
+      "id": 16364160382,
+      "tag": "evidence-archive-32728320"
+    },
+    {
+      "id": 14302090887,
+      "tag": "evidence-archive-28604181"
+    },
+    {
+      "id": 16370937619,
+      "tag": "evidence-archive-32741875"
+    },
+    {
+      "id": 16371247063,
+      "tag": "evidence-archive-32742494"
+    },
+    {
+      "id": 14312420782,
+      "tag": "evidence-archive-28624841"
+    },
+    {
+      "id": 14312881948,
+      "tag": "evidence-archive-28625763"
+    },
+    {
+      "id": 14313151823,
+      "tag": "evidence-archive-28626303"
+    },
+    {
+      "id": 14313606508,
+      "tag": "evidence-archive-28627213"
+    },
+    {
+      "id": 14313312989,
+      "tag": "evidence-archive-28626625"
+    },
+    {
+      "id": 14314161910,
+      "tag": "evidence-archive-28628323"
+    },
+    {
+      "id": 14314292030,
+      "tag": "evidence-archive-28628584"
+    },
+    {
+      "id": 14315320289,
+      "tag": "evidence-archive-28630640"
+    },
+    {
+      "id": 14315385699,
+      "tag": "evidence-archive-28630771"
+    },
+    {
+      "id": 14314424600,
+      "tag": "evidence-archive-28628849"
+    },
+    {
+      "id": 14317100216,
+      "tag": "evidence-archive-28634200"
     }
   ],
   "billing_quota": "unknown: account billing permission required",
   "cache_inventory": {
-    "listed_bytes": 0,
-    "listed_count": 0,
-    "usage_bytes": 0,
-    "difference_bytes": 0,
-    "status": "MATCHED",
-    "families": {}
+    "listed_bytes": 585291519,
+    "listed_count": 8,
+    "usage_bytes": 320659849,
+    "difference_bytes": -264631670,
+    "status": "MEASUREMENTS_DIFFER",
+    "families": {
+      "other": {
+        "bytes": 585291519,
+        "count": 8
+      }
+    }
   },
-  "archive_candidates": 21,
-  "archive_pending": 1,
+  "archive_plan": {
+    "lookahead_days": 7.0,
+    "baseline_count": 28,
+    "early_selected": 0,
+    "selected_count": 28,
+    "assumed_service_per_run": 20,
+    "observed_cadence_days": 1.0,
+    "service_basis": "BASELINE_ASSUMPTION",
+    "projected_shortfall_before_action": 0,
+    "required_today": 0,
+    "applied": true,
+    "completed": 20,
+    "early_archived": 0,
+    "pending_selected": 8
+  },
+  "archive_candidates": 28,
+  "archive_pending": 8,
   "workflow_states": {
     ".github/workflows/audit_evidence.yml": "active",
     ".github/workflows/ci.yml": "active",
@@ -320,7 +412,7 @@
     "verified_at": "2026-12-04T16:37:43.592028+00:00",
     "bytes": 2988,
     "sha256": "bfbb79d539a5f859f1d451e0c3b533bcffd681f9cf226b864e35f7f1d374ded4",
-    "eligible_count": 72
+    "eligible_count": 92
   },
   "operational_warning_budgets": {
     "repository_bytes": 734003200,
