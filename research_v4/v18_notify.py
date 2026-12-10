@@ -60,18 +60,11 @@ def main():
     if not a.ledger or not a.receipts:
         print(deliver(message(current),os.environ.get("TELEGRAM_BOT_TOKEN"),os.environ.get("TELEGRAM_CHAT_ID")));return
     from research_v4.v18_adaptive import iter_state,DAY
-    latest=None
-    for batch in iter_state(a.ledger):latest=batch["observed_ms"]
-    if latest is None:raise ValueError("V18_NO_VERIFIED_NOTIFICATION_HISTORY")
+    from research_v4.v18_notification_queue import plan_queue
     path=Path(a.receipts)
     delivered=json.loads(path.read_text()) if path.exists() else {}
-    queue={}
-    for b in iter_state(a.ledger):
-        r={"new_decisions":b["decisions"],"new_shadows":b.get("shadows",[]),
-           "new_alerts":[x for x in b.get("alerts",[]) if latest-x["seen"]<=DAY]}
-        for key,txt in events(r):
-            if key not in delivered and (key in queue or len(queue)<8):queue[key]=txt
-    queue=list(queue.items())
+    latest,queue=plan_queue(current,iter_state(a.ledger),delivered,events,DAY)
+    print("V18_NOTIFICATION_REPLAY",json.dumps({"verified_passes":1,"queued_events":len(queue)},sort_keys=True),flush=True)
     milestone=format_lines([v for _,v in queue])
     last_digest=int(delivered.get("weekly-digest",0))
     weekly=None
