@@ -111,6 +111,24 @@
         }
       }
     },
+    "e_0c24d9b49a3f": {
+      "frame": "1d",
+      "generation": 2971,
+      "origin": "eaverse.parameter-grid-v1",
+      "rule": {
+        "level": -1.5,
+        "metric": "value",
+        "name": "keltner",
+        "op": "cross_up",
+        "params": {
+          "atr": 26,
+          "average": "wilder",
+          "multiplier": 2,
+          "n": 26,
+          "source": "hlc3"
+        }
+      }
+    },
     "e_1091fb0fc112": {
       "frame": "1w",
       "rule": {
@@ -217,6 +235,22 @@
         "params": {
           "n": 15,
           "source": "close"
+        }
+      }
+    },
+    "e_15f6184696f9": {
+      "frame": "1d",
+      "generation": 2971,
+      "origin": "eaverse.parameter-grid-v1",
+      "rule": {
+        "level": -2,
+        "metric": "line",
+        "name": "ppo",
+        "op": "cross_up",
+        "params": {
+          "fast": 5,
+          "slow": 20,
+          "source": "hl2"
         }
       }
     },
@@ -329,6 +363,21 @@
         }
       }
     },
+    "e_242c7adb0208": {
+      "frame": "1d",
+      "generation": 2971,
+      "rule": {
+        "level": 65,
+        "metric": "line",
+        "name": "rsi",
+        "op": "below",
+        "params": {
+          "average": "sma",
+          "n": 90,
+          "source": "ohlc4"
+        }
+      }
+    },
     "e_2a25b9d62e1c": {
       "frame": "1w",
       "generation": 2970,
@@ -353,6 +402,21 @@
         "op": "cross_up",
         "params": {
           "n": 7
+        }
+      }
+    },
+    "e_2d950103034b": {
+      "frame": "1w",
+      "generation": 2971,
+      "rule": {
+        "level": 1,
+        "metric": "line",
+        "name": "macd",
+        "op": "cross_down",
+        "params": {
+          "fast": 9,
+          "slow": 60,
+          "source": "hl2"
         }
       }
     },
@@ -402,6 +466,37 @@
         }
       }
     },
+    "e_34d178139f77": {
+      "frame": "1d",
+      "generation": 2971,
+      "origin": "eaverse.parameter-grid-v1",
+      "rule": {
+        "level": -25,
+        "metric": "value",
+        "name": "dmi",
+        "op": "cross_up",
+        "params": {
+          "average": "wilder",
+          "n": 75
+        }
+      }
+    },
+    "e_34f3a2fff78e": {
+      "frame": "1w",
+      "generation": 2971,
+      "rule": {
+        "level": null,
+        "metric": "value",
+        "name": "kama",
+        "op": "rising",
+        "params": {
+          "fast": 3,
+          "n": 21,
+          "slow": 60,
+          "source": "ohlc4"
+        }
+      }
+    },
     "e_36e6409ada02": {
       "frame": "1w",
       "rule": {
@@ -442,6 +537,21 @@
           "fast": 7,
           "middle": 26,
           "slow": 60
+        }
+      }
+    },
+    "e_3bc93cd48203": {
+      "frame": "1d",
+      "generation": 2971,
+      "rule": {
+        "level": 40,
+        "metric": "value",
+        "name": "adx",
+        "op": "cross_up",
+        "params": {
+          "average": "wilder",
+          "n": 30,
+          "smooth": 20
         }
       }
     },
@@ -589,6 +699,21 @@
         "op": "cross_down",
         "params": {
           "n": 75
+        }
+      }
+    },
+    "e_49e851d2cf32": {
+      "frame": "1d",
+      "generation": 2971,
+      "rule": {
+        "level": null,
+        "metric": "value",
+        "name": "supertrend",
+        "op": "rising",
+        "params": {
+          "average": "wilder",
+          "multiplier": 4,
+          "n": 7
         }
       }
     },
@@ -837,6 +962,35 @@
         }
       }
     },
+    "e_5dd9bac1fe57": {
+      "frame": "1d",
+      "generation": 2971,
+      "origin": "eaverse.parameter-grid-v1",
+      "rule": {
+        "level": 1,
+        "metric": "line",
+        "name": "trix",
+        "op": "above",
+        "params": {
+          "n": 26,
+          "source": "hl2"
+        }
+      }
+    },
+    "e_5e0e50075098": {
+      "frame": "1d",
+      "generation": 2971,
+      "origin": "eaverse.parameter-grid-v1",
+      "rule": {
+        "level": 100,
+        "metric": "value",
+        "name": "donchian",
+        "op": "below",
+        "params": {
+          "n": 26
+        }
+      }
+    },
     "e_60740cbf5cae": {
       "frame": "1d",
       "rule": {
@@ -966,6 +1120,20 @@
         }
       }
     },
+    "e_7e5bcb15f5b0": {
+      "frame": "1d",
+      "generation": 2971,
+      "rule": {
+        "level": null,
+        "metric": "line",
+        "name": "chaikin_oscillator",
+        "op": "rising",
+        "params": {
+          "fast": 30,
+          "slow": 50
+        }
+      }
+    },
     "e_822e5649332b": {
       "frame": "1w",
       "rule": {
@@ -977,6 +1145,20 @@
           "fast": 5,
           "slow": 50,
           "source": "close"
+        }
+      }
+    },
+    "e_8262cc9f1e92": {
+      "frame": "1d",
+      "generation": 2971,
+      "origin": "eaverse.parameter-grid-v1",
+      "rule": {
+        "level": -40,
+        "metric": "value",
+        "name": "aroon",
+        "op": "cross_up",
+        "params": {
+          "n": 26
         }
       }
     },
@@ -1136,6 +1318,22 @@
         }
       }
     },
+    "e_94ab2ff6284f": {
+      "frame": "1d",
+      "generation": 2971,
+      "rule": {
+        "level": null,
+        "metric": "percent_b",
+        "name": "bollinger",
+        "op": "falling",
+        "params": {
+          "average": "wilder",
+          "multiplier": 2,
+          "n": 10,
+          "source": "close"
+        }
+      }
+    },
     "e_94e6e9d2585d": {
       "frame": "1w",
       "rule": {
@@ -1256,6 +1454,22 @@
         }
       }
     },
+    "e_a18f0d8db4ee": {
+      "frame": "1d",
+      "generation": 2971,
+      "origin": "eaverse.parameter-grid-v1",
+      "rule": {
+        "level": -30,
+        "metric": "line",
+        "name": "tsi",
+        "op": "cross_up",
+        "params": {
+          "fast": 7,
+          "slow": 12,
+          "source": "hl2"
+        }
+      }
+    },
     "e_a27d32d9ad06": {
       "frame": "1d",
       "rule": {
@@ -1301,6 +1515,21 @@
         }
       }
     },
+    "e_a4a2f44591ef": {
+      "frame": "1w",
+      "generation": 2971,
+      "rule": {
+        "level": 10,
+        "metric": "line",
+        "name": "wavetrend",
+        "op": "below",
+        "params": {
+          "average": 21,
+          "channel": 14,
+          "source": "hl2"
+        }
+      }
+    },
     "e_a73c7d73d313": {
       "frame": "1w",
       "rule": {
@@ -1312,6 +1541,20 @@
           "average": "wilder",
           "n": 10,
           "source": "open"
+        }
+      }
+    },
+    "e_a907566f172e": {
+      "frame": "1d",
+      "generation": 2971,
+      "origin": "eaverse.parameter-grid-v1",
+      "rule": {
+        "level": 75,
+        "metric": "value",
+        "name": "mfi",
+        "op": "below",
+        "params": {
+          "n": 26
         }
       }
     },
@@ -1476,6 +1719,21 @@
           "constant": 0.015,
           "n": 20,
           "source": "hlc3"
+        }
+      }
+    },
+    "e_beb1791e6b54": {
+      "frame": "1w",
+      "generation": 2971,
+      "rule": {
+        "level": -200,
+        "metric": "value",
+        "name": "cci",
+        "op": "above",
+        "params": {
+          "constant": 0.02,
+          "n": 12,
+          "source": "close"
         }
       }
     },
@@ -1678,6 +1936,21 @@
         }
       }
     },
+    "e_d453f45a2867": {
+      "frame": "1w",
+      "generation": 2971,
+      "rule": {
+        "level": 75,
+        "metric": "value",
+        "name": "ultimate_oscillator",
+        "op": "above",
+        "params": {
+          "fast": 3,
+          "middle": 12,
+          "slow": 60
+        }
+      }
+    },
     "e_d4d5936c22b2": {
       "frame": "1d",
       "generation": 2969,
@@ -1745,6 +2018,22 @@
           "average": "wilder",
           "n": 40,
           "smooth": 3
+        }
+      }
+    },
+    "e_e1756ea65745": {
+      "frame": "1w",
+      "generation": 2971,
+      "rule": {
+        "level": 2,
+        "metric": "cloud",
+        "name": "ichimoku",
+        "op": "below",
+        "params": {
+          "displacement": 13,
+          "kijun": 18,
+          "span_b": 40,
+          "tenkan": 9
         }
       }
     },
@@ -1909,6 +2198,22 @@
         "op": "above",
         "params": {
           "n": 14
+        }
+      }
+    },
+    "e_fe264392f9b2": {
+      "frame": "1d",
+      "generation": 2971,
+      "rule": {
+        "level": -20,
+        "metric": "cross",
+        "name": "stochastic",
+        "op": "above",
+        "params": {
+          "d": 14,
+          "k": 7,
+          "n": 60,
+          "source": "hl2"
         }
       }
     },
@@ -8253,6 +8558,24 @@
         }
       }
     },
+    "e_05789b780d68": {
+      "frame": "12h",
+      "generation": 2971,
+      "origin": "eaverse.parameter-grid-v1",
+      "rule": {
+        "level": -1,
+        "metric": "value",
+        "name": "keltner",
+        "op": "above",
+        "params": {
+          "atr": 18,
+          "average": "wilder",
+          "multiplier": 2,
+          "n": 18,
+          "source": "hl2"
+        }
+      }
+    },
     "e_07b76120e45f": {
       "frame": "1h",
       "rule": {
@@ -8893,6 +9216,21 @@
         }
       }
     },
+    "e_22d0c5720194": {
+      "frame": "15m",
+      "generation": 2971,
+      "rule": {
+        "level": 10,
+        "metric": "value",
+        "name": "adx",
+        "op": "above",
+        "params": {
+          "average": "wma",
+          "n": 14,
+          "smooth": 9
+        }
+      }
+    },
     "e_235dc7ba1f5f": {
       "frame": "12h",
       "rule": {
@@ -9397,6 +9735,37 @@
         }
       }
     },
+    "e_33fc20f357f3": {
+      "frame": "12h",
+      "generation": 2971,
+      "rule": {
+        "level": 75,
+        "metric": "d",
+        "name": "stochastic",
+        "op": "cross_down",
+        "params": {
+          "d": 12,
+          "k": 2,
+          "n": 7,
+          "source": "ohlc4"
+        }
+      }
+    },
+    "e_3565f27c95da": {
+      "frame": "8h",
+      "generation": 2971,
+      "rule": {
+        "level": 250,
+        "metric": "value",
+        "name": "cci",
+        "op": "below",
+        "params": {
+          "constant": 0.025,
+          "n": 5,
+          "source": "ohlc4"
+        }
+      }
+    },
     "e_35fde6d53d7b": {
       "frame": "15m",
       "rule": {
@@ -9537,6 +9906,22 @@
         "params": {
           "constant": 0.015,
           "n": 3,
+          "source": "open"
+        }
+      }
+    },
+    "e_3ad4e2f8a931": {
+      "frame": "2h",
+      "generation": 2971,
+      "rule": {
+        "level": null,
+        "metric": "value",
+        "name": "kama",
+        "op": "falling",
+        "params": {
+          "fast": 3,
+          "n": 20,
+          "slow": 20,
           "source": "open"
         }
       }
@@ -9788,6 +10173,20 @@
           "fast": 12,
           "slow": 26,
           "source": "close"
+        }
+      }
+    },
+    "e_4680d991286e": {
+      "frame": "12h",
+      "generation": 2971,
+      "origin": "eaverse.parameter-grid-v1",
+      "rule": {
+        "level": 0,
+        "metric": "value",
+        "name": "aroon",
+        "op": "above",
+        "params": {
+          "n": 18
         }
       }
     },
@@ -10681,6 +11080,21 @@
         }
       }
     },
+    "e_6b1660732907": {
+      "frame": "2h",
+      "generation": 2971,
+      "rule": {
+        "level": null,
+        "metric": "line",
+        "name": "wavetrend",
+        "op": "rising",
+        "params": {
+          "average": 21,
+          "channel": 30,
+          "source": "ohlc4"
+        }
+      }
+    },
     "e_6ba18dd75375": {
       "frame": "1h",
       "generation": 2970,
@@ -10735,6 +11149,21 @@
         "op": "cross_up",
         "params": {
           "n": 3
+        }
+      }
+    },
+    "e_7078138e7266": {
+      "frame": "8h",
+      "generation": 2971,
+      "rule": {
+        "level": null,
+        "metric": "value",
+        "name": "ultimate_oscillator",
+        "op": "falling",
+        "params": {
+          "fast": 5,
+          "middle": 14,
+          "slow": 30
         }
       }
     },
@@ -11248,6 +11677,21 @@
         }
       }
     },
+    "e_8485ea906430": {
+      "frame": "1h",
+      "generation": 2971,
+      "rule": {
+        "level": null,
+        "metric": "value",
+        "name": "supertrend",
+        "op": "falling",
+        "params": {
+          "average": "wilder",
+          "multiplier": 6,
+          "n": 60
+        }
+      }
+    },
     "e_84b76f576ef2": {
       "frame": "8h",
       "rule": {
@@ -11316,6 +11760,21 @@
           "kijun": 10,
           "span_b": 60,
           "tenkan": 5
+        }
+      }
+    },
+    "e_865f05bf3b10": {
+      "frame": "12h",
+      "generation": 2971,
+      "origin": "eaverse.parameter-grid-v1",
+      "rule": {
+        "level": -0.5,
+        "metric": "line",
+        "name": "trix",
+        "op": "cross_up",
+        "params": {
+          "n": 20,
+          "source": "open"
         }
       }
     },
@@ -12340,6 +12799,38 @@
         }
       }
     },
+    "e_a748f525e88a": {
+      "frame": "12h",
+      "generation": 2971,
+      "origin": "eaverse.parameter-grid-v1",
+      "rule": {
+        "level": 50,
+        "metric": "line",
+        "name": "tsi",
+        "op": "below",
+        "params": {
+          "fast": 10,
+          "slow": 20,
+          "source": "hl2"
+        }
+      }
+    },
+    "e_a8abe274ea4c": {
+      "frame": "30m",
+      "generation": 2971,
+      "rule": {
+        "level": 1,
+        "metric": "cloud",
+        "name": "ichimoku",
+        "op": "below",
+        "params": {
+          "displacement": 26,
+          "kijun": 12,
+          "span_b": 21,
+          "tenkan": 10
+        }
+      }
+    },
     "e_a90782656ee4": {
       "frame": "2h",
       "rule": {
@@ -12686,6 +13177,20 @@
         }
       }
     },
+    "e_b66c271a2bc0": {
+      "frame": "12h",
+      "generation": 2971,
+      "origin": "eaverse.parameter-grid-v1",
+      "rule": {
+        "level": 45,
+        "metric": "value",
+        "name": "mfi",
+        "op": "below",
+        "params": {
+          "n": 18
+        }
+      }
+    },
     "e_b68919b9431f": {
       "frame": "1h",
       "generation": 2969,
@@ -12881,6 +13386,22 @@
           "multiplier": 2,
           "n": 18,
           "source": "hl2"
+        }
+      }
+    },
+    "e_c066f9f9dd44": {
+      "frame": "12h",
+      "generation": 2971,
+      "rule": {
+        "level": 5,
+        "metric": "signal_spread",
+        "name": "rsi",
+        "op": "above",
+        "params": {
+          "average": "ema",
+          "n": 10,
+          "signal": 9,
+          "source": "open"
         }
       }
     },
@@ -13354,6 +13875,21 @@
         }
       }
     },
+    "e_d80aef534703": {
+      "frame": "12h",
+      "generation": 2971,
+      "origin": "eaverse.parameter-grid-v1",
+      "rule": {
+        "level": -25,
+        "metric": "value",
+        "name": "dmi",
+        "op": "cross_up",
+        "params": {
+          "average": "wilder",
+          "n": 50
+        }
+      }
+    },
     "e_d9094db5e09b": {
       "frame": "1h",
       "rule": {
@@ -13729,6 +14265,21 @@
         }
       }
     },
+    "e_e7fc804d994e": {
+      "frame": "1d",
+      "generation": 2971,
+      "rule": {
+        "level": -2,
+        "metric": "line",
+        "name": "macd",
+        "op": "above",
+        "params": {
+          "fast": 3,
+          "slow": 26,
+          "source": "hlc3"
+        }
+      }
+    },
     "e_e8237e068bbf": {
       "frame": "30m",
       "rule": {
@@ -13773,6 +14324,22 @@
         }
       }
     },
+    "e_e9fc0bffe5f0": {
+      "frame": "12h",
+      "generation": 2971,
+      "origin": "eaverse.parameter-grid-v1",
+      "rule": {
+        "level": 0.5,
+        "metric": "line",
+        "name": "ppo",
+        "op": "below",
+        "params": {
+          "fast": 10,
+          "slow": 18,
+          "source": "hl2"
+        }
+      }
+    },
     "e_eacb467a63f7": {
       "frame": "12h",
       "rule": {
@@ -13809,6 +14376,22 @@
         "params": {
           "average": "wilder",
           "n": 14
+        }
+      }
+    },
+    "e_eca824200352": {
+      "frame": "4h",
+      "generation": 2971,
+      "rule": {
+        "level": 20,
+        "metric": "bandwidth",
+        "name": "bollinger",
+        "op": "above",
+        "params": {
+          "average": "wilder",
+          "multiplier": 2.5,
+          "n": 12,
+          "source": "hl2"
         }
       }
     },
@@ -13875,6 +14458,20 @@
         "op": "cross_up",
         "params": {
           "n": 30
+        }
+      }
+    },
+    "e_ee887a910c3e": {
+      "frame": "12h",
+      "generation": 2971,
+      "origin": "eaverse.parameter-grid-v1",
+      "rule": {
+        "level": 0,
+        "metric": "value",
+        "name": "donchian",
+        "op": "cross_up",
+        "params": {
+          "n": 9
         }
       }
     },
@@ -14299,6 +14896,21 @@
         "params": {
           "average": "sma",
           "n": 21
+        }
+      }
+    },
+    "e_ff77befdff51": {
+      "frame": "4h",
+      "generation": 2971,
+      "rule": {
+        "level": null,
+        "metric": "histogram",
+        "name": "chaikin_oscillator",
+        "op": "rising",
+        "params": {
+          "fast": 9,
+          "signal": 14,
+          "slow": 26
         }
       }
     },
@@ -39072,6 +39684,22 @@
         }
       }
     },
+    "e_0683d3831387": {
+      "frame": "1w",
+      "generation": 2971,
+      "rule": {
+        "level": 2,
+        "metric": "span_cross",
+        "name": "ichimoku",
+        "op": "above",
+        "params": {
+          "displacement": 26,
+          "kijun": 21,
+          "span_b": 60,
+          "tenkan": 12
+        }
+      }
+    },
     "e_0ba057aecf98": {
       "frame": "1d",
       "generation": 2969,
@@ -39113,6 +39741,40 @@
           "fast": 5,
           "signal": 3,
           "slow": 60
+        }
+      }
+    },
+    "e_0c24d9b49a3f": {
+      "frame": "1d",
+      "generation": 2971,
+      "origin": "eaverse.parameter-grid-v1",
+      "rule": {
+        "level": -1.5,
+        "metric": "value",
+        "name": "keltner",
+        "op": "cross_up",
+        "params": {
+          "atr": 26,
+          "average": "wilder",
+          "multiplier": 2,
+          "n": 26,
+          "source": "hlc3"
+        }
+      }
+    },
+    "e_0d31b200adf0": {
+      "frame": "1w",
+      "generation": 2971,
+      "rule": {
+        "level": 0,
+        "metric": "histogram",
+        "name": "wavetrend",
+        "op": "below",
+        "params": {
+          "average": 60,
+          "channel": 20,
+          "signal": 4,
+          "source": "hlc3"
         }
       }
     },
@@ -39228,6 +39890,22 @@
         }
       }
     },
+    "e_15f6184696f9": {
+      "frame": "1d",
+      "generation": 2971,
+      "origin": "eaverse.parameter-grid-v1",
+      "rule": {
+        "level": -2,
+        "metric": "line",
+        "name": "ppo",
+        "op": "cross_up",
+        "params": {
+          "fast": 5,
+          "slow": 20,
+          "source": "hl2"
+        }
+      }
+    },
     "e_1686559bc217": {
       "frame": "1w",
       "generation": 2969,
@@ -39256,6 +39934,22 @@
         }
       }
     },
+    "e_17a10069e93d": {
+      "frame": "1d",
+      "generation": 2971,
+      "rule": {
+        "level": null,
+        "metric": "signal_spread",
+        "name": "rsi",
+        "op": "falling",
+        "params": {
+          "average": "wma",
+          "n": 90,
+          "signal": 14,
+          "source": "hl2"
+        }
+      }
+    },
     "e_195d4312dc37": {
       "frame": "1w",
       "rule": {
@@ -39265,6 +39959,21 @@
         "op": "above",
         "params": {
           "n": 14
+        }
+      }
+    },
+    "e_1ddf3b860dbc": {
+      "frame": "1d",
+      "generation": 2971,
+      "rule": {
+        "level": null,
+        "metric": "value",
+        "name": "adx",
+        "op": "falling",
+        "params": {
+          "average": "ema",
+          "n": 50,
+          "smooth": 150
         }
       }
     },
@@ -39293,6 +40002,37 @@
           "k": 3,
           "n": 10,
           "source": "ohlc4"
+        }
+      }
+    },
+    "e_2e221e64e515": {
+      "frame": "1d",
+      "generation": 2971,
+      "rule": {
+        "level": 30,
+        "metric": "bandwidth",
+        "name": "bollinger",
+        "op": "below",
+        "params": {
+          "average": "sma",
+          "multiplier": 0.75,
+          "n": 50,
+          "source": "close"
+        }
+      }
+    },
+    "e_34d178139f77": {
+      "frame": "1d",
+      "generation": 2971,
+      "origin": "eaverse.parameter-grid-v1",
+      "rule": {
+        "level": -25,
+        "metric": "value",
+        "name": "dmi",
+        "op": "cross_up",
+        "params": {
+          "average": "wilder",
+          "n": 75
         }
       }
     },
@@ -39605,6 +40345,21 @@
         }
       }
     },
+    "e_56bcc95d010d": {
+      "frame": "1d",
+      "generation": 2971,
+      "rule": {
+        "level": 0,
+        "metric": "value",
+        "name": "supertrend",
+        "op": "above",
+        "params": {
+          "average": "ema",
+          "multiplier": 6,
+          "n": 20
+        }
+      }
+    },
     "e_599933912417": {
       "frame": "1w",
       "rule": {
@@ -39674,6 +40429,35 @@
         }
       }
     },
+    "e_5dd9bac1fe57": {
+      "frame": "1d",
+      "generation": 2971,
+      "origin": "eaverse.parameter-grid-v1",
+      "rule": {
+        "level": 1,
+        "metric": "line",
+        "name": "trix",
+        "op": "above",
+        "params": {
+          "n": 26,
+          "source": "hl2"
+        }
+      }
+    },
+    "e_5e0e50075098": {
+      "frame": "1d",
+      "generation": 2971,
+      "origin": "eaverse.parameter-grid-v1",
+      "rule": {
+        "level": 100,
+        "metric": "value",
+        "name": "donchian",
+        "op": "below",
+        "params": {
+          "n": 26
+        }
+      }
+    },
     "e_5eb51409791a": {
       "frame": "1d",
       "rule": {
@@ -39715,6 +40499,22 @@
         }
       }
     },
+    "e_676b4d8dc272": {
+      "frame": "1d",
+      "generation": 2971,
+      "rule": {
+        "level": 90,
+        "metric": "d",
+        "name": "stochastic",
+        "op": "above",
+        "params": {
+          "d": 2,
+          "k": 2,
+          "n": 26,
+          "source": "hl2"
+        }
+      }
+    },
     "e_6807e9e9ec94": {
       "frame": "1d",
       "rule": {
@@ -39741,6 +40541,36 @@
           "fast": 5,
           "middle": 30,
           "slow": 90
+        }
+      }
+    },
+    "e_7090f3f1579e": {
+      "frame": "1w",
+      "generation": 2971,
+      "rule": {
+        "level": null,
+        "metric": "value",
+        "name": "kama",
+        "op": "falling",
+        "params": {
+          "fast": 2,
+          "n": 26,
+          "slow": 20,
+          "source": "hl2"
+        }
+      }
+    },
+    "e_747a10dc321b": {
+      "frame": "1d",
+      "generation": 2971,
+      "rule": {
+        "level": null,
+        "metric": "line",
+        "name": "chaikin_oscillator",
+        "op": "falling",
+        "params": {
+          "fast": 3,
+          "slow": 7
         }
       }
     },
@@ -39828,6 +40658,20 @@
           "signal": 12,
           "slow": 40,
           "source": "open"
+        }
+      }
+    },
+    "e_8262cc9f1e92": {
+      "frame": "1d",
+      "generation": 2971,
+      "origin": "eaverse.parameter-grid-v1",
+      "rule": {
+        "level": -40,
+        "metric": "value",
+        "name": "aroon",
+        "op": "cross_up",
+        "params": {
+          "n": 26
         }
       }
     },
@@ -40094,6 +40938,22 @@
         }
       }
     },
+    "e_a18f0d8db4ee": {
+      "frame": "1d",
+      "generation": 2971,
+      "origin": "eaverse.parameter-grid-v1",
+      "rule": {
+        "level": -30,
+        "metric": "line",
+        "name": "tsi",
+        "op": "cross_up",
+        "params": {
+          "fast": 7,
+          "slow": 12,
+          "source": "hl2"
+        }
+      }
+    },
     "e_a27d32d9ad06": {
       "frame": "1d",
       "rule": {
@@ -40153,6 +41013,20 @@
           "n": 10,
           "source": "close",
           "stoch_window": 14
+        }
+      }
+    },
+    "e_a907566f172e": {
+      "frame": "1d",
+      "generation": 2971,
+      "origin": "eaverse.parameter-grid-v1",
+      "rule": {
+        "level": 75,
+        "metric": "value",
+        "name": "mfi",
+        "op": "below",
+        "params": {
+          "n": 26
         }
       }
     },
@@ -40424,6 +41298,22 @@
         }
       }
     },
+    "e_c416083c32d2": {
+      "frame": "1w",
+      "generation": 2971,
+      "rule": {
+        "level": null,
+        "metric": "histogram",
+        "name": "macd",
+        "op": "rising",
+        "params": {
+          "fast": 18,
+          "signal": 7,
+          "slow": 26,
+          "source": "hl2"
+        }
+      }
+    },
     "e_c4b52bbd02e8": {
       "frame": "1d",
       "rule": {
@@ -40654,6 +41544,21 @@
         }
       }
     },
+    "e_e4cd14ba973a": {
+      "frame": "1w",
+      "generation": 2971,
+      "rule": {
+        "level": 65,
+        "metric": "value",
+        "name": "ultimate_oscillator",
+        "op": "cross_down",
+        "params": {
+          "fast": 7,
+          "middle": 14,
+          "slow": 60
+        }
+      }
+    },
     "e_e5b8244c53d2": {
       "frame": "1w",
       "rule": {
@@ -40733,6 +41638,21 @@
         "op": "cross_down",
         "params": {
           "n": 26
+        }
+      }
+    },
+    "e_f448c89a9a4e": {
+      "frame": "1w",
+      "generation": 2971,
+      "rule": {
+        "level": -150,
+        "metric": "value",
+        "name": "cci",
+        "op": "cross_up",
+        "params": {
+          "constant": 0.015,
+          "n": 20,
+          "source": "close"
         }
       }
     },
