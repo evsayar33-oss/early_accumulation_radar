@@ -185,6 +185,14 @@ class GuardianTests(unittest.TestCase):
         self.assertEqual(guardian.archive_batch_limit(candidates, now), 60)
         self.assertEqual(guardian.archive_batch_limit([], now), 20)
 
+    def test_archive_service_drains_seven_day_backlog_without_raising_hard_cap(self):
+        now = datetime(2026, 12, 10, tzinfo=timezone.utc)
+        for count, days, expected in ((28,6,28),(100,1,60),(100,7,60),
+                                      (0,1,20),(5,6,20),(100,10,20)):
+            with self.subTest(count=count, days=days):
+                candidates = [{"expires_at": (now + timedelta(days=days)).isoformat()}] * count
+                self.assertEqual(guardian.archive_batch_limit(candidates, now), expected)
+
     def test_capacity_inventory_validates_and_reconciles(self):
         items = [{"id": 1, "size_in_bytes": 13, "key": "setup-python-Linux"},
                  {"id": 2, "size_in_bytes": 7, "key": "unclassified-secret-key"}]
