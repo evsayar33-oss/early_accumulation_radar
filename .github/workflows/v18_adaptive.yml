@@ -137,6 +137,74 @@ jobs:
             git worktree add --detach "$ROOT" HEAD
           fi
           echo "V18_ROOT=$ROOT" >> "$GITHUB_ENV"
+      - name: Plan immutable SHA-256 cache groups
+        id: archive_plan
+        continue-on-error: true
+        run: |
+          python -m research_v4.v18_archive_cache plan --ledger "$V18_ROOT/research_archive/v18/ledger" --plan "$RUNNER_TEMP/v18-cache-plan.json"
+      - name: Restore immutable archive group 1
+        if: steps.archive_plan.outputs.key0 != ''
+        uses: actions/cache@v4
+        continue-on-error: true
+        with:
+          path: ${{ runner.temp }}/v18-buckets/${{ steps.archive_plan.outputs.key0 }}
+          key: ${{ steps.archive_plan.outputs.key0 }}
+      - name: Restore immutable archive group 2
+        if: steps.archive_plan.outputs.key1 != ''
+        uses: actions/cache@v4
+        continue-on-error: true
+        with:
+          path: ${{ runner.temp }}/v18-buckets/${{ steps.archive_plan.outputs.key1 }}
+          key: ${{ steps.archive_plan.outputs.key1 }}
+      - name: Restore immutable archive group 3
+        if: steps.archive_plan.outputs.key2 != ''
+        uses: actions/cache@v4
+        continue-on-error: true
+        with:
+          path: ${{ runner.temp }}/v18-buckets/${{ steps.archive_plan.outputs.key2 }}
+          key: ${{ steps.archive_plan.outputs.key2 }}
+      - name: Restore immutable archive group 4
+        if: steps.archive_plan.outputs.key3 != ''
+        uses: actions/cache@v4
+        continue-on-error: true
+        with:
+          path: ${{ runner.temp }}/v18-buckets/${{ steps.archive_plan.outputs.key3 }}
+          key: ${{ steps.archive_plan.outputs.key3 }}
+      - name: Restore immutable archive group 5
+        if: steps.archive_plan.outputs.key4 != ''
+        uses: actions/cache@v4
+        continue-on-error: true
+        with:
+          path: ${{ runner.temp }}/v18-buckets/${{ steps.archive_plan.outputs.key4 }}
+          key: ${{ steps.archive_plan.outputs.key4 }}
+      - name: Restore immutable archive group 6
+        if: steps.archive_plan.outputs.key5 != ''
+        uses: actions/cache@v4
+        continue-on-error: true
+        with:
+          path: ${{ runner.temp }}/v18-buckets/${{ steps.archive_plan.outputs.key5 }}
+          key: ${{ steps.archive_plan.outputs.key5 }}
+      - name: Restore immutable archive group 7
+        if: steps.archive_plan.outputs.key6 != ''
+        uses: actions/cache@v4
+        continue-on-error: true
+        with:
+          path: ${{ runner.temp }}/v18-buckets/${{ steps.archive_plan.outputs.key6 }}
+          key: ${{ steps.archive_plan.outputs.key6 }}
+      - name: Restore immutable archive group 8
+        if: steps.archive_plan.outputs.key7 != ''
+        uses: actions/cache@v4
+        continue-on-error: true
+        with:
+          path: ${{ runner.temp }}/v18-buckets/${{ steps.archive_plan.outputs.key7 }}
+          key: ${{ steps.archive_plan.outputs.key7 }}
+      - name: Verify cache against remote Release receipts and original raw hashes
+        if: steps.archive_plan.outcome == 'success'
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python -m research_v4.v18_archive_cache import --ledger "$V18_ROOT/research_archive/v18/ledger" --plan "$RUNNER_TEMP/v18-cache-plan.json" --buckets "$RUNNER_TEMP/v18-buckets" --cache "$RUNNER_TEMP/v18-archive-cache" --repo "$GITHUB_REPOSITORY"
       - name: Hydrate verified archive and seal full old shards before new observations
         env:
           GH_TOKEN: ${{ github.token }}
@@ -146,6 +214,11 @@ jobs:
           export V18_ARCHIVE_CACHE="$CACHE"
           python -m research_v4.v18_archive --ledger "$V18_ROOT/research_archive/v18/ledger" --cache "$CACHE" --repo "$GITHUB_REPOSITORY"
           echo "V18_ARCHIVE_CACHE=$CACHE" >> "$GITHUB_ENV"
+      - name: Stage only independently verified immutable cache groups
+        if: steps.archive_plan.outcome == 'success'
+        continue-on-error: true
+        run: |
+          python -m research_v4.v18_archive_cache stage --ledger "$V18_ROOT/research_archive/v18/ledger" --plan "$RUNNER_TEMP/v18-cache-plan.json" --buckets "$RUNNER_TEMP/v18-buckets" --cache "$V18_ARCHIVE_CACHE"
       - name: Get exact successful V5 main input, if available
         if: github.event_name != 'pull_request'
         env:
