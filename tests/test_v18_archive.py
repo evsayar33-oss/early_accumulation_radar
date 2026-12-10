@@ -282,4 +282,24 @@ class ArchiveTests(unittest.TestCase):
             archive.prepare(root,cache,store)
             self.assertEqual(adaptive.read_state(root)[-1]['payload'],'old')
 
+    def test_persistent_archive_receipt_reuses_only_verified_prefix(self):
+        from research_v4 import v18_history, v18_replay_receipt as rr
+        with tempfile.TemporaryDirectory() as tmp, patch.dict(os.environ,{},clear=False):
+            root=Path(tmp)/'ledger';cache=Path(tmp)/'cache';store=Store(Path(tmp)/'release')
+            adaptive.append_batch(root,[],{'observed_ms':1,'payload':'old'})
+            archive.prepare(root,cache,store,seal_all=True,reuse_verified=True)
+            self.assertTrue((root/rr.NAME).is_file())
+            with patch.object(v18_history,'decode',wraps=v18_history.decode) as decode:
+                archive.prepare(root,cache,store,reuse_verified=True)
+                self.assertEqual(decode.call_count,0)
+            adaptive.append_batch(root,adaptive.read_state(root),{'observed_ms':2,'payload':'new'})
+            with patch.object(v18_history,'decode',wraps=v18_history.decode) as decode:
+                archive.prepare(root,cache,store,seal_all=True,reuse_verified=True)
+                self.assertEqual(decode.call_count,1)
+            self.assertEqual([x['payload'] for x in adaptive.read_state(root)],['old','new'])
+            (root/rr.NAME).write_text('{}')
+            with patch.object(v18_history,'decode',wraps=v18_history.decode) as decode:
+                archive.prepare(root,cache,store,reuse_verified=True)
+                self.assertEqual(decode.call_count,2)
+
 if __name__=="__main__":unittest.main()
