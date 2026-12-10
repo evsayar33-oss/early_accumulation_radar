@@ -11,6 +11,7 @@ on:
   workflow_run:
     workflows:
       - Independent V2 evidence and freshness audit
+      - Research V2 sampled tape and immutable evidence
       - V15 Crypto autonomous evidence and strategy discovery health (NO TRADING)
       - Native data-first strategy research (NO ORDERS)
     types: [completed]
@@ -25,10 +26,18 @@ concurrency:
   cancel-in-progress: false
 jobs:
   verify-and-recover:
+    if: >-
+      github.event_name != 'workflow_run' ||
+      (github.event.workflow_run.head_repository.full_name == github.repository &&
+      (github.event.workflow_run.name != 'Research V2 sampled tape and immutable evidence' ||
+      github.event.workflow_run.conclusion == 'success'))
     runs-on: ubuntu-latest
     timeout-minutes: 8
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: false
       - name: Start bounded resource telemetry
         continue-on-error: true
         run: python3 scripts/resource_probe.py start

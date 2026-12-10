@@ -125,3 +125,47 @@ class Dispatch(unittest.TestCase):
         self.assertEqual(send.call_count, 3)
         self.assertTrue(all(row["status"] == "EVIDENCE_STALE" and row["recovery"] == "DISPATCHED"
                             for row in result.values()))
+
+
+class IndependentAuditRecovery(unittest.TestCase):
+    def test_only_new_healthy_sample_after_failed_audit(self):
+        stamp = int(datetime(2026, 12, 10, tzinfo=timezone.utc).timestamp()*1000)
+        result = {'status':'HEALTHY','recovery_due':False,'latest_scan_utc_ms':stamp+1}
+        run = {'status':'completed','conclusion':'failure','updated_at':'2026-12-10T00:00:00Z'}
+        self.assertTrue(watchdog.audit_retry_eligible(result,run))
+        self.assertFalse(watchdog.audit_retry_eligible({**result,'latest_scan_utc_ms':stamp},run))
+        self.assertFalse(watchdog.audit_retry_eligible({**result,'status':'EVIDENCE_STALE'},run))
+        self.assertFalse(watchdog.audit_retry_eligible(result,{**run,'conclusion':'success'}))
+        self.assertFalse(watchdog.audit_retry_eligible(result,{**run,'status':'in_progress'}))
+        self.assertFalse(watchdog.audit_retry_eligible(result,{**run,'updated_at':'bad'}))
+
+    def test_only_specific_evidence_step_failure(self):
+        job = {'name':'verify','conclusion':'failure','steps':[{'name':'Fetch independent state branch without modifying it','conclusion':'failure'}]}
+        self.assertTrue(watchdog.failed_evidence_step([job]))
+        self.assertFalse(watchdog.failed_evidence_step([job,job]))
+        self.assertFalse(watchdog.failed_evidence_step([{**job,'steps':[{'name':'Test validators offline','conclusion':'failure'}]}]))
+        self.assertFalse(watchdog.failed_evidence_step([{**job,'steps':[{'name':'Check Telegram bot/chat availability (no unsolicited message)','conclusion':'failure'}]}]))
+
+    def test_verified_fresh_v2_wakes_read_only_audit_not_producer(self):
+        with patch.object(watchdog, 'read_ledger', return_value=ledger(5)), \
+                patch.object(watchdog, 'recover_independent_audit', return_value='DISPATCHED') as audit, \
+                patch.object(watchdog, 'recover') as producer:
+            result = watchdog.check_targets('test/repo', 'test', 'main', NOW_MS)
+        self.assertEqual(result['V2']['independent_audit_recovery'], 'DISPATCHED')
+        self.assertEqual(result['V2']['status'], 'HEALTHY')
+        audit.assert_called_once()
+        producer.assert_not_called()
+
+    def test_read_only_dispatch_requires_new_valid_evidence_failure(self):
+        result = {'status':'HEALTHY','recovery_due':False,'latest_scan_utc_ms':NOW_MS}
+        run = {'id':12,'head_branch':'main','status':'completed','conclusion':'failure',
+               'updated_at':(NOW-timedelta(minutes=2)).isoformat()}
+        job = {'name':'verify','conclusion':'failure','steps':[{'name':'Fetch independent state branch without modifying it','conclusion':'failure'}]}
+        for state, step, expected in [('active',job,'DISPATCHED'),('disabled_manually',job,'AUDIT_NOT_ACTIVE'),
+                                      ('active',{**job,'steps':[]},'AUDIT_NON_DATA_FAILURE')]:
+            values = [{'state':state}, {'workflow_runs':[run]}, {'total_count':1,'jobs':[step]}]
+            with patch.object(watchdog,'urlopen',side_effect=[io.BytesIO(json.dumps(x).encode()) for x in values]), \
+                    patch.object(watchdog,'recover',return_value='DISPATCHED') as send:
+                self.assertEqual(watchdog.recover_independent_audit(result,'test/repo','test','main',NOW_MS),expected)
+            self.assertEqual(send.call_count, int(expected=='DISPATCHED'))
+
