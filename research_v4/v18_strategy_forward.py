@@ -23,7 +23,11 @@ def market_breadth(rows,rule,predicate,cost):
     for series in by.values():
         valid=[]
         last_end=None
-        for row in sorted(series,key=lambda x:(x["outcome"]["entry"],x["id"])):
+        # Legacy descriptive rows without an exact outcome interval are
+        # not eligible for independent breadth evidence.
+        timed=[x for x in series if type(x["outcome"].get("entry")) is int
+               and type(x["outcome"].get("end")) is int]
+        for row in sorted(timed,key=lambda x:(x["outcome"]["entry"],x["id"])):
             move=row.get("prior_move_pct")
             flag=predicate(row["features"],rule)
             o=row["outcome"]
@@ -53,7 +57,7 @@ def market_breadth(rows,rule,predicate,cost):
 
 
 def breadth_passes(stats):
-    return stats.get("transfer",{}).get("market_breadth",{}).get("status")=="MARKET_MAJORITY_POSITIVE"
+    return (stats.get("transfer",{}).get("market_breadth") or {}).get("status")=="MARKET_MAJORITY_POSITIVE"
 
 
 def transfer(rows,rule,predicate,cost):
