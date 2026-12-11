@@ -77,6 +77,8 @@ class CryptoSupply(unittest.TestCase):
             if "/contracts/eth-ethereum/" in url:return {"id":"exact-token"}
             if url.endswith("/events"):return []
             if url.endswith("/markets"):return []
+            if url=="https://eth.blockscout.com/api/v2/tokens/"+token:return {"address_hash":token,"total_supply":"100"}
+            if url=="https://eth.blockscout.com/api/v2/tokens/"+token+"/holders":return {"items":[{"address":{"hash":"0x"+"6"*40},"value":"40"}]}
             if "/token-profiles/latest/v1" in url:return [{"chainId":"ethereum","tokenAddress":token}]
             if "/latest/v1" in url:return []
             if "/tokens/v1/ethereum/" in url:
@@ -92,6 +94,8 @@ class CryptoSupply(unittest.TestCase):
         self.assertEqual(health["COINPAPRIKA_CONTRACT_ethereum_"+token]["status"],"READY")
         self.assertIn("COINPAPRIKA_EVENTS_exact-token",health)
         self.assertEqual(health["COINPAPRIKA_MARKETS_exact-token"]["status"],"READY")
+        self.assertAlmostEqual(rows["dex:ethereum:"+token+":"+pair]["features"]["blockscout_top10_reported_accounts"],.4)
+        self.assertEqual(health["BLOCKSCOUT_ethereum"]["status"],"READY")
         self.assertEqual(health["COINPAPRIKA_ENRICHMENT"]["new_contract_resolutions"],1)
     def test_missing_and_exact_clock(self):
         x=row("a",{"total_supply":200,"circulating_supply":50},T)
