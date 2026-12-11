@@ -93,3 +93,8 @@ Yeni gerçek testlerin precision, recall ve false-positive rate alanları için 
 
 ### V18 yeni kripto araştırma kapsamı ve performans
 Yeni araştırma piyasa çapında aynı kuralın varlıklar arası aktarımına odaklanır. Ölçülmüş negatif exact kuralların aynı tarihsel keşif testi tekrar edilmez, fakat bağımsız ileri gözlem ayrı kanıttır: negatif geçmiş, yetersiz veri veya erken pozitif sinyal yokluğu tek başına ileri gözlemi engellemez veya kapatmaz. Açık ileri kayıtlar, koşullu PAPER ve izlemeler korunur; yeterli tamamlanmış negatif ileri sonuç yeniden aynı deneyi başlatmaz, yetersiz kanıt yeni dokunulmamış döneme devredebilir. PAPER/LIVE onay kuralları değişmez. Aynı gözlem aralığına ait ileri değerlendirmeler tek geçici pencereyi paylaşır. Eski varlığa özel yürütücü ve kendi testleri ana daldan kaldırılır; geçmiş commit ve kanıtlar korunur. V8/V13 ve diğer üretici/okuyucular bağımlılıkları çözülmeden durdurulmaz. Kayıpsız arşiv kodlaması ayrı gerçek-veri ve bağımsız okuyucu doğrulaması gerektirir.
+
+
+### Crypto ownership & supply-shock research (V1)
+
+Kriptoya özel bağımsız araştırma: [kapsam, kaynaklar ve sınırlamalar](docs/CRYPTO_SUPPLY_RESEARCH_TR.md). [Action](../../actions/workflows/crypto_supply_research.yml), [kanıt dalı](../../tree/research/crypto-supply-evidence/research_archive/crypto_supply). Token arzı, sahiplik hesapları, kontrat yetkileri, likidite rezervleri ve protokol ekonomisi; gerçek ilk gözlem sonrası 4/24/72 saat sonuçları, bağımsız kaynaklar, kripto dışı yeni giriş yok, hiçbir emir/PAPER onayı yok. Önceki V5/V18 ve PAPER kanıtları değiştirilmez.
