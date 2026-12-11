@@ -25,9 +25,10 @@ from radar.ledger import digest
 SCHEMA='EAR.v18.materialized.v1'
 RECEIPT='materialized_receipt.json'
 FILE='state.json.gz'
-MAX_COMPRESSED=128*MIB
-MAX_RAW=512*MIB
+MAX_COMPRESSED=256*MIB
+MAX_RAW=GIB
 MAX_SUFFIX_SHARDS=16
+REFRESH_SUFFIX_SHARDS=8
 SHA=re.compile(r'[a-f0-9]{64}')
 
 
@@ -140,14 +141,20 @@ def atomic_receipt(root,r):
         finally:tmp.unlink(missing_ok=True)
 
 
+def cache_skip(reason, **metrics):
+    print('V18_MATERIALIZED_SKIP '+json.dumps({'reason':reason,**metrics},sort_keys=True),flush=True)
+    return False
+
+
 def save(root,directory,prior,state,summary):
     root,directory=Path(root),Path(directory)
-    if prior._sealed_prefix is None or list(root.glob('ledger-*.jsonl')):return False
+    if prior._sealed_prefix is None or list(root.glob('ledger-*.jsonl')):
+        return cache_skip('UNSEALED_PREFIX')
     rows=archive.manifest(root)
     v18_replay.check_prefix(prior._sealed_prefix,root,rows,prior[-1],len(prior))
     directory.mkdir(parents=True,exist_ok=True)
     limit=raw_budget(directory)
-    if limit<=0:return False
+    if limit<=0:return cache_skip('MEASURED_HEADROOM',raw_budget_bytes=limit)
     temporary=None
     try:
         with tempfile.NamedTemporaryFile(dir=directory,prefix='.state-',delete=False) as raw:
@@ -155,11 +162,12 @@ def save(root,directory,prior,state,summary):
             with gzip.GzipFile(fileobj=raw,mode='wb',mtime=0,filename='',compresslevel=3) as out:
                 for piece in json.JSONEncoder(ensure_ascii=False,separators=(',',':'),allow_nan=False).iterencode(encode(prior,state,summary)):
                     chunk=piece.encode();n+=len(chunk)
-                    if n>limit:return False
+                    if n>limit:return cache_skip('RAW_BUDGET',raw_bytes_at_least=n,raw_budget_bytes=limit)
                     out.write(chunk)
             raw.flush();os.fsync(raw.fileno())
         size=temporary.stat().st_size
-        if not 0<size<=MAX_COMPRESSED:return False
+        if not 0<size<=MAX_COMPRESSED:
+            return cache_skip('COMPRESSED_BUDGET',compressed_bytes=size,compressed_budget_bytes=MAX_COMPRESSED,raw_bytes=n)
         r={'schema':SCHEMA,'version':fingerprint(),'shards':len(rows),'manifest_sha256':rr.digest(rows),
            'batches':len(prior),'tail_sha256':prior[-1]['sha256'],'tail_scan_ms':prior[-1]['scan_utc_ms'],
            'observed_ms':prior[-1]['observed_ms'],'sha256':archive.sha(temporary),'bytes':size,'raw_bytes':n}
