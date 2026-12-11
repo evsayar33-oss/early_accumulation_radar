@@ -452,9 +452,12 @@ def append_batch(path, prior, batch):
         raise
     return record
 
-def restore(batches):
-    observations={};settlements={};attempts={};locks={};decisions={};shadows={}
-    cursor=0
+def restore(batches, *, state=None):
+    if state is None:
+        observations={};settlements={};attempts={};locks={};decisions={};shadows={}
+        cursor=0
+    else:
+        observations,settlements,attempts,locks,decisions,shadows,cursor=state
     for b in batches:
         if b.get("schema")!=VERSION:
             raise ValueError("V18_LEDGER_SCHEMA")

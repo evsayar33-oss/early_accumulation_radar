@@ -62,6 +62,11 @@ jobs:
           python -m unittest discover -s tests -v
           python "$RUNNER_TEMP/quant_superlab/tests/test_ear_adaptive.py" -v
           python -m compileall -q research_v4 radar
+      - name: Verify durable projection against real sealed archive (read-only)
+        if: github.event_name == 'push' && github.ref == 'refs/heads/fix/v18-durable-research-projection-20261211'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python -m research_v4.v18_materialized_pilot
       - name: Read-only native 4h context smoke
         run: |
           python - <<'PY'
