@@ -1,7 +1,7 @@
 """Public, bounded crypto source adapters. No credentials needed for base sources."""
 import os, re, math, json, time
-from urllib.request import Request, urlopen
-from urllib.parse import urlencode
+from urllib.request import Request, urlopen, HTTPRedirectHandler, build_opener
+from urllib.parse import urlencode, urlsplit, urlunsplit
 from urllib.error import HTTPError
 from datetime import datetime, timezone
 from collections import defaultdict
@@ -14,9 +14,21 @@ LLAMA="https://api.llama.fi"
 PAPRIKA="https://api.coinpaprika.com/v1"
 EVM={"ethereum":1,"bsc":56,"polygon":137,"arbitrum":42161,"base":8453,"optimism":10,"avalanche":43114}
 EXPLORERS={"ethereum":"https://eth.blockscout.com","base":"https://base.blockscout.com","optimism":"https://optimism.blockscout.com","arbitrum":"https://arbitrum.blockscout.com"}
-CP_PLATFORM={"ethereum":"eth-ethereum","bsc":"bnb-binance-smart-chain","polygon":"matic-polygon","arbitrum":"arb-arbitrum","base":"base-base","optimism":"op-optimism","avalanche":"avax-avalanche","solana":"sol-solana"}
+CP_PLATFORM={"ethereum":"eth-ethereum","bsc":"bnb-binance-coin","polygon":"matic-polygon","arbitrum":"arb-arbitrum","base":"base-base","optimism":"op-optimism","avalanche":"avax-avalanche","solana":"sol-solana"}
 STABLE={"USDT","USDC","DAI","USDE","USDS","TUSD","FDUSD","PYUSD","USDP","BUSD","USD1","USDD","FRAX","GUSD","LUSD","USDB"}
 MAX_BYTES=16_000_000
+
+def https_redirect_target(origin,target):
+    src=urlsplit(origin);dst=urlsplit(target)
+    if src.hostname!=dst.hostname or dst.username or dst.password:raise ValueError("UNTRUSTED_SOURCE_REDIRECT")
+    if src.scheme=="https" and dst.scheme=="http":dst=dst._replace(scheme="https")
+    if dst.scheme!="https":raise ValueError("INSECURE_SOURCE_REDIRECT")
+    return urlunsplit(dst)
+
+class _SameHostHTTPSRedirect(HTTPRedirectHandler):
+    def redirect_request(self,req,fp,code,msg,headers,newurl):
+        safe=https_redirect_target(req.full_url,newurl)
+        return super().redirect_request(req,fp,code,msg,headers,safe)
 
 def now():return time.time()
 def num(v):
@@ -42,7 +54,7 @@ def get_json(url):
     headers={"User-Agent":"EAR-public-crypto-research/1.0","Accept":"application/json"}
     if url.startswith(CG+"/") and os.getenv("COINGECKO_DEMO_API_KEY"):
         headers["x-cg-demo-api-key"]=os.environ["COINGECKO_DEMO_API_KEY"]
-    with urlopen(Request(url,headers=headers),timeout=12) as r:body=r.read(MAX_BYTES+1)
+    with build_opener(_SameHostHTTPSRedirect()).open(Request(url,headers=headers),timeout=12) as r:body=r.read(MAX_BYTES+1)
     if len(body)>MAX_BYTES:raise ValueError("SOURCE_CAPACITY")
     return json.loads(body)
 
@@ -85,6 +97,11 @@ def coinpaprika_contract_id(obj):
     if not isinstance(ident,str) or not re.fullmatch(r"[A-Za-z0-9._-]{1,120}",ident):
         raise ValueError("COINPAPRIKA_CONTRACT_UNRESOLVED")
     return ident
+
+def coinpaprika_platform_ids(rows):
+    if not isinstance(rows,list) or any(not isinstance(x,str) or not re.fullmatch(r"[A-Za-z0-9._-]{1,120}",x) for x in rows):
+        raise ValueError("COINPAPRIKA_PLATFORMS_SCHEMA")
+    return sorted(set(rows))
 
 def dex_discover(rows):
     out=set()
@@ -234,6 +251,11 @@ def collect(state, get=get_json, clock=now):
     # CoinPaprika free plan may omit circulating supply; absence stays missing.
     pap=request("COINPAPRIKA",PAPRIKA+"/tickers",lambda x:market_rows(x,"COINPAPRIKA",clock()))
     if pap:out.update(pap)
+    platform_cache=state.get("coinpaprika_platform_cache",{})
+    if not platform_cache or clock()-platform_cache.get("checked_at",0)>30*86400:
+        platforms=request("COINPAPRIKA_CONTRACT_PLATFORMS",PAPRIKA+"/contracts",coinpaprika_platform_ids)
+        if platforms:platform_cache={"ids":platforms,"checked_at":clock()};state["coinpaprika_platform_cache"]=platform_cache
+    allowed_platforms=set(platform_cache.get("ids",[])) if clock()-platform_cache.get("checked_at",0)<=60*86400 else set()
     # Rotate pages instead of focusing only on the largest market caps. Page 1
     # always sampled to preserve benchmark and broad reference.
     for page in sorted({1,2+cycle%7}):
@@ -322,19 +344,20 @@ def collect(state, get=get_json, clock=now):
     resolver_jobs=[]
     for row in dex_rows:
         item=resolutions.get(row["asset"])
-        if item and clock()-item.get("checked_at",0)<=(90 if item.get("coin_id") else 7)*86400:
+        platform=CP_PLATFORM[row["chain"]]
+        if item and item.get("platform_id")==platform and clock()-item.get("checked_at",0)<=(90 if item.get("coin_id") else 7)*86400:
             if item.get("coin_id"):
                 targets.setdefault(item["coin_id"],[]).append(row)
             continue
-        if len(resolver_jobs)>=4:continue
+        if len(resolver_jobs)>=4 or platform not in allowed_platforms:continue
         key=row["asset"]
-        platform=CP_PLATFORM[row["chain"]]
         url=PAPRIKA+"/contracts/"+platform+"/"+row["contract"]
         resolver_jobs.append((key,row,url))
     def resolve(job):
         key,row,url=job
         ident=request("COINPAPRIKA_CONTRACT_"+key.replace(":","_"),url,coinpaprika_contract_id)
-        resolutions[key]={"coin_id":ident,"checked_at":clock()} if ident else {"coin_id":None,"checked_at":clock()}
+        resolutions[key]={"coin_id":ident,"checked_at":clock(),"platform_id":CP_PLATFORM[row["chain"]]}
+        cp_last["DEX:"+key]=clock()
         if ident:targets.setdefault(ident,[]).append(row)
     with ThreadPoolExecutor(max_workers=4) as executor:list(executor.map(resolve,resolver_jobs))
     # Keep two reserved breadth lanes: four provider coins and four exact
@@ -378,7 +401,8 @@ def collect(state, get=get_json, clock=now):
         "selected_assets":len(target_ids),"new_contract_resolutions":sum(bool(resolutions.get(k,{}).get("coin_id")) for k,_,_ in resolver_jobs),
         "event_observations":sum(health.get("COINPAPRIKA_EVENTS_"+ident,{}).get("status")=="READY" for ident in target_ids),
         "market_observations":sum(health.get("COINPAPRIKA_MARKETS_"+ident,{}).get("status")=="READY" for ident in target_ids),
-        "budget_calls_max":20,"coverage":"ROTATING_PROVIDER_IDS_AND_EXACT_CONTRACT_LINKS"}
+        "budget_calls_max":21,"coverage":"ROTATING_PROVIDER_IDS_AND_EXACT_CONTRACT_LINKS",
+        "validated_contract_platforms":len(allowed_platforms)}
     # Independent address-based quote corroboration (not required for
     # source-only marks; disagreements are excluded from new registrations).
     dexrows=[r for r in out.values() if r["source"]=="DEXSCREENER"]

@@ -1,6 +1,6 @@
 import unittest
 from research_v4.crypto_supply import empty,run,feature_values,catalog,active,settle
-from research_v4.crypto_supply_sources import market_rows,dex_pairs,goplus_values,solana_values,blockscout_values,protocol_values,coinpaprika_contract_id,collect
+from research_v4.crypto_supply_sources import market_rows,dex_pairs,goplus_values,solana_values,blockscout_values,protocol_values,coinpaprika_contract_id,coinpaprika_platform_ids,https_redirect_target,collect
 from research_v4.crypto_supply_events import event_values,market_values
 from datetime import datetime,timezone
 
@@ -40,10 +40,15 @@ class CryptoSupply(unittest.TestCase):
         with self.assertRaises(ValueError):market_values({},T)
     def test_exact_contract_resolution_never_uses_symbol(self):
         self.assertEqual(coinpaprika_contract_id({"id":"abc-asset","symbol":"DUP"}),"abc-asset")
+        self.assertIn("bnb-binance-coin",coinpaprika_platform_ids(["bnb-binance-coin","eth-ethereum"]))
         with self.assertRaises(ValueError):coinpaprika_contract_id({"symbol":"DUP"})
+        with self.assertRaises(ValueError):coinpaprika_platform_ids(["bad/id"])
+        self.assertEqual(https_redirect_target("https://api.coinpaprika.com/a","http://api.coinpaprika.com/b"),"https://api.coinpaprika.com/b")
+        with self.assertRaises(ValueError):https_redirect_target("https://api.coinpaprika.com/a","https://attacker.example/b")
     def test_collect_enriches_coinpaprika_id_without_cross_symbol_join(self):
         stamp=datetime.fromtimestamp(T,timezone.utc).isoformat()
         def fake(url):
+            if url.endswith("/contracts"):return ["eth-ethereum"]
             if url.endswith("/tickers"):
                 return [{"id":"btc-bitcoin","symbol":"BTC","name":"Bitcoin","last_updated":stamp,
                          "total_supply":100,"circulating_supply":90,"quotes":{"USD":{"price":1,"volume_24h":1000,"market_cap":90}}}]
@@ -65,6 +70,7 @@ class CryptoSupply(unittest.TestCase):
         stamp=datetime.fromtimestamp(T,timezone.utc).isoformat();token="0x"+"4"*40
         pair="0x"+"5"*40
         def fake(url):
+            if url.endswith("/contracts"):return ["eth-ethereum"]
             if url.endswith("/tickers"):
                 return [{"id":"btc-bitcoin","symbol":"BTC","name":"Bitcoin","last_updated":stamp,
                          "total_supply":100,"circulating_supply":90,"quotes":{"USD":{"price":1,"volume_24h":1000,"market_cap":90}}}]
