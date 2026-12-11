@@ -20,7 +20,7 @@ from radar.ledger import canonical, digest, read_verify
 import base64
 import zlib
 from research_v4 import v18_sources as source
-from research_v4 import v18_archive, v18_flow_synthesis, v18_history, v18_replay
+from research_v4 import v18_archive, v18_flow_synthesis, v18_crypto_supply_synthesis, v18_history, v18_replay
 from research_v4 import v18_strategy_coverage as strategy_coverage
 from research_v4 import v18_strategy_forward as strategy_forward
 from research_v4 import v18_negative_memory as negative_memory
@@ -510,8 +510,9 @@ ASOF_ONLY=set(MACRO)|v18_flow_synthesis.KEYS|{"oi_rise","funding_positive","basi
 
 def rows_for_rule(rows,r):
     keys={k for k,_ in r["terms"]}
-    return [x for x in rows if (not keys.intersection(ASOF_ONLY) or x.get("kind")=="FIRST_SEEN")
-            and all(k in x.get("feature_catalog_keys",x["features"]) for k in keys if k.startswith(("e_", "n_")))]
+    asof_only=bool(keys.intersection(ASOF_ONLY)) or any(k.startswith("crypto_supply_") for k in keys)
+    return [x for x in rows if (not asof_only or x.get("kind")=="FIRST_SEEN")
+            and all(k in x.get("feature_catalog_keys",x["features"]) for k in keys if k.startswith(("e_", "n_"))) ]
 
 def descriptive_event_uncertainty(tp, fn, fp, tn):
     """Eaverse statistical-audit Wilson method, separate from discovery gates.
@@ -612,12 +613,12 @@ def evaluate(rows,r):
     s["transfer"]=strategy_forward.transfer(rows,r,predicate,COST[r["market"]])
     return s
 
-def proposals(market,specs,attempts,rows,seed,budget=MAX_EXPERIMENTS):
+def proposals(market,specs,attempts,rows,seed,budget=MAX_EXPERIMENTS,extra_features=()):
     """Bounded exploitation, singles, direct synthesis, misses and inversion.
     No duplicate dataset replay or change to the immutable rule identity.
     Negative results choose a different hypothesis, not a lower success gate.
     """
-    features=sorted(set(NATIVE+MACRO)|set(specs))
+    features=sorted(set(NATIVE+MACRO+tuple(extra_features))|set(specs))
     active_features={k for x in rows for k in x["features"]}
     features=[k for k in features if k in active_features]
     prior=[v for v in attempts.values() if v["rule"]["market"]==market]
@@ -703,7 +704,7 @@ def proposals(market,specs,attempts,rows,seed,budget=MAX_EXPERIMENTS):
             if count<=0:return
             rid=rule_id(r);old=attempts.get(rid)
             if rid in selected or negative_memory.retired(old):continue
-            scope=tuple(sorted(k for k,_ in r["terms"] if k in ASOF_ONLY or k.startswith(("e_","n_"))))
+            scope=tuple(sorted(k for k,_ in r["terms"] if k in ASOF_ONLY or k.startswith(("e_","n_","crypto_supply_"))))
             if scope not in datasets:
                 scoped=rows_for_rule(rows,r)
                 datasets[scope]=(digest(sorted(x["id"]+":"+x["outcome"]["bars_sha"] for x in scoped)),
@@ -729,7 +730,7 @@ def qualified(row):
     market=row.get("market",row.get("rule",{}).get("market"))
     return market!="CRYPTO" or row.get("cohort")==source.COHORT
 
-def run(state,panels,settle,asof,metadata,macro,specs_by_market,cursor=None,allow_forward=True,legacy=None,*,verified_prior=None,_restored_prior=None):
+def run(state,panels,settle,asof,metadata,macro,specs_by_market,cursor=None,allow_forward=True,legacy=None,*,verified_prior=None,_restored_prior=None,crypto_supply_state=None):
     path=Path(state)
     if verified_prior is None:
         if _restored_prior is not None:raise ValueError('V18_RESTORED_PRIOR_MISMATCH')
@@ -750,6 +751,7 @@ def run(state,panels,settle,asof,metadata,macro,specs_by_market,cursor=None,allo
     del raw_obs,raw_outcomes,raw_attempts,raw_locks,raw_decisions,raw_shadows
     if old and asof<=old[-1]["observed_ms"]:raise ValueError("V18_CLOCK_REWIND")
     new=[];new_out=[];errors={}
+    supply_context,supply_coverage=v18_crypto_supply_synthesis.contexts(crypto_supply_state or {},asof)
     historical_intervals=defaultdict(list)
     for r in obs.values():
         if r["kind"]=="HISTORICAL_DISCOVERY":historical_intervals[(r["market"],r["symbol"])].append((r["outcome"]["entry"],r["outcome"]["end"]))
@@ -764,6 +766,15 @@ def run(state,panels,settle,asof,metadata,macro,specs_by_market,cursor=None,allo
         new_ok=allow_forward and asof-occupied.get((market,symbol),0)>=cooldown
         rows,err=records_from_panel(key,panel,asof,specs_by_market[market],obs,new_ok,macro)
         errors.update({market+":"+symbol+":"+k:v for k,v in err.items()})
+        if market=="CRYPTO":
+            ticker=v18_crypto_supply_synthesis.base_ticker(symbol)
+            context=supply_context.get(ticker,{}) if ticker else {}
+            for r in rows:
+                if r["kind"]!="FIRST_SEEN":continue
+                for feature,value in context.get("features",{}).items():
+                    seen_at=context.get("times",{}).get(feature)
+                    if type(seen_at) is int and 0<=r["seen"]-seen_at<=v18_crypto_supply_synthesis.MAX_AGE_MS:
+                        r["features"][feature]=value
         for r in rows:
             if r["kind"]=="HISTORICAL_DISCOVERY":
                 interval=(r["outcome"]["entry"],r["outcome"]["end"])
@@ -797,6 +808,12 @@ def run(state,panels,settle,asof,metadata,macro,specs_by_market,cursor=None,allo
     flow_plans={plan["rule_id"]:plan for market in MARKETS
                 for plan in v18_flow_synthesis.plans(market,specs_by_market[market],source.COHORT if market=="CRYPTO" else None,
                                                       make_rule=rule,rule_id=rule_id)}
+    active_supply_features={k for r in new if r["market"]=="CRYPTO" for k in r["features"]
+                            if k.startswith("crypto_supply_")}
+    supply_plans={plan["rule_id"]:plan for plan in v18_crypto_supply_synthesis.plans(
+        specs_by_market["CRYPTO"],active_supply_features,source.COHORT,
+        make_rule=rule,rule_id=rule_id,cycle=asof//v18_crypto_supply_synthesis.MAX_AGE_MS)}
+    flow_plans.update(supply_plans)
     for plan in flow_plans.values():
         plan["additional_trials"]=len(flow_plans)
     for market in MARKETS:
@@ -836,7 +853,7 @@ def run(state,panels,settle,asof,metadata,macro,specs_by_market,cursor=None,allo
                     "stats":attempts.get(rec["id"],{}).get("stats",{}),"cohort":source.COHORT if market=="CRYPTO" else None})
         new_attempts.extend(fresh)
         if not rows:continue
-        batches=proposals(market,specs_by_market[market],attempts,rows,digest([market,len(rows),len(attempts)]))
+        batches=proposals(market,specs_by_market[market],attempts,rows,digest([market,len(rows),len(attempts)]),extra_features=tuple(k for x in rows for k in x["features"] if k.startswith("crypto_supply_")))
         for lane,rid,r,data in batches:
             a=record_attempt(lane,r,rows_for_rule(rows,r),data)
             attempts[rid]=a;new_attempts.append(a)
@@ -990,6 +1007,16 @@ def run(state,panels,settle,asof,metadata,macro,specs_by_market,cursor=None,allo
                 "new_registration_count":sum(a["rule_id"] in flow_plans for a in strategy_new),
                 "measurements":[{**a,**{k:flow_plans[a["rule_id"]][k] for k in ("setup","arm","proxy")}}
                                 for a in [*strategy_active,*strategy_decisions] if a["rule_id"] in flow_plans]},
+            "crypto_motor_synthesis":{"version":v18_crypto_supply_synthesis.VERSION,
+                "scope":"V18_CRYPTO_STRATEGY × CRYPTO_SUPPLY_SOURCE_CONDITION; FIRST_SEEN_ONLY",
+                "supply_context":supply_coverage,"catalog_conditions":len(v18_crypto_supply_synthesis.all_conditions()),
+                "source_lanes":list(v18_crypto_supply_synthesis.SOURCES),
+                "conditions_per_source_cycle":v18_crypto_supply_synthesis.CONDITIONS_PER_SOURCE,
+                "cross_rules_planned":len(supply_plans),
+                "cross_rules_registered":sum(a["rule_id"] in supply_plans for a in strategy_new),
+                "cross_rules_active":sum(a["rule_id"] in supply_plans for a in strategy_active),
+                "ambiguous_tickers_excluded":supply_coverage["ambiguous_ticker_source_pairs"],
+                "backfill":False,"trade_authorized":False,"causality_proven":False},
             "legacy_asset_research":{"status":"ARCHIVED_READ_ONLY_STRATEGY_SCOPE_CORRECTION",
                 "scan_records":summary.asset_scans,
                 "registrations":summary.asset_registrations,
@@ -1004,7 +1031,7 @@ def run(state,panels,settle,asof,metadata,macro,specs_by_market,cursor=None,allo
 def main():
     p=argparse.ArgumentParser()
     p.add_argument("--state",required=True);p.add_argument("--out",required=True)
-    p.add_argument("--equity-csv");p.add_argument("--equity-quality");p.add_argument("--macro");p.add_argument("--v8-ledger");p.add_argument("--forward-priority")
+    p.add_argument("--equity-csv");p.add_argument("--equity-quality");p.add_argument("--macro");p.add_argument("--v8-ledger");p.add_argument("--forward-priority");p.add_argument("--crypto-supply-state")
     p.add_argument("--symbols",type=int,default=source.MAX_SYMBOLS)
     p.add_argument("--skip-crypto",action="store_true");a=p.parse_args()
     if not 1<=a.symbols<=source.MAX_SYMBOLS:raise ValueError("SYMBOL_BUDGET")
@@ -1077,7 +1104,12 @@ def _run_main(a,path,prior):
                 retained[m][key]=available[key];missing.remove(key)
     specs={m:catalog(m,generation,retained[m],keep) for m in MARKETS}
     del obs,settlements,_,locks,decisions,shadows,pending
-    report=run(path,panels,settle,seen,meta,macro,specs,cursor,legacy=legacy,verified_prior=prior,_restored_prior=materialized)
+    crypto_supply_state={}
+    if a.crypto_supply_state and Path(a.crypto_supply_state).is_file():
+        candidate=json.loads(Path(a.crypto_supply_state).read_text())
+        if candidate.get("schema")=="EAR_CRYPTO_SUPPLY_V1":crypto_supply_state=candidate
+        else:meta["CRYPTO_SUPPLY_SYNTHESIS"]={"status":"INVALID_SUPPLY_STATE_SCHEMA"}
+    report=run(path,panels,settle,seen,meta,macro,specs,cursor,legacy=legacy,verified_prior=prior,_restored_prior=materialized,crypto_supply_state=crypto_supply_state)
     out=Path(a.out);out.mkdir(parents=True,exist_ok=True)
     (out/"report.json").write_text(json.dumps(report,indent=2,ensure_ascii=False,allow_nan=False)+"\n")
     (out/"catalog.json").write_text(json.dumps(specs,indent=2,sort_keys=True)+"\n")
