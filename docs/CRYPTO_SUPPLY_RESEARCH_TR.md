@@ -14,13 +14,15 @@ kanıt defterleri değişmez.
   boş olabilir; eksik alan sıfır sayılmaz).
 - CoinPaprika olay takvimi (`/coins/{exact_coin_id}/events`) ve işlem yeri
   listesi (`/coins/{exact_coin_id}/markets`). Bunlar 8 CoinPaprika varlığı ve
-  en fazla 4 exact kontrat eşleşmesi için döner. Kontrat eşleşmesi yalnızca
+  en fazla 4 exact kontrat eşleşmesi için döner. Desteklenen CoinPaprika
+  kontrat platformları API'den doğrulanıp 30 gün önbelleğe alınır. Kontrat eşleşmesi yalnızca
   zincir platformu + sözleşme adresi endpoint'i ile yapılır; sembol eşleştirmesi
   yoktur. Olay metninden sınırlı ve açıkça bildirilen aileler çıkarılır;
   sağlayıcı yayın zamanı vermediği için geçmişe dönük duyuru zamanı veya
   nedensellik iddia edilmez. İşlem yerlerinde güncel ve aykırı işaretlenmemiş
   spot hacim özetleri kullanılır. Varlık başına her tur en fazla 2 istek,
-  en fazla 7.200 istek/ay. CoinPaprika fiyat taraması da aynı ücretsiz 20.000
+  en fazla 21 istek/tur; platform listesi normalde ayda bir yenilenir. Üst sınır
+  teorik olarak 7.560 ek istek/aydır. CoinPaprika fiyat taraması da aynı ücretsiz 20.000
   istek/ay IP kotasını paylaşır. Ücretsiz katman kişisel kullanım içindir ve
   kaynak atfı ister; ticari kullanım için ücretsiz lisans varsayılmaz.
 - DEXScreener latest profiles, boosts, ads, community takeovers ve exact
@@ -60,8 +62,9 @@ Action: Crypto ownership, supply and protocol shock research (NO ORDERS),
 research_archive/crypto_supply/latest.json, state.json ve receipts/.
 GitHub gecikmesi gerçek zamanlılık garantisi değildir. İlk tur sonuç üretmez.
 Kaynak kısıtlarında bağımsız kaynaklar devam eder; HTTP 401/403/429 cooldown.
-CoinPaprika olay/piyasa ek taraması en fazla 20 istek/tur ile sınırlıdır;
-yaklaşık 7.200 ek istek/ay. Fiyat taraması ve aynı IP'yi kullanan diğer
+CoinPaprika olay/piyasa ek taraması en fazla 20 varlık isteği/tur ile sınırlıdır;
+ayda bir platform listesi isteği eklenir. Teorik üst sınır yaklaşık 7.560 ek
+istek/aydır. Fiyat taraması ve aynı IP'yi kullanan diğer
 işlemler kotayı paylaşır.
 Ücretli izin gerektiren geniş vesting/unlock takvimi, stake/unstake takvimi,
 etiketli CEX cüzdan net akışı, gerçek ekonomik sahip, tüm zincirlerin tarihsel
