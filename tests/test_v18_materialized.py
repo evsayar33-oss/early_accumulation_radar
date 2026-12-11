@@ -55,4 +55,39 @@ class MaterializedTests(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError,'SHARD_INTEGRITY'):
                     with a.verified_projected_prior(root):self.fail('damaged archive accepted')
 
+
+    def test_refresh_suffix_preserves_exact_state_and_receipt(self):
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d)/'ledger';cache=Path(d)/'cache';store=Store(Path(d)/'release')
+            snapshots=Path(d)/'state'
+            with patch.dict(os.environ,{'V18_MATERIALIZED_CACHE':str(snapshots)}), patch.object(m,'REFRESH_SUFFIX_SHARDS',1):
+                a.append_batch(root,[],batch(1))
+                archive.prepare(root,cache,store,seal_all=True)
+                with a.verified_projected_prior(root) as (p,materialized):
+                    old_key=m.cache_key(root,snapshots)
+                    a.append_batch(root,p,batch(2))
+                archive.prepare(root,cache,store,seal_all=True)
+                expected=a.restore(a.read_state(root))
+                with a.verified_projected_prior(root) as (p,materialized):
+                    self.assertEqual(materialized.take(p)[0],expected)
+                self.assertNotEqual(m.cache_key(root,snapshots),old_key)
+                self.assertEqual(m.receipt(root,archive.manifest(root))['batches'],2)
+                with patch.object(v18_history,'decode',wraps=v18_history.decode) as decode:
+                    with a.verified_projected_prior(root) as (p,materialized):
+                        self.assertEqual(materialized.take(p)[0],expected)
+                        self.assertEqual(decode.call_count,0)
+
+    def test_measured_budget_rejects_without_losing_evidence(self):
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d)/'ledger';cache=Path(d)/'cache';store=Store(Path(d)/'release')
+            snapshots=Path(d)/'state'
+            a.append_batch(root,[],batch(1))
+            archive.prepare(root,cache,store,seal_all=True)
+            with patch.dict(os.environ,{'V18_MATERIALIZED_CACHE':str(snapshots)}), patch.object(m,'raw_budget',return_value=1):
+                with a.verified_projected_prior(root) as (p,materialized):
+                    self.assertEqual(materialized.take(p)[0],a.restore(a.read_state(root)))
+                self.assertFalse((root/m.RECEIPT).exists())
+                self.assertFalse((snapshots/m.FILE).exists())
+                self.assertEqual(len(a.read_state(root)),1)
+
 if __name__=='__main__':unittest.main()

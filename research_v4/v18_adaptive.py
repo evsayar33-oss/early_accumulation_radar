@@ -509,6 +509,12 @@ def verified_projected_prior(path):
             del prior,initial,warm
         else:
             prior._sealed_prefix=v18_replay.capture(path,rows,prior[-1],len(prior))
+            # Refresh before reaching the suffix ceiling; never rewrite source evidence.
+            if len(suffix)>=persistent.REFRESH_SUFFIX_SHARDS:
+                try:
+                    persistent.save(path,directory,prior,*materialized.state)
+                except (OSError,ValueError,TypeError) as exc:
+                    persistent.cache_skip('OPTIONAL_REFRESH_FAILED',error_type=type(exc).__name__)
             print("V18_MATERIALIZED_REUSE",json.dumps({"reused_batches":saved['batches'],
                   "decoded_batches":len(prior)-saved['batches'],"logical_batches":len(prior)},sort_keys=True),flush=True)
             yield prior,materialized
@@ -529,8 +535,8 @@ def verified_projected_prior(path):
     if directory and prior._sealed_prefix is not None:
         try:
             persistent.save(path,directory,prior,*materialized.state)
-        except (OSError,ValueError,TypeError):
-            print("::warning::V18 optional materialization cache not saved; original evidence preserved",flush=True)
+        except (OSError,ValueError,TypeError) as exc:
+            persistent.cache_skip('OPTIONAL_SAVE_FAILED',error_type=type(exc).__name__)
     print("V18_PROJECTED_HISTORY",json.dumps({"batches":len(prior),
           "catalogue_versions":len(prior.catalogues),"catalogue_bytes":prior.catalogue_bytes,
           "batch_spool_bytes":0},sort_keys=True),flush=True)
