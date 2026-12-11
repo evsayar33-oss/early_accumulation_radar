@@ -77,25 +77,55 @@ def main():
     args=parser.parse_args()
     shards=manifest(args.ledger)
     if not shards:raise ValueError("no immutable samples")
-    indices=sorted({0,len(shards)//2,len(shards)-1})[:MAX_SAMPLES]
+    # Sample three fixed eras. Complete logical batches may span multiple
+    # physical shards; never treat an incomplete fragment as evidence.
+    width=6
+    starts=sorted({0,max(0,len(shards)//2-width//2),max(0,len(shards)-width)})[:MAX_SAMPLES]
     store=ReleaseStore(args.repo)
     results=[]
     with tempfile.TemporaryDirectory(prefix="ear-pack-pilot-") as tmp:
-        for i in indices:
-            receipt=shards[i];path=Path(tmp)/receipt["name"]
-            store.download(receipt,path)
-            with path.open() as stream:
-                for line in stream:
-                    record=json.loads(line)
-                    if record.get("fragment") is not None:continue
-                    batch=json.loads(bounded_decompress(record["compressed"]))
-                    if not batch.get("observations"):continue
-                    report=benchmark(batch)
-                    report.update(shard=receipt["name"],original_shard_sha256=receipt["sha256"])
-                    print("V18_OBSERVATION_PACK_PILOT",json.dumps(report,sort_keys=True),flush=True)
-                    results.append(report)
-                    break
-            path.unlink()
+        for i in starts:
+            parts=[];part_id=None;part_total=0;receipts=[];found=False;size=0
+            for receipt in shards[i:i+width]:
+                path=Path(tmp)/receipt["name"]
+                store.download(receipt,path)
+                with path.open() as stream:
+                    for line in stream:
+                        record=json.loads(line);fragment=record.get("fragment")
+                        if fragment is None:
+                            parts=[];part_id=None;receipts=[];size=0
+                            encoded=record["compressed"];sources=[receipt["sha256"]]
+                        else:
+                            if fragment["index"]==0:
+                                parts=[];part_id=fragment["id"];part_total=fragment["total"];receipts=[];size=0
+                            if part_id!=fragment["id"] or len(parts)!=fragment["index"] or part_total!=fragment["total"]:
+                                parts=[];part_id=None;receipts=[];size=0
+                                continue
+                            size+=len(record["compressed"])
+                            if size>32*1024*1024:
+                                parts=[];part_id=None;receipts=[];size=0
+                                continue
+                            parts.append(record["compressed"])
+                            if receipt["sha256"] not in receipts:receipts.append(receipt["sha256"])
+                            if len(parts)<part_total:continue
+                            from radar.ledger import digest
+                            encoded="".join(parts)
+                            if digest(encoded)!=part_id:raise ValueError("fragment hash mismatch")
+                            sources=receipts[:]
+                            parts=[];part_id=None;receipts=[];size=0
+                        try:
+                            batch=json.loads(bounded_decompress(encoded))
+                        except ValueError as exc:
+                            if str(exc)!="sample exceeds bounded complete decode":raise
+                            print("V18_OBSERVATION_PACK_SAMPLE_BOUND",receipt["name"],flush=True)
+                            continue
+                        if not batch.get("observations"):continue
+                        report=benchmark(batch)
+                        report.update(shard=receipt["name"],original_shard_sha256=sources,era_start=i)
+                        print("V18_OBSERVATION_PACK_PILOT",json.dumps(report,sort_keys=True),flush=True)
+                        results.append(report);found=True;break
+                path.unlink()
+                if found:break
     if not results:raise ValueError("no complete sample with observations")
     old=sum(r["original_zlib_bytes"] for r in results);new=sum(r["packed_zlib_bytes"] for r in results)
     print("V18_OBSERVATION_PACK_TOTAL",json.dumps({"sample_count":len(results),"original_zlib_bytes":old,
