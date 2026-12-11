@@ -720,12 +720,12 @@ def qualified(row):
     market=row.get("market",row.get("rule",{}).get("market"))
     return market!="CRYPTO" or row.get("cohort")==source.COHORT
 
-def run(state,panels,settle,asof,metadata,macro,specs_by_market,cursor=None,allow_forward=True,legacy=None,*,verified_prior=None,_restored_prior=None):
+def run(state,panels,settle,asof,metadata,macro,specs_by_market,cursor=None,allow_forward=True,legacy=None,*,verified_prior=None,_restored_prior=None,_forward_memo=None):
     path=Path(state)
     if verified_prior is None:
         if _restored_prior is not None:raise ValueError('V18_RESTORED_PRIOR_MISMATCH')
         with verified_prior_history(path) as history:
-            return run(state,panels,settle,asof,metadata,macro,specs_by_market,cursor,allow_forward,legacy,verified_prior=history)
+            return run(state,panels,settle,asof,metadata,macro,specs_by_market,cursor,allow_forward,legacy,verified_prior=history,_forward_memo=_forward_memo)
     old=verified_prior
     raw_obs,raw_outcomes,raw_attempts,raw_locks,raw_decisions,raw_shadows,prior_cursor=(_restored_prior.take(old) if _restored_prior is not None else restore(old))
     # Old mixed-underlying evidence is immutable, but not eligible for crypto training.
@@ -928,7 +928,7 @@ def run(state,panels,settle,asof,metadata,macro,specs_by_market,cursor=None,allo
             alerts.append(alert)
     alerts=alerts[:5]
     strategy_new,strategy_decisions,strategy_active=strategy_forward.run(old,[*strategy_forward_plans,*attempts.values(),*flow_plans.values()],locks,obs,outcomes,asof,
-        evaluate=evaluate,rows_for_rule=rows_for_rule,validate=validate,n_trials=total_attempts+len(new_attempts))
+        evaluate=evaluate,rows_for_rule=rows_for_rule,validate=validate,n_trials=total_attempts+len(new_attempts),memo=_forward_memo)
     batch={"schema":VERSION,"observed_ms":asof,"cursor":prior_cursor if cursor is None else cursor,
            "observations":new,"settlements":new_out,"attempts":new_attempts,"locks":new_locks,
            "decisions":new_decisions,"shadows":new_shadows,"source":metadata,"macro":macro,"v8_recovery":legacy or [],"catalog":specs_by_market,"alerts":alerts,"strategy_scan":strategy_scans,
@@ -993,6 +993,8 @@ def run(state,panels,settle,asof,metadata,macro,specs_by_market,cursor=None,allo
 def main():
     p=argparse.ArgumentParser()
     p.add_argument("--state",required=True);p.add_argument("--out",required=True)
+    p.add_argument("--forward-memo-in");p.add_argument("--forward-memo-out")
+    p.add_argument("--forward-memo-meta");p.add_argument("--forward-memo-version")
     p.add_argument("--equity-csv");p.add_argument("--equity-quality");p.add_argument("--macro");p.add_argument("--v8-ledger");p.add_argument("--forward-priority")
     p.add_argument("--symbols",type=int,default=source.MAX_SYMBOLS)
     p.add_argument("--skip-crypto",action="store_true");a=p.parse_args()
@@ -1066,7 +1068,16 @@ def _run_main(a,path,prior):
                 retained[m][key]=available[key];missing.remove(key)
     specs={m:catalog(m,generation,retained[m],keep) for m in MARKETS}
     del obs,settlements,_,locks,decisions,shadows,pending
-    report=run(path,panels,settle,seen,meta,macro,specs,cursor,legacy=legacy,verified_prior=prior,_restored_prior=materialized)
+    memo=None
+    if all(getattr(a,k,None) for k in ("forward_memo_in","forward_memo_out","forward_memo_meta","forward_memo_version")):
+        from research_v4.v18_forward_memo import ForwardMemo
+        try:memo=ForwardMemo.load(a.forward_memo_version,a.forward_memo_meta,a.forward_memo_in)
+        except (ValueError,OSError):print("::warning::Forward calculation cache unavailable; using exact full evaluation",flush=True)
+    report=run(path,panels,settle,seen,meta,macro,specs,cursor,legacy=legacy,verified_prior=prior,_restored_prior=materialized,_forward_memo=memo)
+    if memo is not None:
+        try:report["forward_calculation_cache"]=memo.write(a.forward_memo_out)
+        except (OSError,ValueError,TypeError):
+            report["forward_calculation_cache"]={"receipt":None,"status":"CACHE_WRITE_UNAVAILABLE"}
     out=Path(a.out);out.mkdir(parents=True,exist_ok=True)
     (out/"report.json").write_text(json.dumps(report,indent=2,ensure_ascii=False,allow_nan=False)+"\n")
     (out/"catalog.json").write_text(json.dumps(specs,indent=2,sort_keys=True)+"\n")

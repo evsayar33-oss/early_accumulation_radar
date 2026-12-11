@@ -172,3 +172,28 @@ class StrategyScope(unittest.TestCase):
         self.assertEqual([z["eligible_population"] for z in active],[1,1])
         for z,r in zip(active,rules):
             self.assertEqual(z["stats"],a.evaluate([x],r))
+
+    def test_forward_memo_exact_active_parity_and_mature_recompute(self):
+        from research_v4.v18_forward_memo import ForwardMemo
+        start=10*DAY
+        r=a.rule("CRYPTO","UP",[("volume_high",True)])
+        offered=[{"rule_id":a.rule_id(r),"rule":r,"dataset":"planned","stats":{}}]
+        kwargs=dict(evaluate=a.evaluate,rows_for_rule=a.rows_for_rule,
+                    validate=lambda *args,**kwargs: self.fail("no sufficient evidence"),n_trials=1)
+        new,_,_=f.run([],offered,{}, {},{},start,**kwargs)
+        old=[{"strategy_forward_new":new}]
+        x=row(20,"AAA",True,True,seen=start+1,kind="FIRST_SEEN")
+        obs={x["id"]:x};out={x["id"]:x["outcome"]}
+        expected=f.run(old,[],{},obs,out,start+2,**kwargs)
+        calls=[]
+        def counted(rows,rule):
+            calls.append(rule);return a.evaluate(rows,rule)
+        memo=ForwardMemo('a'*40)
+        options={**kwargs,"evaluate":counted,"memo":memo}
+        self.assertEqual(f.run(old,[],{},obs,out,start+2,**options),expected)
+        self.assertEqual(f.run(old,[],{},obs,out,start+2,**options),expected)
+        self.assertEqual(len(calls),1)
+        self.assertEqual(memo.hits,1)
+        later=start+f.MIN_DAYS*DAY
+        self.assertEqual(f.run(old,[],{},obs,out,later,**options),f.run(old,[],{},obs,out,later,**kwargs))
+        self.assertEqual(len(calls),2)

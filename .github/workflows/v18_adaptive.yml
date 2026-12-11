@@ -137,6 +137,19 @@ jobs:
             git worktree add --detach "$ROOT" HEAD
           fi
           echo "V18_ROOT=$ROOT" >> "$GITHUB_ENV"
+      - name: Plan exact forward calculation cache
+        id: forward_memo
+        continue-on-error: true
+        run: |
+          python -m research_v4.v18_forward_memo --report "$V18_ROOT/research_archive/v18/latest.json" --version "$(git rev-parse HEAD)"
+      - name: Restore exact previous forward calculation cache
+        id: forward_memo_restore
+        if: steps.forward_memo.outputs.key != ''
+        uses: actions/cache/restore@v4
+        continue-on-error: true
+        with:
+          path: ${{ runner.temp }}/v18-forward-memo/cache.zlib
+          key: ${{ steps.forward_memo.outputs.key }}
       - name: Plan immutable SHA-256 cache groups
         id: archive_plan
         continue-on-error: true
@@ -275,7 +288,7 @@ jobs:
         if: github.event_name != 'pull_request'
         run: |
           set -euo pipefail
-          ARGS=()
+          ARGS=(--forward-memo-in "$RUNNER_TEMP/v18-forward-memo/cache.zlib" --forward-memo-out "$RUNNER_TEMP/v18-forward-memo/next.zlib" --forward-memo-meta "$V18_ROOT/research_archive/v18/latest.json" --forward-memo-version "$(git rev-parse HEAD)")
           if test -f out/v18_input/data_quality/screened_prices.csv && test -f out/v18_input/data_quality/report.json; then
             ARGS+=(--equity-csv out/v18_input/data_quality/screened_prices.csv --equity-quality out/v18_input/data_quality/report.json)
           fi
@@ -310,6 +323,21 @@ jobs:
           git -C "$ROOT" add research_archive/v18/
           git -C "$ROOT" commit -m 'research(v18): sealed observations and experiment memory [skip ci]'
           git -C "$ROOT" push origin HEAD:refs/heads/research/v18-adaptive-evidence
+      - name: Verify next bounded calculation cache after evidence publication
+        id: forward_memo_next
+        continue-on-error: true
+        run: |
+          if test -f "$RUNNER_TEMP/v18-forward-memo/next.zlib"; then
+            python -m research_v4.v18_forward_memo --report out/v18_adaptive/report.json --version "$(git rev-parse HEAD)" --cache "$RUNNER_TEMP/v18-forward-memo/next.zlib"
+            mv "$RUNNER_TEMP/v18-forward-memo/next.zlib" "$RUNNER_TEMP/v18-forward-memo/cache.zlib"
+          fi
+      - name: Save exact bounded forward calculation cache
+        if: steps.forward_memo_next.outcome == 'success' && steps.forward_memo_next.outputs.key != '' && (steps.forward_memo_restore.outputs.cache-hit != 'true' || steps.forward_memo_next.outputs.key != steps.forward_memo.outputs.key)
+        uses: actions/cache/save@v4
+        continue-on-error: true
+        with:
+          path: ${{ runner.temp }}/v18-forward-memo/cache.zlib
+          key: ${{ steps.forward_memo_next.outputs.key }}
       - name: Notify only verified new forward research milestones
         if: github.event_name != 'pull_request'
         continue-on-error: true

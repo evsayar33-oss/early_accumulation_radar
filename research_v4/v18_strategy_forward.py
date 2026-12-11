@@ -120,7 +120,7 @@ def active_keys(batches):
     r,d=restore(batches)
     return {k for i,x in r.items() if i not in d for k,_ in x["rule"]["terms"]}
 
-def run(old,attempts,locks,obs,outcomes,asof,*,evaluate,rows_for_rule,validate,n_trials):
+def run(old,attempts,locks,obs,outcomes,asof,*,evaluate,rows_for_rule,validate,n_trials,memo=None):
     registered,decisions=restore(old);new=[];completed=[];active=[]
     # Historical negative memory prevents historical repeat work, not an
     # untouched prospective experiment. A finished forward decision is the
@@ -167,7 +167,7 @@ def run(old,attempts,locks,obs,outcomes,asof,*,evaluate,rows_for_rule,validate,n
             by[r["market"]].append({**r,"outcome":o})
     # Share a single identical interval among consecutive registrations.
     # No extra persistent cache, no changed evidence/order, bounded memory.
-    last_window=None;rows=[];population=0
+    last_window=None;rows=[];population=0;window_hash=None;row_hashes={}
     for i,r in registered.items():
         if i in decisions:continue
         rule=r["rule"]
@@ -175,8 +175,13 @@ def run(old,attempts,locks,obs,outcomes,asof,*,evaluate,rows_for_rule,validate,n
         if window!=last_window:
             rows=[x for x in by[rule["market"]] if r["start"]<=x["seen"]<r["end"]]
             population=sum(r["start"]<=seen<r["end"] for seen in population_by[rule["market"]])
-            last_window=window
-        stats=evaluate(rows,rule)
+            last_window=window;window_hash=None
+        # Mature/expired trials always use fresh independent calculations.
+        if memo is not None and rows and asof<r["registered_ms"]+MIN_DAYS*DAY:
+            if window_hash is None:window_hash=memo.window_digest(rows,row_hashes)
+            stats=memo.evaluate(rows,rule,window_hash,evaluate)
+        else:
+            stats=evaluate(rows,rule)
         evidence_coverage=stats["valid"]/population if population else 0.
         mature=(asof>=r["registered_ms"]+MIN_DAYS*DAY and stats["reason"]!="INSUFFICIENT_EVIDENCE"
                 and evidence_coverage>=.8)
