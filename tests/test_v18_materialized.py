@@ -1,0 +1,58 @@
+import os
+from pathlib import Path
+import tempfile
+import unittest
+from unittest.mock import patch
+from research_v4 import v18_adaptive as a, v18_archive as archive, v18_history
+from research_v4 import v18_materialized as m
+from test_v18_archive import Store
+
+
+def batch(stamp,**extra):
+    return {'schema':a.VERSION,'observed_ms':stamp,'cursor':stamp,'observations':[],
+            'settlements':[],'attempts':[],'locks':[],'decisions':[],'shadows':[],**extra}
+
+
+class MaterializedTests(unittest.TestCase):
+    def test_cold_warm_exact_suffix_and_cache_corruption(self):
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d)/'ledger';cache=Path(d)/'cache';store=Store(Path(d)/'release')
+            snapshots=Path(d)/'state'
+            with patch.dict(os.environ,{'V18_MATERIALIZED_CACHE':str(snapshots)}):
+                a.append_batch(root,[],batch(1,catalog={'CRYPTO':{'e_x':{'generation':1}}},attempts=[{'rule_id':'x'}]))
+                archive.prepare(root,cache,store,seal_all=True)
+                with a.verified_projected_prior(root) as (p,materialized):
+                    self.assertTrue((root/m.RECEIPT).is_file())
+                    self.assertTrue(m.cache_key(root,snapshots))
+                    state,summary=materialized.take(p)
+                    self.assertEqual(state,a.restore(a.read_state(root)))
+                    a.append_batch(root,p,batch(2,catalog={'CRYPTO':{'e_y':{'generation':2}}}))
+                archive.prepare(root,cache,store,seal_all=True)
+                rows=a.read_state(root);expected,expected_summary=a.materialize_research(rows)
+                with patch.object(v18_history,'decode',wraps=v18_history.decode) as decode:
+                    with a.verified_projected_prior(root) as (p,materialized):
+                        state,summary=materialized.take(p)
+                        self.assertEqual(decode.call_count,1)
+                        self.assertEqual(state,expected)
+                        self.assertEqual(summary.__dict__,expected_summary.__dict__)
+                        self.assertEqual(a.retained_catalogues(p,{'e_x'}),a.retained_catalogues(rows,{'e_x'}))
+                (snapshots/m.FILE).write_bytes(b'corrupt')
+                with patch.object(v18_history,'decode',wraps=v18_history.decode) as decode:
+                    with a.verified_projected_prior(root) as (p,materialized):
+                        self.assertEqual(materialized.take(p)[0],expected)
+                        self.assertEqual(decode.call_count,2)
+
+    def test_version_change_and_archive_corruption(self):
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d)/'ledger';cache=Path(d)/'cache';store=Store(Path(d)/'release')
+            with patch.dict(os.environ,{'V18_MATERIALIZED_CACHE':str(Path(d)/'state')}):
+                a.append_batch(root,[],batch(1))
+                archive.prepare(root,cache,store,seal_all=True)
+                with a.verified_projected_prior(root):pass
+                self.assertIsNone(m.receipt(root,archive.manifest(root),version='different'))
+                f=cache/'ledger-000000.jsonl'
+                f.write_bytes(b'corrupt')
+                with self.assertRaisesRegex(ValueError,'SHARD_INTEGRITY'):
+                    with a.verified_projected_prior(root):self.fail('damaged archive accepted')
+
+if __name__=='__main__':unittest.main()

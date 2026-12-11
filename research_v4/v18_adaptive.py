@@ -453,9 +453,9 @@ def append_batch(path, prior, batch):
         raise
     return record
 
-def restore(batches):
-    observations={};settlements={};attempts={};locks={};decisions={};shadows={}
-    cursor=0
+def restore(batches, *, _state=None):
+    observations,settlements,attempts,locks,decisions,shadows,cursor=(
+        ({},{},{},{},{},{},0) if _state is None else _state)
     for b in batches:
         if b.get("schema")!=VERSION:
             raise ValueError("V18_LEDGER_SCHEMA")
@@ -482,9 +482,9 @@ def restore(batches):
         cursor=b["cursor"]
     return observations,settlements,attempts,locks,decisions,shadows,cursor
 
-def materialize_research(history):
-    summary=ReplaySummary(source.COHORT)
-    state=restore(summary.stream(history))
+def materialize_research(history, *, initial=None):
+    state,summary=(None,ReplaySummary(source.COHORT)) if initial is None else initial
+    state=restore(summary.stream(history),_state=state)
     print("V18_RESEARCH_PROJECTION",json.dumps({"verified_batches":summary.batches,
           "shared_materialization_passes":1,"attempts":summary.attempts,
           "forward_registrations":len(summary.forward[0])},sort_keys=True),flush=True)
@@ -494,6 +494,25 @@ def materialize_research(history):
 @contextmanager
 def verified_projected_prior(path):
     """Materialize directly from the fully verified ledger, without a batch spool."""
+    from research_v4 import v18_materialized as persistent
+    directory=os.getenv('V18_MATERIALIZED_CACHE')
+    warm=persistent.load(path,directory,source.COHORT) if directory else None
+    if warm is not None:
+        prior,initial,rows,files,saved=warm
+        try:
+            suffix=files[saved['shards']:]
+            batches=v18_replay.iter_verified_files(suffix,digest=digest,decode=v18_history.decode,
+                start=saved['shards'],prev=saved['tail_sha256'],last=saved['tail_scan_ms']) if suffix else ()
+            materialized=RestoredPrior(prior,lambda _:materialize_research(prior.capture(batches),initial=initial))
+        except ProjectionBudgetExceeded:
+            # Drop partially applied cache state before the original full replay.
+            del prior,initial,warm
+        else:
+            prior._sealed_prefix=v18_replay.capture(path,rows,prior[-1],len(prior))
+            print("V18_MATERIALIZED_REUSE",json.dumps({"reused_batches":saved['batches'],
+                  "decoded_batches":len(prior)-saved['batches'],"logical_batches":len(prior)},sort_keys=True),flush=True)
+            yield prior,materialized
+            return
     prior=ProjectedHistory()
     receipt=[]
     try:
@@ -507,6 +526,11 @@ def verified_projected_prior(path):
             yield old,RestoredPrior(old,materialize_research)
         return
     prior._sealed_prefix=receipt[0] if receipt else None
+    if directory and prior._sealed_prefix is not None:
+        try:
+            persistent.save(path,directory,prior,*materialized.state)
+        except (OSError,ValueError,TypeError):
+            print("::warning::V18 optional materialization cache not saved; original evidence preserved",flush=True)
     print("V18_PROJECTED_HISTORY",json.dumps({"batches":len(prior),
           "catalogue_versions":len(prior.catalogues),"catalogue_bytes":prior.catalogue_bytes,
           "batch_spool_bytes":0},sort_keys=True),flush=True)
