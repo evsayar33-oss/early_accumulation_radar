@@ -61,4 +61,10 @@ class CryptoSupply(unittest.TestCase):
     def test_no_source_is_not_zero(self):
         s=empty();r,_=run(s,{},{"foo":{"status":"UNAVAILABLE"}},T)
         self.assertEqual(r["status"],"NO_REAL_SOURCE_DATA");self.assertEqual(r["new_outcomes"],0)
+    def test_fee_exact_protocol_identity(self):
+        from research_v4.crypto_supply_sources import protocol_keys,fee_values
+        index=protocol_keys([{"id":"10","slug":"abc","gecko_id":"token-a","tvl":10},{"id":"20","slug":"def","gecko_id":"token-b","tvl":20}])
+        self.assertEqual(fee_values({"protocols":[{"defillamaId":"10","slug":"abc","total24h":17}]},index),{"token-a":17})
+        self.assertEqual(fee_values({"protocols":[{"defillamaId":"10","slug":"def","total24h":17}]},index),{})
+        self.assertEqual(fee_values({"protocols":[{"defillamaId":"10","total24h":17},{"defillamaId":"10","total24h":18}]},index),{})
 if __name__=="__main__":unittest.main()
