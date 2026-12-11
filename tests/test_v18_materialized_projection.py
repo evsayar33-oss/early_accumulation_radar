@@ -51,6 +51,25 @@ class ProjectionTests(unittest.TestCase):
             path.write_bytes(path.read_bytes()+b'x')
             with self.assertRaises(ValueError):p.load(path,receipt,prefix.prefix(rows),cohort=a.source.COHORT)
 
+    def test_exact_feature_types_order_and_non_boolean_fallback(self):
+        for features in ({'z':None,'a':False,'m':True,'x':None,'b':True},{}, {'a':1}):
+            packed=p.pack_features(features)
+            if features=={'a':1}:
+                self.assertIsNone(packed);continue
+            self.assertEqual(list(p.unpack_features(list(features),packed).items()),list(features.items()))
+        for raw in ('Aw==','BA==',''):
+            with self.assertRaises(ValueError):p.unpack_features(['x'],raw)
+        one,_=self.fixtures()
+        one['observations']=[{'id':'one','features':{'z':True,'a':None}}, {'id':'two','features':{'z':False,'a':True}},
+                             {'id':'mixed','features':{'z':1,'a':False}}]
+        state=p.Projection(a.source.COHORT).advance([one]);rows=[{'sha256':'a'}]
+        self.assertEqual(sum(r[0]=='feature_keys' for r in state.records()),1)
+        with tempfile.TemporaryDirectory() as tmp:
+            path=Path(tmp)/'checkpoint.gz';receipt=p.save(state,path,rows,max_bytes=1024**2)
+            loaded=p.load(path,receipt,state.prefix(rows),cohort=a.source.COHORT)
+            self.assertEqual(loaded.fingerprint(),state.fingerprint())
+            self.assertEqual(loaded.state,state.state)
+
     def test_suffix_rejects_duplicate_observation(self):
         one,_=self.fixtures();prefix=p.Projection(a.source.COHORT).advance([one])
         duplicate=batch(3);duplicate['observations']=one['observations']

@@ -6,6 +6,7 @@ Original ledger and independent genesis replay remain authoritative.
 """
 from collections import Counter
 import gzip
+import base64
 import hashlib
 import json
 import os
@@ -15,11 +16,12 @@ import shutil
 import re
 from research_v4.v18_replay_summary import ReplaySummary
 
-SCHEMA='EAR.v18.materialized-projection.v1'
+SCHEMA='EAR.v18.materialized-projection.v2'
 LIMIT=512*1024**2
 LINE_LIMIT=32*1024**2
 GIB=1024**3
 FIELDS=('observations','settlements','attempts','locks','decisions','shadows')
+MAX_FEATURE_PATTERNS=2048
 
 
 def encode(value):
@@ -41,6 +43,27 @@ def verifier():
              'v18_materialized_projection.py')
     return hashlib.sha256(encode([[(name,sha(root/name)) for name in modules],
               os.environ.get('V18_EAVERSE_PIN','LOCAL_TEST'),os.environ.get('V18_SUPERLAB_PIN','LOCAL_TEST')])).hexdigest()
+
+
+def pack_features(features):
+    packed=bytearray((len(features)+3)//4)
+    for i,value in enumerate(features.values()):
+        code=0 if value is None else 1 if value is False else 2 if value is True else 3
+        if code==3:return None
+        packed[i//4]|=code<<((i%4)*2)
+    return base64.b64encode(packed).decode('ascii')
+
+
+def unpack_features(keys,encoded):
+    raw=base64.b64decode(encoded,validate=True)
+    if len(raw)!=(len(keys)+3)//4 or (len(keys)%4 and raw[-1]>>(2*(len(keys)%4))):
+        raise ValueError('projection feature length or padding')
+    values={}
+    for i,key in enumerate(keys):
+        code=(raw[i//4]>>((i%4)*2))&3
+        if code==3:raise ValueError('projection feature code')
+        values[key]=(None,False,True)[code]
+    return values
 
 
 class Projection:
@@ -72,8 +95,21 @@ class Projection:
         yield ['meta',None,dict(cursor=self.state[-1],cohort=s.cohort,
             cohort_seen=s.cohort_seen,attempts=s.attempts,asset_scans=s.asset_scans,
             asset_registrations=s.asset_registrations,batches=s.batches,tail=self.tail)]
+        patterns={}
         for name,table in zip(FIELDS,self.state):
-            for key,row in table.items():yield [name,key,row]
+            for key,row in table.items():
+                features=row.get('features') if name=='observations' and isinstance(row,dict) else None
+                if isinstance(features,dict):
+                    keys=tuple(features)
+                    if keys in patterns or len(patterns)<MAX_FEATURE_PATTERNS:
+                        packed=pack_features(features)
+                        if packed is not None:
+                            if keys not in patterns:
+                                patterns[keys]=len(patterns)
+                                yield ['feature_keys',patterns[keys],list(keys)]
+                            yield ['observations_packed',key,[patterns[keys],packed,{**row,'features':None}]]
+                            continue
+                yield [name,key,row]
         for market,value in s.coverage.items():
             yield ['coverage',market,{k:v for k,v in value.items() if k!='debt'}]
             for (size,rank),v in value['debt'].items():
@@ -137,7 +173,7 @@ def load(path,receipt,expected_prefix,*,cohort,max_bytes=LIMIT):
         or not all(isinstance(receipt[k],str) and re.fullmatch('[a-f0-9]{64}',receipt[k]) for k in ('sha256','projection_sha256'))
         or path.is_symlink() or path.stat().st_size!=receipt['bytes'] or sha(path)!=receipt['sha256']):
         raise ValueError('projection receipt mismatch')
-    p=Projection(cohort);s=p.summary;meta=None;h=hashlib.sha256();count=0
+    p=Projection(cohort);s=p.summary;meta=None;h=hashlib.sha256();count=0;patterns=[]
     tables={**dict(zip(FIELDS,p.state)), 'registered':s.forward[0],
             'forward_decisions':s.forward[1],'v8_counts':s.v8_counts,'v8_latest':s.v8_latest}
     with gzip.open(path,'rb') as stream:
@@ -150,6 +186,17 @@ def load(path,receipt,expected_prefix,*,cohort,max_bytes=LIMIT):
             if section=='meta':
                 if count!=1 or meta is not None or key is not None:raise ValueError('projection metadata')
                 meta=value
+            elif section=='feature_keys':
+                if (type(key) is not int or key!=len(patterns) or len(patterns)>=MAX_FEATURE_PATTERNS
+                    or not isinstance(value,list) or not all(isinstance(k,str) for k in value)
+                    or len(value)!=len(set(value))):raise ValueError('projection feature keys')
+                patterns.append(value)
+            elif section=='observations_packed':
+                idx,encoded,row=value
+                if (type(idx) is not int or not 0<=idx<len(patterns) or key in p.state[0]
+                    or 'features' not in row or row['features'] is not None):
+                    raise ValueError('projection packed observation')
+                p.state[0][key]={**row,'features':unpack_features(patterns[idx],encoded)}
             elif section in tables:
                 if key in tables[section]:raise ValueError('projection duplicate key')
                 tables[section][key]=value
