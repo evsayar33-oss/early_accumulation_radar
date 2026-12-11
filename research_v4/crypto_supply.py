@@ -38,9 +38,21 @@ THRESHOLDS={
     "pool_quote_reserve_up":(.1,.25,.5),"pool_quote_reserve_down":(.1,.25,.5),"pool_new_7d":(1,),"observed_paid_ad":(1,),
     "observed_paid_boost":(1,),"observed_community_takeover":(1,),"observed_profile":(1,)
 }
+THRESHOLDS.update({
+    "coinpaprika_event_count_30d":(1,2),"coinpaprika_event_upcoming_7d":(1,),"coinpaprika_event_upcoming_30d":(1,),
+    "coinpaprika_event_recent_7d":(1,),
+    **{"coinpaprika_event_"+family+"_30d":(1,) for family in ("listing","tokenomics","governance","security","legal","partnership","launch_upgrade","funding","conference")},
+    **{"coinpaprika_event_recent_"+family+"_7d":(1,) for family in ("listing","tokenomics","governance","security","legal","partnership","launch_upgrade","funding","conference")},
+    "coinpaprika_market_count":(1,5,20),"coinpaprika_spot_market_count":(1,5,20),"coinpaprika_exchange_count":(1,3,10),
+    "coinpaprika_top_exchange_share":(.25,.5,.75),"coinpaprika_exchange_hhi":(.1,.25,.5),
+    "coinpaprika_market_volume_usd_up":(.1,.25,.5),"coinpaprika_market_volume_usd_down":(.1,.25,.5),
+    "coinpaprika_market_count_up":(.25,.5,1),"coinpaprika_market_count_down":(.25,.5,1),
+    "coinpaprika_exchange_count_up":(.25,.5,1),"coinpaprika_exchange_count_down":(.25,.5,1),
+})
 DELTA_FIELDS=("circulating_supply","total_supply","goplus_top10_reported_accounts","blockscout_top10_reported_accounts",
               "chain_total_supply_raw","pool_liquidity_usd","protocol_tvl_usd","protocol_fees_usd","protocol_revenue_usd",
-              "protocol_holder_revenue_usd","chain_stable_supply_usd","solana_reported_total_supply","solana_top10_reported_accounts","pool_base_reserve","pool_quote_reserve")
+              "protocol_holder_revenue_usd","chain_stable_supply_usd","solana_reported_total_supply","solana_top10_reported_accounts","pool_base_reserve","pool_quote_reserve",
+              "coinpaprika_market_volume_usd","coinpaprika_market_count","coinpaprika_exchange_count")
 MAX_PENDING=360
 MAX_STATE=16*1024*1024
 DAY=86400
@@ -192,7 +204,7 @@ def run(state,rows,health,instant):
             ident=digest([VERSION,row["id"],instant,rules])
             p={"asset_id":row["id"],"asset":row["asset"],"source":source,"initial_price":row["price"],"price":None,"seen":instant,"anchor_seen":None,
                 "cohort":cohort(row["asset"]),"rules":rules,"remaining":list(HORIZONS),"controls":control_for(row,rows,values),
-                "features":values[row["id"]],"identity":row["identity"],"corroboration":row.get("corroboration","UNAVAILABLE")}
+                "features":values[row["id"]],"identity":row["identity"],"event_evidence":row.get("event_evidence",[]),"corroboration":row.get("corroboration","UNAVAILABLE")}
             state["pending"][ident]=p;state["registered"]+=1;regs.append({"id":ident,**p});added+=1
             active_keys.add((source,row["asset"]));state["last_registered"][source+":"+row["asset"]]=row["seen"]
     # Previous snapshots are source-specific and never inferred from price.
