@@ -39,8 +39,8 @@ def plan(market,features,k,rank):
 def empty():
     return {"features":[],"frontier":{str(k):0 for k in SIZES},"debt":{},"visits":0}
 
-def restore(batches):
-    states={}
+def restore(batches, *, states=None):
+    if states is None:states={}
     for batch in batches:
         for record in batch.get("strategy_scan",[]):
             if record["version"]!=VERSION:raise ValueError("strategy coverage version")
@@ -120,10 +120,10 @@ def scan(market,rows,states,asof,specs,attempts,*,rows_for_rule,rule_id,record_a
             "registered_all_subset_sizes":str(4*(3**len(keys)-1-len(keys))),"max_registered_size":len(keys),
             "covered_or_measured_ranks":sum(frontier.values())-len(debt),"blocked_ranks":len(debt)},new
 
-def planned_keys(batches):
+def planned_keys(batches, *, states=None):
     """Restore retired feature definitions for the next scheduled ranked rules."""
     needed=set()
-    for market,s in restore(batches).items():
+    for market,s in (restore(batches) if states is None else states).items():
         keys=s["features"]
         positions=list(new_ranks(s,keys))
         positions+=sorted(s["debt"],key=lambda p:s["debt"][p][2])[:RETRY_SLOTS]
