@@ -1,6 +1,7 @@
 """Frozen market-wide early-event strategies; never symbol-specific watches."""
 from collections import defaultdict
 from radar.ledger import digest
+from research_v4.v18_negative_memory import retired
 
 VERSION="EAR.strategy-forward.v1"
 DAY=86400000
@@ -123,15 +124,21 @@ def active_keys(batches):
 def run(old,attempts,locks,obs,outcomes,asof,*,evaluate,rows_for_rule,validate,n_trials):
     registered,decisions=restore(old);new=[];completed=[];active=[]
     # Strict historical qualification stays separate. This lane observes
-    # all previously planned strategies, including failed/thin/unmeasured.
+    # previously planned strategies, except measured exact negative rules.
     known={r["rule_id"]:r for r in registered.values()}
-    offered={a["rule_id"]:a for a in attempts}
+    offered={}
+    for a in attempts:
+        rid=a["rule_id"]
+        # An empty preregistration template must not overwrite measured evidence.
+        if rid not in offered or a.get("stats") or not offered[rid].get("stats"):
+            offered[rid]=a
     for r in registered.values():
         d=decisions.get(r["id"])
         if d and d["status"]=="INSUFFICIENT_FORWARD_EVIDENCE":
             offered.setdefault(r["rule_id"],{"rule_id":r["rule_id"],"rule":r["rule"],"cohort":r.get("cohort"),
                 "dataset":r["discovery_dataset"],"stats":r["discovery_stats"]})
     for a in offered.values():
+        if retired(a):continue
         previous=known.get(a["rule_id"])
         if previous:
             d=decisions.get(previous["id"])

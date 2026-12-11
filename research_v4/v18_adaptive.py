@@ -24,6 +24,7 @@ from research_v4 import v18_sources as source
 from research_v4 import v18_archive, v18_flow_synthesis, v18_history, v18_replay
 from research_v4 import v18_strategy_coverage as strategy_coverage
 from research_v4 import v18_strategy_forward as strategy_forward
+from research_v4 import v18_negative_memory as negative_memory
 from research_v4.multimarket_exploratory import COST
 
 VERSION = "EAR.adaptive.v18.1"
@@ -691,7 +692,7 @@ def proposals(market,specs,attempts,rows,seed,budget=MAX_EXPERIMENTS):
         for r in candidates[lane]:
             if count<=0:return
             rid=rule_id(r);old=attempts.get(rid)
-            if rid in selected:continue
+            if rid in selected or negative_memory.retired(old):continue
             scope=tuple(sorted(k for k,_ in r["terms"] if k in ASOF_ONLY or k.startswith(("e_","n_"))))
             if scope not in datasets:
                 scoped=rows_for_rule(rows,r)
@@ -962,6 +963,8 @@ def run(state,panels,settle,asof,metadata,macro,specs_by_market,cursor=None,allo
                                  "descriptive_uncertainty":a["stats"].get("descriptive_uncertainty")}
                                 for a in new_attempts],
             "rule_statuses":dict(Counter(a["stats"]["reason"] for a in attempts.values())),
+            "negative_memory":{"policy":negative_memory.POLICY,"retired_exact_rules":sum(negative_memory.retired(a) for a in attempts.values()),
+                "historical_evidence_preserved":True,"existing_forward_trials_preserved":True},
             "event_audits":event_audits,
             "strategy_exact_coverage":{"version":strategy_coverage.VERSION,"scope":"MARKET_WIDE_RULE_NOT_SYMBOL",
                 "latest":[{k:v for k,v in x.items() if k not in ("new_features","receipts")} for x in strategy_scans],
