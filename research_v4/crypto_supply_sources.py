@@ -183,6 +183,31 @@ def protocol_values(rows):
             grouped[r["gecko_id"]].append(r)
     return {k:{"protocol_tvl_usd":num(v[0]["tvl"])} for k,v in grouped.items() if len(v)==1}
 
+def protocol_keys(rows):
+    """Build exact protocol ID and slug -> unambiguous token identity."""
+    valid=protocol_values(rows);groups=defaultdict(set)
+    for r in rows:
+        g=r.get("gecko_id")
+        if g not in valid:continue
+        for kind,field in (("id","id"),("slug","slug")):
+            v=r.get(field)
+            if isinstance(v,(str,int)) and str(v):groups[(kind,str(v))].add(g)
+    return {k:next(iter(v)) for k,v in groups.items() if len(v)==1}
+
+def fee_values(obj,index):
+    if not isinstance(obj,dict) or not isinstance(obj.get("protocols"),list):raise ValueError("FEE_SCHEMA")
+    grouped=defaultdict(list)
+    for p in obj["protocols"]:
+        if not isinstance(p,dict):continue
+        candidates=set()
+        if isinstance(p.get("gecko_id"),str) and p["gecko_id"]:candidates.add(p["gecko_id"])
+        for kind,field in (("id","defillamaId"),("slug","slug")):
+            if (g:=index.get((kind,str(p.get(field))))) is not None:candidates.add(g)
+        value=num(p.get("total24h"))
+        if len(candidates)==1 and value is not None:grouped[next(iter(candidates))].append(value)
+    # Multiple child/parent rows cannot be silently summed.
+    return {k:v[0] for k,v in grouped.items() if len(v)==1}
+
 def collect(state, get=get_json, clock=now):
     out={}; health={}; cycle=state.get("cycle",0)
     cooldowns=state.setdefault("cooldowns",{})
@@ -213,18 +238,18 @@ def collect(state, get=get_json, clock=now):
         if i>=300:break
         existing=request("COINGECKO_PENDING_"+str(i),CG+"/coins/markets?"+urlencode({"vs_currency":"usd","ids":",".join(batch),"per_page":100}),lambda x:market_rows(x,"COINGECKO",clock()))
         if existing:out.update(existing)
-    protocols=request("DEFILLAMA_PROTOCOLS",LLAMA+"/protocols",protocol_values)
+    protocol_index={}
+    def parse_protocols(raw):
+        if not isinstance(raw,list):raise ValueError("PROTOCOL_SCHEMA")
+        protocol_index.update(protocol_keys(raw))
+        return protocol_values(raw)
+    protocols=request("DEFILLAMA_PROTOCOLS",LLAMA+"/protocols",parse_protocols)
     if protocols:
         for row in out.values():
             if row["source"]=="COINGECKO" and row["asset"] in protocols:
                 row["features"].update(protocols[row["asset"]]);row["protocol_provenance"]="DEFILLAMA_EXACT_GECKO_ID"
     for data_type,key in (("dailyFees","protocol_fees_usd"),("dailyRevenue","protocol_revenue_usd"),("dailyHoldersRevenue","protocol_holder_revenue_usd")):
-        def fees(obj):
-            g=defaultdict(list)
-            for p in obj.get("protocols",[]):
-                if isinstance(p.get("gecko_id"),str) and num(p.get("total24h")) is not None:g[p["gecko_id"]].append(num(p["total24h"]))
-            return {k:v[0] for k,v in g.items() if len(v)==1}
-        data=request("DEFILLAMA_"+data_type,LLAMA+"/overview/fees?"+urlencode({"excludeTotalDataChart":"true","excludeTotalDataChartBreakdown":"true","dataType":data_type}),fees)
+        data=request("DEFILLAMA_"+data_type,LLAMA+"/overview/fees?"+urlencode({"excludeTotalDataChart":"true","excludeTotalDataChartBreakdown":"true","dataType":data_type}),lambda x:fee_values(x,protocol_index))
         if data:
             for row in out.values():
                 if row["source"]=="COINGECKO" and row["asset"] in data:row["features"][key]=data[row["asset"]]
