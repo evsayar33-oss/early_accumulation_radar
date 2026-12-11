@@ -94,8 +94,8 @@ def qualifies(stats):
     return ((stats.get("stress_mean") or 0)>0 and (stats.get("lift") or 0)>1
             and t.get("early_correct_symbols",0)>=2 and (t.get("early_equal_weight_stress") or 0)>0)
 
-def restore(batches):
-    registered={};decisions={}
+def restore(batches, *, restored=None):
+    registered,decisions=({}, {}) if restored is None else restored
     for batch in batches:
         for r in batch.get("strategy_forward_new",[]):
             previous=r.get("previous_epoch")
@@ -112,16 +112,17 @@ def restore(batches):
             decisions[r["id"]]=r
     return registered,decisions
 
-def active_rule_ids(batches):
-    r,d=restore(batches)
+def active_rule_ids(batches, *, restored=None):
+    r,d=restore(batches) if restored is None else restored
     return {x["rule_id"] for i,x in r.items() if i not in d}
 
-def active_keys(batches):
-    r,d=restore(batches)
+def active_keys(batches, *, restored=None):
+    r,d=restore(batches) if restored is None else restored
     return {k for i,x in r.items() if i not in d for k,_ in x["rule"]["terms"]}
 
-def run(old,attempts,locks,obs,outcomes,asof,*,evaluate,rows_for_rule,validate,n_trials):
-    registered,decisions=restore(old);new=[];completed=[];active=[]
+def run(old,attempts,locks,obs,outcomes,asof,*,evaluate,rows_for_rule,validate,n_trials,_restored=None):
+    registered,decisions=restore(old) if _restored is None else _restored
+    new=[];completed=[];active=[]
     # Historical negative memory prevents historical repeat work, not an
     # untouched prospective experiment. A finished forward decision is the
     # authority for repeat registration; insufficient evidence stays eligible.

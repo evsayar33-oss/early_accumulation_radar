@@ -7,7 +7,6 @@ an open preceding that time. Existing V3/V8--V17 records are read-only.
 from __future__ import annotations
 
 import argparse
-from itertools import chain
 from contextlib import contextmanager
 from collections import Counter, defaultdict
 from datetime import datetime, timezone
@@ -26,6 +25,7 @@ from research_v4 import v18_strategy_coverage as strategy_coverage
 from research_v4 import v18_strategy_forward as strategy_forward
 from research_v4 import v18_negative_memory as negative_memory
 from research_v4.v18_reuse import RestoredPrior
+from research_v4.v18_replay_summary import ReplaySummary
 from research_v4.multimarket_exploratory import COST
 
 VERSION = "EAR.adaptive.v18.1"
@@ -481,6 +481,15 @@ def restore(batches):
         cursor=b["cursor"]
     return observations,settlements,attempts,locks,decisions,shadows,cursor
 
+def materialize_research(history):
+    summary=ReplaySummary(source.COHORT)
+    state=restore(summary.stream(history))
+    print("V18_RESEARCH_PROJECTION",json.dumps({"verified_batches":summary.batches,
+          "shared_materialization_passes":1,"attempts":summary.attempts,
+          "forward_registrations":len(summary.forward[0])},sort_keys=True),flush=True)
+    return state,summary
+
+
 def predicate(features,rule):
     vals=[]
     for key,wanted in rule["terms"]:
@@ -727,7 +736,9 @@ def run(state,panels,settle,asof,metadata,macro,specs_by_market,cursor=None,allo
         with verified_prior_history(path) as history:
             return run(state,panels,settle,asof,metadata,macro,specs_by_market,cursor,allow_forward,legacy,verified_prior=history)
     old=verified_prior
-    raw_obs,raw_outcomes,raw_attempts,raw_locks,raw_decisions,raw_shadows,prior_cursor=(_restored_prior.take(old) if _restored_prior is not None else restore(old))
+    restored,summary=(_restored_prior.take(old) if _restored_prior is not None else materialize_research(old))
+    raw_obs,raw_outcomes,raw_attempts,raw_locks,raw_decisions,raw_shadows,prior_cursor=restored
+    del restored
     # Old mixed-underlying evidence is immutable, but not eligible for crypto training.
     obs={i:r for i,r in raw_obs.items() if qualified(r)}
     outcomes={i:r for i,r in raw_outcomes.items() if i in obs}
@@ -779,10 +790,10 @@ def run(state,panels,settle,asof,metadata,macro,specs_by_market,cursor=None,allo
         if o:
             outcomes[i]=o;new_out.append({"id":i,"outcome":o})
     new_attempts=[];new_locks=[];new_decisions=[];new_shadows=[];event_audits=[]
-    strategy_states=strategy_coverage.restore(old);strategy_scans=[];strategy_forward_plans=[]
-    thin_active_ids=strategy_forward.active_rule_ids(old)
+    strategy_states=summary.coverage;strategy_scans=[];strategy_forward_plans=[]
+    thin_active_ids=strategy_forward.active_rule_ids((),restored=summary.forward)
     from research_v4.v18_validation import validate
-    total_attempts=sum(len(b["attempts"]) for b in old)
+    total_attempts=summary.attempts
     flow_plans={plan["rule_id"]:plan for market in MARKETS
                 for plan in v18_flow_synthesis.plans(market,specs_by_market[market],source.COHORT if market=="CRYPTO" else None,
                                                       make_rule=rule,rule_id=rule_id)}
@@ -928,7 +939,7 @@ def run(state,panels,settle,asof,metadata,macro,specs_by_market,cursor=None,allo
             alerts.append(alert)
     alerts=alerts[:5]
     strategy_new,strategy_decisions,strategy_active=strategy_forward.run(old,[*strategy_forward_plans,*attempts.values(),*flow_plans.values()],locks,obs,outcomes,asof,
-        evaluate=evaluate,rows_for_rule=rows_for_rule,validate=validate,n_trials=total_attempts+len(new_attempts))
+        evaluate=evaluate,rows_for_rule=rows_for_rule,validate=validate,n_trials=total_attempts+len(new_attempts),_restored=summary.forward)
     batch={"schema":VERSION,"observed_ms":asof,"cursor":prior_cursor if cursor is None else cursor,
            "observations":new,"settlements":new_out,"attempts":new_attempts,"locks":new_locks,
            "decisions":new_decisions,"shadows":new_shadows,"source":metadata,"macro":macro,"v8_recovery":legacy or [],"catalog":specs_by_market,"alerts":alerts,"strategy_scan":strategy_scans,
@@ -980,11 +991,11 @@ def run(state,panels,settle,asof,metadata,macro,specs_by_market,cursor=None,allo
                 "measurements":[{**a,**{k:flow_plans[a["rule_id"]][k] for k in ("setup","arm","proxy")}}
                                 for a in [*strategy_active,*strategy_decisions] if a["rule_id"] in flow_plans]},
             "legacy_asset_research":{"status":"ARCHIVED_READ_ONLY_STRATEGY_SCOPE_CORRECTION",
-                "scan_records":sum(len(b.get("asset_scan",[])) for b in old),
-                "registrations":sum(len(b.get("asset_forward_new",[])) for b in old),
+                "scan_records":summary.asset_scans,
+                "registrations":summary.asset_registrations,
                 "new_asset_registrations":0},
             "coverage_audit":coverage,
-            "v8_recovery_total":dict(Counter(r["status"] for b in chain(old,(batch,)) for r in b.get("v8_recovery",[]))),
+            "v8_recovery_total":summary.v8_totals(batch.get("v8_recovery",[])),
             "new_locks":new_locks,"new_decisions":new_decisions,"new_shadows":new_shadows,"new_alerts":alerts,
             "active_locks":[x for x in locks.values() if x["id"] not in decisions],"mark_paper":shadow_reports,
             "paper_approved":False,"trade_authorized":False,"official_gate":"NOT_RUN"}
@@ -1002,11 +1013,12 @@ def main():
         _run_main(a,path,prior)
 
 def _run_main(a,path,prior):
-    materialized=RestoredPrior(prior,restore)
-    obs,settlements,_,locks,decisions,shadows,cursor=materialized.state
+    materialized=RestoredPrior(prior,materialize_research)
+    obs,settlements,_,locks,decisions,shadows,cursor=materialized.state[0]
+    summary=materialized.state[1]
     t=source.now_ms()
     pending=[r for i,r in obs.items() if r["kind"]=="FIRST_SEEN" and i not in settlements and qualified(r)]
-    if prior and not any(b.get("source",{}).get("CRYPTO",{}).get("cohort")==source.COHORT for b in prior):cursor=0
+    if prior and not summary.cohort_seen:cursor=0
     panels={};settle={};meta={}
     if not a.skip_crypto:
         panels,settle,cursor,meta["CRYPTO"]=source.collect_crypto(obs,pending,asof=t,cursor=cursor,limit=a.symbols,priority=source.read_forward_priority(a.forward_priority,t))
@@ -1033,8 +1045,7 @@ def _run_main(a,path,prior):
     # Recover a bounded batch of archived V8 pre-event cases without changing
     # any historical V8/V11/V13 labels or claiming executable old fills.
     from research_v4.v18_v8_recovery import recover
-    known={r["id"] for b in prior for r in b.get("v8_recovery",[])
-           if r["status"]=="COMPLETE_MARK_ONLY" or t-b["observed_ms"]<DAY}
+    known=summary.known_v8(t,DAY)
     legacy,meta["V8_RECOVERY"]=recover(a.v8_ledger,known,t)
     if not panels and not settle and not legacy:
         out=Path(a.out);out.mkdir(parents=True,exist_ok=True)
@@ -1052,8 +1063,8 @@ def _run_main(a,path,prior):
     last_catalog=prior[-1].get("catalog",{}) if prior else {}
     keep={k for x in locks.values() if x["id"] not in decisions for k,_ in x["rule"]["terms"]}
     keep.update(k for x in shadows.values() if seen<x["start"]+(90+GRACE_DAYS)*DAY for k,_ in x["rule"]["terms"])
-    keep.update(strategy_forward.active_keys(prior))
-    keep.update(strategy_coverage.planned_keys(prior))
+    keep.update(strategy_forward.active_keys((),restored=summary.forward))
+    keep.update(strategy_coverage.planned_keys((),states=summary.coverage))
     # Restore the exact historical feature definition of an active rule, even
     # when a weekly proposal had previously left the rotating live catalogue.
     retained={m:dict(last_catalog.get(m,{})) for m in MARKETS}
