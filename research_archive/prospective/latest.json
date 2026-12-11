@@ -1,7 +1,7 @@
 {
-  "all_settlements": 48,
-  "all_signals": 81,
-  "asof_utc": "2026-12-10T19:00:47.049960+00:00",
+  "all_settlements": 54,
+  "all_signals": 83,
+  "asof_utc": "2026-12-11T20:11:45.905500+00:00",
   "by_family": [
     {
       "family": "baseline/pullback_rebound",
@@ -78,10 +78,10 @@
     {
       "family": "baseline/pullback_rebound",
       "market": "US",
-      "mean_excess_pct": -12.75487,
-      "mean_net_pct": 2.92725,
+      "mean_excess_pct": -12.71073,
+      "mean_net_pct": -0.44827,
       "methodology_sha256": "3445f7e4f81e35df008258ef75d0b2dc1a2a847dd7166d415dbe3e8c3f5e0cbc",
-      "n": 7,
+      "n": 8,
       "symbols": 5
     },
     {
@@ -114,27 +114,27 @@
     {
       "family": "v3/relative_strength_rotation",
       "market": "US",
-      "mean_excess_pct": 5.53463,
-      "mean_net_pct": -0.04894,
+      "mean_excess_pct": -0.77996,
+      "mean_net_pct": -9.47105,
       "methodology_sha256": "3445f7e4f81e35df008258ef75d0b2dc1a2a847dd7166d415dbe3e8c3f5e0cbc",
-      "n": 2,
-      "symbols": 1
+      "n": 4,
+      "symbols": 3
     },
     {
       "family": "v4/overnight_gap_fade",
       "market": "US",
-      "mean_excess_pct": -11.14939,
-      "mean_net_pct": -11.18689,
+      "mean_excess_pct": -6.20308,
+      "mean_net_pct": -10.73067,
       "methodology_sha256": "3445f7e4f81e35df008258ef75d0b2dc1a2a847dd7166d415dbe3e8c3f5e0cbc",
-      "n": 5,
-      "symbols": 5
+      "n": 8,
+      "symbols": 8
     }
   ],
-  "current_source_csv_sha256": "956057cabf7103ed35cbdf3ef8442bb46f01bac797a8da9074063e1f88a96e73",
+  "current_source_csv_sha256": "c8d990dc854e111afb6f9161ffd4e830168bfe389df739d2099f3e199e6cacae",
   "historical_pit_verified": false,
   "methodology_sha256": "3445f7e4f81e35df008258ef75d0b2dc1a2a847dd7166d415dbe3e8c3f5e0cbc",
-  "new_settlements": 0,
-  "new_signals": 4,
+  "new_settlements": 6,
+  "new_signals": 2,
   "notes": "First-observed signals only; entry strictly AFTER observation UTC date. Survivorship and data-provider revisions unresolved.",
   "paper_approved": false,
   "profitable_strategy_confirmed": false,
@@ -143,6 +143,6 @@
   "schema": "EAR.prospective_research_ledger.v1",
   "trade_authorized": false,
   "unsettled_reasons": {
-    "AWAITING_FUTURE_CLOSED_BARS": 33
+    "AWAITING_FUTURE_CLOSED_BARS": 29
   }
 }
