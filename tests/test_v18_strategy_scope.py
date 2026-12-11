@@ -70,3 +70,68 @@ class StrategyScope(unittest.TestCase):
         self.assertEqual(active2[0]["stats"]["transfer"]["population_symbols"],2)
         self.assertEqual(active2[0]["eligible_population"],2)
         self.assertFalse(active2[0]["paper_approved"])
+
+    def test_crypto_majority_includes_missed_symbols_and_deduplicates_venues(self):
+        r=a.rule("CRYPTO","UP",[("volume_high",True)])
+        rows=[]
+        for i in range(6):
+            symbol=f"S{i}"
+            rows.extend([row(i*2,symbol,i<3,True),row(i*2+1,symbol,False,False)])
+        result=a.evaluate(rows,r)["transfer"]["market_breadth"]
+        self.assertEqual(result["evaluable_symbols"],6)
+        self.assertEqual(result["positive_symbols"],3)
+        self.assertEqual(result["status"],"MARKET_MAJORITY_NOT_DEMONSTRATED")
+        rows[6]["features"]["volume_high"]=True
+        extra={**rows[0],"id":"duplicate-venue","venue":"other"}
+        result=a.evaluate(rows+[extra],r)["transfer"]["market_breadth"]
+        self.assertEqual(result["positive_symbols"],4)
+        self.assertEqual(result["status"],"MARKET_MAJORITY_POSITIVE")
+        self.assertTrue(f.breadth_passes(a.evaluate(rows,r)))
+
+    def test_breadth_insufficient_is_not_a_positive_or_failure(self):
+        r=a.rule("CRYPTO","UP",[("volume_high",True)])
+        rows=[row(0,"AAA",True,True),row(1,"AAA",False,False)]
+        stats=a.evaluate(rows,r)
+        self.assertEqual(stats["transfer"]["market_breadth"]["status"],"INSUFFICIENT_MARKET_BREADTH")
+        self.assertFalse(f.breadth_passes(stats))
+        attempt={"rule_id":a.rule_id(r),"rule":r,"stats":stats,"dataset":c.fingerprint(rows)}
+        new,done,active=f.run([], [attempt], {}, {}, {},10*DAY,evaluate=a.evaluate,rows_for_rule=a.rows_for_rule,
+                              validate=lambda *args,**kwargs: self.fail("no early validation"),n_trials=1)
+        self.assertEqual(new[0]["market_breadth_policy"],f.MARKET_BREADTH_POLICY)
+        self.assertFalse(new[0]["historically_qualified"])
+        self.assertEqual(len(active),1)
+        self.assertFalse(done)
+
+    def test_negative_memory_prevents_exact_retest_and_new_forward(self):
+        from research_v4.v18_negative_memory import retired
+        rows=[row(0,"AAA",False,True),row(1,"BBB",True,False)]
+        r=c.plan("CRYPTO",["volume_high"],1,0)
+        rid=a.rule_id(r)
+        negative={"rule_id":rid,"rule":r,"dataset":"earlier-dataset",
+                  "stats":{"reason":"FALSE_ALARMS","valid":250,"rows":250}}
+        self.assertTrue(retired(negative))
+        self.assertFalse(retired({**negative,"stats":{"reason":"INSUFFICIENT_EVIDENCE","valid":250}}))
+        self.assertFalse(retired({**negative,"stats":{"reason":"FALSE_ALARMS","valid":0}}))
+        attempts={rid:negative}
+        def record(lane,rule,scoped,data):
+            self.assertNotEqual(a.rule_id(rule),rid)
+            return {"rule_id":a.rule_id(rule),"rule":rule,"lane":lane,"dataset":data,"stats":a.evaluate(scoped,rule)}
+        rec,new=c.scan("CRYPTO",rows,{},10,{},attempts,rows_for_rule=a.rows_for_rule,rule_id=a.rule_id,record_attempt=record)
+        receipt=next(x for x in rec["receipts"] if x["id"]==rid)
+        self.assertEqual(receipt["status"],"RETIRED_NEGATIVE")
+        self.assertFalse(receipt["fresh_test"])
+        self.assertEqual(receipt["dataset"],"earlier-dataset")
+        self.assertNotIn(rid,{x["rule_id"] for x in new})
+        template={**negative,"dataset":"template","stats":{}}
+        new,done,active=f.run([], [negative,template], {}, {}, {},10*DAY,evaluate=a.evaluate,rows_for_rule=a.rows_for_rule,
+                              validate=lambda *args,**kwargs: self.fail("no early validation"),n_trials=1)
+        self.assertEqual((new,done,active),([],[],[]))
+        # Already registered trials retain their original contract.
+        new,_,_=f.run([], [template], {}, {}, {},9*DAY,evaluate=a.evaluate,rows_for_rule=a.rows_for_rule,
+                      validate=lambda *args,**kwargs: self.fail("no early validation"),n_trials=1)
+        again,done,active=f.run([{"strategy_forward_new":new}], [negative], {}, {}, {},10*DAY,
+                                evaluate=a.evaluate,rows_for_rule=a.rows_for_rule,
+                                validate=lambda *args,**kwargs: self.fail("no early validation"),n_trials=1)
+        self.assertFalse(again)
+        self.assertFalse(done)
+        self.assertEqual(len(active),1)

@@ -7,6 +7,7 @@ adaptive lanes use the same V18 rule IDs and attempt memory.
 from collections import defaultdict
 from math import comb
 from radar.ledger import digest
+from research_v4.v18_negative_memory import retired
 
 VERSION="EAR.strategy-exact.v1"
 SIZES=(1,2,3,4,5,6)
@@ -91,6 +92,10 @@ def scan(market,rows,states,asof,specs,attempts,*,rows_for_rule,rule_id,record_a
         r=plan(market,keys,k,rank);rid=rule_id(r);scoped=rows_for_rule(rows,r)
         dataset=fingerprint(scoped);previous=attempts.get(rid);old_debt=saved["debt"].get((k,rank))
         fresh=False;stats=(previous or {}).get("stats",{})
+        if retired(previous):
+            receipts.append({"size":k,"rank":rank,"id":rid,"dataset":previous["dataset"],"population":population,
+                             "status":"RETIRED_NEGATIVE","fresh_test":False,"retry":retry})
+            return
         if scoped and (not previous or previous["dataset"]!=dataset) and not (old_debt and old_debt[1]==dataset):
             a=record_attempt("strategy_exact",r,scoped,dataset)
             stats=a["stats"]
