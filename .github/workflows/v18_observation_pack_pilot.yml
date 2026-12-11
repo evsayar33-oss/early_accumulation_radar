@@ -1,0 +1,27 @@
+name: V18 observation pack pilot (READ ONLY)
+on:
+  push:
+    branches: ['fix/v18-packed-observation-pilot-20261211']
+permissions:
+  contents: read
+jobs:
+  benchmark:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.11'
+      - run: python -m unittest discover -s tests -p test_v18_observation_pack_pilot.py -v
+      - name: Fetch immutable manifest and benchmark actual archived observations
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/ear-pilot"
+          git fetch --depth=1 origin refs/heads/research/v18-adaptive-evidence
+          git show FETCH_HEAD:research_archive/v18/ledger/archive_manifest.json > "$RUNNER_TEMP/ear-pilot/archive_manifest.json"
+          python -m research_v4.v18_observation_pack_pilot --ledger "$RUNNER_TEMP/ear-pilot" --repo "$GITHUB_REPOSITORY"
