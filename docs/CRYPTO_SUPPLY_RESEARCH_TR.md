@@ -12,6 +12,17 @@ kanıt defterleri değişmez.
   bağlı ücretsiz COINGECKO_DEMO_API_KEY. Ücretsiz erişim her koşulda garantili değil.
 - CoinPaprika tickers (ücretsiz kişisel araştırma; dolaşım arzı ücretsiz planda
   boş olabilir; eksik alan sıfır sayılmaz).
+- CoinPaprika olay takvimi (`/coins/{exact_coin_id}/events`) ve işlem yeri
+  listesi (`/coins/{exact_coin_id}/markets`). Bunlar 8 CoinPaprika varlığı ve
+  en fazla 4 exact kontrat eşleşmesi için döner. Kontrat eşleşmesi yalnızca
+  zincir platformu + sözleşme adresi endpoint'i ile yapılır; sembol eşleştirmesi
+  yoktur. Olay metninden sınırlı ve açıkça bildirilen aileler çıkarılır;
+  sağlayıcı yayın zamanı vermediği için geçmişe dönük duyuru zamanı veya
+  nedensellik iddia edilmez. İşlem yerlerinde güncel ve aykırı işaretlenmemiş
+  spot hacim özetleri kullanılır. Varlık başına her tur en fazla 2 istek,
+  en fazla 7.200 istek/ay. CoinPaprika fiyat taraması da aynı ücretsiz 20.000
+  istek/ay IP kotasını paylaşır. Ücretsiz katman kişisel kullanım içindir ve
+  kaynak atfı ister; ticari kullanım için ücretsiz lisans varsayılmaz.
 - DEXScreener latest profiles, boosts, ads, community takeovers ve exact
   token pools; yeni havuz, FDV farkı, aynı havuzun base/quote reserve ve USD
   likidite değişimi. Reklam/boost kanıtı talep veya manipülasyon kanıtı değildir.
@@ -27,8 +38,9 @@ kanıt defterleri değişmez.
   DefiLlama contract quote DEX ile doğrulama; farklı fiyatlar yeni test açmaz.
 
 ## Deney ve zaman
-62 sayısal/olay özelliği; 148 tek koşul ve 10.560 anlamlı iki koşul (10.708)
-katalogda. Tek koşullar sürekli, çiftler 48'lik rotasyon, yeterli gelişim
+95 sayısal/olay özelliği; 204 tek koşul ve 20.291 anlamlı iki koşul (20.495)
+katalogda. Yeni olay aileleri ve borsa yeri/hacim yoğunlaşması özellikleri bu
+sayılara dahildir. Tek koşullar sürekli, çiftler 48'lik rotasyon, yeterli gelişim
 örneğinde her iki yön başarısızsa en fazla 96 eşik mutasyonu. Holdout sonuçları
 mutasyonu yönlendirmez. Gerçek test sayısı kayıt/sonuç ile ayrı raporlanır.
 4/24/72 saat, iki yön, aynı sağlayıcı ve benzeyen likiditeli kontroller,
@@ -48,8 +60,20 @@ Action: Crypto ownership, supply and protocol shock research (NO ORDERS),
 research_archive/crypto_supply/latest.json, state.json ve receipts/.
 GitHub gecikmesi gerçek zamanlılık garantisi değildir. İlk tur sonuç üretmez.
 Kaynak kısıtlarında bağımsız kaynaklar devam eder; HTTP 401/403/429 cooldown.
+CoinPaprika olay/piyasa ek taraması en fazla 20 istek/tur ile sınırlıdır;
+yaklaşık 7.200 ek istek/ay. Fiyat taraması ve aynı IP'yi kullanan diğer
+işlemler kotayı paylaşır.
 Ücretli izin gerektiren geniş vesting/unlock takvimi, stake/unstake takvimi,
 etiketli CEX cüzdan net akışı, gerçek ekonomik sahip, tüm zincirlerin tarihsel
 holder dağılımı, governance/exploit/listing resmi yayın zamanı kapsamı eksik.
 Hiçbiri tahminle veri haline getirilmez. Güvenilir ücretli ya da ücretsiz
 timestamped kaynak bulunmuşsa ayrı adapter ve test ile eklenebilir.
+
+Kaynak araştırmasında CoinMarketCal ücretsiz katmanında ayda 3.000 çağrı
+bulundu; hesap ve API anahtarı gerekir, ücretsiz veride 24 saat gecikme vardır.
+Şok öncesi zamanlama için yetersiz kaldığından otomatik hatta bağlanmadı.
+DefiLlama, unlock verisini vesting sözleşmeleri ve belgelenmiş tahsis
+takvimlerinden oluşturduğunu belirtir; tüm veri kategorilerine API erişimi
+ücretli API planındadır. Ücretsiz planda bu kapsama erişim varsayılmadı.
+Proje bazlı açık vesting sözleşmeleri bulunabilir, ancak doğrulanmış kontrat ve
+varlık bağlantısı olmadan güvenilir genel takvim üretmez.
