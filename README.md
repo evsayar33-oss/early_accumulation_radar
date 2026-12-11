@@ -98,3 +98,8 @@ Yeni araştırma piyasa çapında aynı kuralın varlıklar arası aktarımına 
 ### Crypto ownership & supply-shock research (V1)
 
 Kriptoya özel bağımsız araştırma: [kapsam, kaynaklar ve sınırlamalar](docs/CRYPTO_SUPPLY_RESEARCH_TR.md). [Action](../../actions/workflows/crypto_supply_research.yml), [kanıt dalı](../../tree/research/crypto-supply-evidence/research_archive/crypto_supply). CoinGecko/CoinPaprika arzı, DefiLlama protokol ekonomisi, GoPlus/Blockscout sahiplik ve kontrat yetkileri, DEX havuzları; CoinPaprika tarihli olayları, spot piyasa/venue dağılımı ve exact kontrat adresinden coin kimliği çözümü eklendi. 95 özellik, 20.495 katalog koşulu; gerçek ilk gözlem sonrası 4/24/72 saat sonuçları. Kripto dışı yeni giriş yok, emir/PAPER onayı yok. Önceki V5/V18 ve PAPER kanıtları değişmez.
+
+
+## Crypto motor synthesis
+
+V18 crypto strategy experiments now combine with a rotating sample of crypto supply and ownership conditions when a fresh, unambiguous provider/ticker join exists. See [V18_CRYPTO_MOTOR_SYNTHESIS.md](docs/V18_CRYPTO_MOTOR_SYNTHESIS.md) for the time, coverage, and identity limits. The lane is first-seen and research-only.

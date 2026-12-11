@@ -208,7 +208,11 @@ def run(state,rows,health,instant):
             state["pending"][ident]=p;state["registered"]+=1;regs.append({"id":ident,**p});added+=1
             active_keys.add((source,row["asset"]));state["last_registered"][source+":"+row["asset"]]=row["seen"]
     # Previous snapshots are source-specific and never inferred from price.
-    for k,r in rows.items():state["snapshots"][k]={"seen":r["seen"],"features":r["features"]}
+    for k,r in rows.items():
+        state["snapshots"][k]={"seen":r["seen"],"features":r["features"],
+            "derived_features":values[k],"asset":r.get("asset"),"symbol":r.get("symbol"),
+            "source":r.get("source"),"chain":r.get("chain"),"contract":r.get("contract"),
+            "identity":r.get("identity")}
     for k,r in list(state["snapshots"].items()):
         if instant-r["seen"]>14*DAY:del state["snapshots"][k]
     for k,t in list(state["last_registered"].items()):

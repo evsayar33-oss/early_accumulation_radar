@@ -1,0 +1,57 @@
+import unittest
+from research_v4 import v18_crypto_supply_synthesis as synthesis, v18_adaptive as adaptive
+
+
+class CryptoMotorSynthesisTests(unittest.TestCase):
+    def test_ticker_join_requires_one_asset_per_provider(self):
+        asof = 1_800_000_000_000
+        cycle = asof // synthesis.MAX_AGE_MS
+        chosen = synthesis.select_conditions(cycle)
+        features = {}
+        for source, conditions in chosen.items():
+            features.update({
+                key: (1e9 if key.startswith(("protocol_", "pool_")) else 1.0)
+                for cond in conditions for key, _ in cond
+            })
+        state = {"snapshots": {
+            "cg:one": {"source": "COINGECKO", "symbol": "AAA", "asset": "one",
+                       "seen": asof-1000, "derived_features": features},
+            "cg:other": {"source": "COINGECKO", "symbol": "AAA", "asset": "other",
+                         "seen": asof-1000, "derived_features": features},
+            "cp:only": {"source": "COINPAPRIKA", "symbol": "BBB", "asset": "only",
+                        "seen": asof-1000, "derived_features": features},
+            "dex:future": {"source": "DEXSCREENER", "symbol": "CCC", "asset": "future",
+                           "seen": asof+1, "derived_features": features},
+        }}
+        contexts, report = synthesis.contexts(state, asof)
+        self.assertNotIn("AAA", contexts)
+        self.assertNotIn("CCC", contexts)
+        self.assertIn("BBB", contexts)
+        self.assertEqual(report["ambiguous_ticker_source_pairs"], 1)
+        self.assertEqual(synthesis.base_ticker("BBBUSDT"), "BBB")
+
+    def test_supply_composites_use_first_seen_records_only(self):
+        feature = synthesis.feature_key("COINGECKO", (("noncirculating_fraction", .5),))
+        rule = adaptive.rule("CRYPTO", "UP", [(feature, True)])
+        rows = [{"kind": "HISTORICAL_DISCOVERY", "features": {feature: True}},
+                {"kind": "FIRST_SEEN", "features": {feature: True}}]
+        self.assertEqual(adaptive.rows_for_rule(rows, rule), [rows[1]])
+
+    def test_cross_motor_catalog_is_rotated_and_forms_bounded_plans(self):
+        asof = 1_800_000_000_000
+        cycle = asof // synthesis.MAX_AGE_MS
+        selected = synthesis.select_conditions(cycle)
+        features = {synthesis.feature_key(source, cond)
+                    for source, conditions in selected.items() for cond in conditions}
+        rules = list(synthesis.plans({}, features, "holdout",
+                         make_rule=lambda market, direction, terms: {
+                             "market": market, "direction": direction, "terms": terms},
+                         rule_id=lambda rule: str(rule), cycle=cycle))
+        self.assertEqual(len(rules), 24)
+        self.assertTrue(all(r["proxy"] == "CRYPTO_SUPPLY" for r in rules))
+        self.assertTrue(all(len(r["rule"]["terms"]) <= 4 for r in rules))
+        self.assertEqual(len({r["rule_id"] for r in rules}), len(rules))
+
+
+if __name__ == "__main__":
+    unittest.main()
