@@ -12,8 +12,12 @@ DEX="https://api.dexscreener.com"
 CG="https://api.coingecko.com/api/v3"
 LLAMA="https://api.llama.fi"
 PAPRIKA="https://api.coinpaprika.com/v1"
-EVM={"ethereum":1,"bsc":56,"polygon":137,"arbitrum":42161,"base":8453,"optimism":10,"avalanche":43114}
-EXPLORERS={"ethereum":"https://eth.blockscout.com","base":"https://base.blockscout.com","optimism":"https://optimism.blockscout.com","arbitrum":"https://arbitrum.blockscout.com"}
+EVM={"ethereum":1,"bsc":56,"polygon":137,"arbitrum":42161,"base":8453,"optimism":10,"avalanche":43114,
+     "gnosis":100,"celo":42220,"unichain":130,"ink":57073,"soneium":1868,"scroll":534352,"zksync":324}
+EXPLORERS={"ethereum":"https://eth.blockscout.com","base":"https://base.blockscout.com","optimism":"https://optimism.blockscout.com","arbitrum":"https://arbitrum.blockscout.com",
+           "gnosis":"https://gnosis.blockscout.com","polygon":"https://polygon.blockscout.com","celo":"https://celo.blockscout.com",
+           "unichain":"https://unichain.blockscout.com","ink":"https://ink.blockscout.com","soneium":"https://soneium.blockscout.com",
+           "scroll":"https://scroll.blockscout.com","zksync":"https://zksync.blockscout.com"}
 CP_PLATFORM={"ethereum":"eth-ethereum","bsc":"bnb-binance-coin","polygon":"matic-polygon","arbitrum":"arb-arbitrum","base":"base-base","optimism":"op-optimism","avalanche":"avax-avalanche","solana":"sol-solana"}
 STABLE={"USDT","USDC","DAI","USDE","USDS","TUSD","FDUSD","PYUSD","USDP","BUSD","USD1","USDD","FRAX","GUSD","LUSD","USDB"}
 MAX_BYTES=16_000_000
@@ -421,7 +425,7 @@ def collect(state, get=get_json, clock=now):
                     r["corroboration"]="AGREEMENT" if abs(px/r["price"]-1)<=.15 else "DISAGREEMENT"
     # Additional on-chain detailed source budget independent of breadth.
     # No public Solana largest-account calls: public RPC may disable method.
-    candidates=sorted((r for r in out.values() if r["source"]=="DEXSCREENER" and r["chain"] in set(EVM)|{"solana"}),key=lambda r:(pool[r["asset"]].get("detail_last",0),r["asset"]))
+    candidates=sorted((r for r in out.values() if r["source"]=="DEXSCREENER" and r["chain"] in set(EVM)|{"solana"}),key=lambda r:(pool[r["asset"]].get("detail_last",0),r["chain"],r["asset"]))
     seen=set()
     for row in candidates:
         k=row["asset"]
@@ -436,11 +440,20 @@ def collect(state, get=get_json, clock=now):
         gp=request("GOPLUS_"+c,"https://api.gopluslabs.io/api/v1/token_security/"+str(EVM[c])+"?contract_addresses="+a,lambda x:goplus_values(x,a))
         if gp:
             row["features"].update({"goplus_"+k:v for k,v in gp.items()})
-        # independent directly indexed chain holder account check for up to 3
-        if len(seen)<=3 and c in EXPLORERS:
-            host=EXPLORERS[c]
-            def combined(x):
-                return blockscout_values(x,get(host+"/api/v2/tokens/"+a+"/holders"),a)
-            bs=request("BLOCKSCOUT_"+c,host+"/api/v2/tokens/"+a,combined)
-            if bs:row["features"].update({"blockscout_"+k:v for k,v in bs.items()})
+    # Independent Blockscout budget. Rotate across supported chains separately
+    # from GoPlus so unrelated early candidates cannot consume this source lane.
+    chain_last=state.setdefault("blockscout_chain_last",{})
+    bc_candidates=[r for r in out.values() if r["source"]=="DEXSCREENER" and r["chain"] in EXPLORERS]
+    bc_candidates.sort(key=lambda r:(chain_last.get(r["chain"],0),pool[r["asset"]].get("blockscout_last",0),r["asset"]))
+    used_chains=set();bc_count=0
+    for row in bc_candidates:
+        c,a=row["chain"],row["contract"]
+        if c in used_chains:continue
+        used_chains.add(c);bc_count+=1;chain_last[c]=clock();pool[row["asset"]]["blockscout_last"]=clock()
+        host=EXPLORERS[c]
+        def combined(x,host=host,contract=a):
+            return blockscout_values(x,get(host+"/api/v2/tokens/"+contract+"/holders"),contract)
+        bs=request("BLOCKSCOUT_"+c,host+"/api/v2/tokens/"+a,combined)
+        if bs:row["features"].update({"blockscout_"+k:v for k,v in bs.items()})
+        if bc_count>=3:break
     return out,health

@@ -32,8 +32,12 @@ kanıt defterleri değişmez.
   var olan mint/freeze/blacklist/transfer/vergi yetkileri, bildirilmiş 7 günlük
   kilit bitişi; hesap cüzdan veya gerçek kişi değildir, LP/bridge/kurumsal
   hesaplar ayrıştırılamıyorsa toplanmaz. Solana beta erişim sınırlı olabilir.
-- Blockscout Ethereum, Base, Optimism, Arbitrum exact kontrat ve ilk holder
-  sayfası. En büyük raporlanan hesap oranı, tam sahiplik dağılımı değil.
+- Blockscout exact-kontrat holder kaynağı Ethereum, Base, Optimism, Arbitrum,
+  Gnosis, Polygon, Celo, Unichain, Ink, Soneium, Scroll ve zkSync ağlarına
+  genişletildi. Desteklenen ağlar ayrı bütçede tur başına en fazla 3 farklı
+  zincir olarak döner; her aday GoPlus seçimini tüketmez. Bu kamu explorer'ları
+  rate-limit veya geçici erişim engeli uygulayabilir; yalnızca başarılı cevap
+  kapsama sayılır. En büyük raporlanan hesap oranı, tam sahiplik dağılımı değil.
 - DefiLlama exact Gecko ID TVL, günlük ücret, gelir ve token sahiplerine
   atfedilen gelir. Birden fazla protokol aynı ID'ye bağlı ise birleştirilmez.
   Stablecoin chain arzı likidite bağlamı, USD TVL saf net sermaye akışı değildir.
