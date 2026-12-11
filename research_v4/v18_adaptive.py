@@ -25,6 +25,7 @@ from research_v4 import v18_archive, v18_flow_synthesis, v18_history, v18_replay
 from research_v4 import v18_strategy_coverage as strategy_coverage
 from research_v4 import v18_strategy_forward as strategy_forward
 from research_v4 import v18_negative_memory as negative_memory
+from research_v4.v18_reuse import RestoredPrior
 from research_v4.multimarket_exploratory import COST
 
 VERSION = "EAR.adaptive.v18.1"
@@ -719,13 +720,14 @@ def qualified(row):
     market=row.get("market",row.get("rule",{}).get("market"))
     return market!="CRYPTO" or row.get("cohort")==source.COHORT
 
-def run(state,panels,settle,asof,metadata,macro,specs_by_market,cursor=None,allow_forward=True,legacy=None,*,verified_prior=None):
+def run(state,panels,settle,asof,metadata,macro,specs_by_market,cursor=None,allow_forward=True,legacy=None,*,verified_prior=None,_restored_prior=None):
     path=Path(state)
     if verified_prior is None:
+        if _restored_prior is not None:raise ValueError('V18_RESTORED_PRIOR_MISMATCH')
         with verified_prior_history(path) as history:
             return run(state,panels,settle,asof,metadata,macro,specs_by_market,cursor,allow_forward,legacy,verified_prior=history)
     old=verified_prior
-    raw_obs,raw_outcomes,raw_attempts,raw_locks,raw_decisions,raw_shadows,prior_cursor=restore(old)
+    raw_obs,raw_outcomes,raw_attempts,raw_locks,raw_decisions,raw_shadows,prior_cursor=(_restored_prior.take(old) if _restored_prior is not None else restore(old))
     # Old mixed-underlying evidence is immutable, but not eligible for crypto training.
     obs={i:r for i,r in raw_obs.items() if qualified(r)}
     outcomes={i:r for i,r in raw_outcomes.items() if i in obs}
@@ -749,7 +751,7 @@ def run(state,panels,settle,asof,metadata,macro,specs_by_market,cursor=None,allo
         market,symbol,venue=key
         cooldown=5*3600000 if market=="CRYPTO" else 8*DAY
         new_ok=allow_forward and asof-occupied.get((market,symbol),0)>=cooldown
-        rows,err=records_from_panel(key,panel,asof,specs_by_market[market],set(obs),new_ok,macro)
+        rows,err=records_from_panel(key,panel,asof,specs_by_market[market],obs,new_ok,macro)
         errors.update({market+":"+symbol+":"+k:v for k,v in err.items()})
         for r in rows:
             if r["kind"]=="HISTORICAL_DISCOVERY":
@@ -1000,7 +1002,8 @@ def main():
         _run_main(a,path,prior)
 
 def _run_main(a,path,prior):
-    obs,settlements,_,locks,decisions,shadows,cursor=restore(prior)
+    materialized=RestoredPrior(prior,restore)
+    obs,settlements,_,locks,decisions,shadows,cursor=materialized.state
     t=source.now_ms()
     pending=[r for i,r in obs.items() if r["kind"]=="FIRST_SEEN" and i not in settlements and qualified(r)]
     if prior and not any(b.get("source",{}).get("CRYPTO",{}).get("cohort")==source.COHORT for b in prior):cursor=0
@@ -1063,7 +1066,7 @@ def _run_main(a,path,prior):
                 retained[m][key]=available[key];missing.remove(key)
     specs={m:catalog(m,generation,retained[m],keep) for m in MARKETS}
     del obs,settlements,_,locks,decisions,shadows,pending
-    report=run(path,panels,settle,seen,meta,macro,specs,cursor,legacy=legacy,verified_prior=prior)
+    report=run(path,panels,settle,seen,meta,macro,specs,cursor,legacy=legacy,verified_prior=prior,_restored_prior=materialized)
     out=Path(a.out);out.mkdir(parents=True,exist_ok=True)
     (out/"report.json").write_text(json.dumps(report,indent=2,ensure_ascii=False,allow_nan=False)+"\n")
     (out/"catalog.json").write_text(json.dumps(specs,indent=2,sort_keys=True)+"\n")
