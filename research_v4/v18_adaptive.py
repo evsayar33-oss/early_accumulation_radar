@@ -850,7 +850,8 @@ def run(state,panels,settle,asof,metadata,macro,specs_by_market,cursor=None,allo
             prior={x["rule_id"] for x in locks.values()}
             possible=[a for a in new_attempts if a["rule"]["market"]==market and a["stats"]["reason"]=="DISCOVERY_PROMISING" and a["rule_id"] not in prior
                       and a["rule_id"] not in thin_active_ids and not a.get("forward_failed")
-                      and strategy_forward.qualifies(a["stats"])]
+                      and strategy_forward.qualifies(a["stats"])
+                      and (market!="CRYPTO" or strategy_forward.breadth_passes(a["stats"]))]
             for a in sorted(possible,key=lambda x:-(x["stats"]["matched_stress_excess"] or 0))[:3]:
                 receipt=validate(a["rule"],rows_for_rule(rows,a["rule"]),stage="DISCOVERY",n_trials=max(1,total_attempts+len(new_attempts)))
                 if receipt["verdict"]!="SCREEN_PASSED":continue
@@ -858,6 +859,8 @@ def run(state,panels,settle,asof,metadata,macro,specs_by_market,cursor=None,allo
                       "cohort":source.COHORT if market=="CRYPTO" else None,"created":asof,"start":((asof//DAY)+1)*DAY,"end":((asof//DAY)+1+TRIAL_DAYS)*DAY,
                       "discovery_receipt":receipt,"n_trials":max(1,total_attempts+len(new_attempts)),
                       "strategy_scope":strategy_forward.VERSION,"transfer":a["stats"]["transfer"]}
+                if market=="CRYPTO":
+                    lock["market_breadth_policy"]=strategy_forward.MARKET_BREADTH_POLICY
                 locks[lock["id"]]=lock;new_locks.append(lock);break
     for lock in list(locks.values()):
         if lock["id"] in decisions or asof<lock["end"]+GRACE_DAYS*DAY:continue
@@ -867,9 +870,12 @@ def run(state,panels,settle,asof,metadata,macro,specs_by_market,cursor=None,allo
         coverage=len(rows)/len(population) if population else 0
         transfer_stats=evaluate(rows,lock["rule"]) if lock.get("strategy_scope")==strategy_forward.VERSION else None
         transfer_ok=transfer_stats is None or strategy_forward.qualifies(transfer_stats)
+        if lock.get("market_breadth_policy")==strategy_forward.MARKET_BREADTH_POLICY:
+            transfer_ok=transfer_ok and strategy_forward.breadth_passes(transfer_stats or {})
         status="FORWARD_REPLICATED_RESEARCH_ONLY" if receipt["verdict"]=="SCREEN_PASSED" and coverage>=.8 and transfer_ok else "FORWARD_FAILED_OR_INSUFFICIENT"
         record={"lock_id":lock["id"],"rule":lock["rule"],"evaluated_at":asof,"status":status,"coverage":coverage,"receipt":receipt,
-                "strategy_transfer":None if transfer_stats is None else transfer_stats["transfer"]}
+                "strategy_transfer":None if transfer_stats is None else transfer_stats["transfer"],
+                "market_breadth_policy":lock.get("market_breadth_policy")}
         decisions[lock["id"]]=record;new_decisions.append(record)
         # A research-only shadow candidate, NOT official Quant Superlab ACCEPT.
         # Long-only mark paper excludes unknown short borrow/liquidation and

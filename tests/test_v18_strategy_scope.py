@@ -70,3 +70,34 @@ class StrategyScope(unittest.TestCase):
         self.assertEqual(active2[0]["stats"]["transfer"]["population_symbols"],2)
         self.assertEqual(active2[0]["eligible_population"],2)
         self.assertFalse(active2[0]["paper_approved"])
+
+    def test_crypto_majority_includes_missed_symbols_and_deduplicates_venues(self):
+        r=a.rule("CRYPTO","UP",[("volume_high",True)])
+        rows=[]
+        for i in range(6):
+            symbol=f"S{i}"
+            rows.extend([row(i*2,symbol,i<3,True),row(i*2+1,symbol,False,False)])
+        result=a.evaluate(rows,r)["transfer"]["market_breadth"]
+        self.assertEqual(result["evaluable_symbols"],6)
+        self.assertEqual(result["positive_symbols"],3)
+        self.assertEqual(result["status"],"MARKET_MAJORITY_NOT_DEMONSTRATED")
+        rows[6]["features"]["volume_high"]=True
+        extra={**rows[0],"id":"duplicate-venue","venue":"other"}
+        result=a.evaluate(rows+[extra],r)["transfer"]["market_breadth"]
+        self.assertEqual(result["positive_symbols"],4)
+        self.assertEqual(result["status"],"MARKET_MAJORITY_POSITIVE")
+        self.assertTrue(f.breadth_passes(a.evaluate(rows,r)))
+
+    def test_breadth_insufficient_is_not_a_positive_or_failure(self):
+        r=a.rule("CRYPTO","UP",[("volume_high",True)])
+        rows=[row(0,"AAA",True,True),row(1,"AAA",False,False)]
+        stats=a.evaluate(rows,r)
+        self.assertEqual(stats["transfer"]["market_breadth"]["status"],"INSUFFICIENT_MARKET_BREADTH")
+        self.assertFalse(f.breadth_passes(stats))
+        attempt={"rule_id":a.rule_id(r),"rule":r,"stats":stats,"dataset":c.fingerprint(rows)}
+        new,done,active=f.run([], [attempt], {}, {}, {},10*DAY,evaluate=a.evaluate,rows_for_rule=a.rows_for_rule,
+                              validate=lambda *args,**kwargs: self.fail("no early validation"),n_trials=1)
+        self.assertEqual(new[0]["market_breadth_policy"],f.MARKET_BREADTH_POLICY)
+        self.assertFalse(new[0]["historically_qualified"])
+        self.assertEqual(len(active),1)
+        self.assertFalse(done)

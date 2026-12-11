@@ -7,6 +7,54 @@ DAY=86400000
 MIN_DAYS=30
 MAX_DAYS=180
 GRACE_DAYS=14
+MARKET_BREADTH_POLICY="EAR.crypto-market-breadth.v1"
+
+
+def market_breadth(rows,rule,predicate,cost):
+    """Descriptive transfer across distinct symbols, not per-symbol optimization.
+    Count non-overlapping early windows per symbol across venues. A symbol
+    with both a target event and a control is evaluable; missed events count
+    against breadth, not just symbols on which the rule fired.
+    """
+    by=defaultdict(list)
+    for row in rows:
+        by[row["symbol"]].append(row)
+    opportunity=eligible=positive=0
+    for series in by.values():
+        valid=[]
+        last_end=None
+        for row in sorted(series,key=lambda x:(x["outcome"]["entry"],x["id"])):
+            move=row.get("prior_move_pct")
+            flag=predicate(row["features"],rule)
+            o=row["outcome"]
+            if flag is None or not isinstance(move,(int,float)) or not abs(move)<=3:
+                continue
+            if o["end"]<o["entry"] or (last_end is not None and o["entry"]<last_end):
+                continue
+            last_end=o["end"]
+            valid.append((flag,o["label"]==rule["direction"],
+                          o["gross_pct"]*(1 if rule["direction"]=="UP" else -1)-2*cost))
+        if not any(hit for _,hit,_ in valid):
+            continue
+        opportunity+=1
+        if not any(not hit for _,hit,_ in valid):
+            continue
+        eligible+=1
+        signals=[v for flag,_,v in valid if flag]
+        if signals and sum(signals)>0 and any(flag and hit for flag,hit,_ in valid):
+            positive+=1
+    fraction=positive/eligible if eligible else None
+    coverage=eligible/opportunity if opportunity else 0.
+    status=("INSUFFICIENT_MARKET_BREADTH" if eligible<5 or coverage<.8 else
+            "MARKET_MAJORITY_POSITIVE" if positive*2>eligible else "MARKET_MAJORITY_NOT_DEMONSTRATED")
+    return {"policy":MARKET_BREADTH_POLICY,"status":status,"observed_symbols":len(by),
+            "event_opportunity_symbols":opportunity,"evaluable_symbols":eligible,
+            "positive_symbols":positive,"positive_fraction":fraction,"opportunity_coverage":coverage}
+
+
+def breadth_passes(stats):
+    return stats.get("transfer",{}).get("market_breadth",{}).get("status")=="MARKET_MAJORITY_POSITIVE"
+
 
 def transfer(rows,rule,predicate,cost):
     """Cross-asset early detection diagnostics (not a fill or approval).
@@ -33,7 +81,8 @@ def transfer(rows,rule,predicate,cost):
             "early_signal_symbols":len(early),"early_correct_symbols":len(early_correct),
             "early_signals":early_count,"early_correct":early_hits,
             "early_equal_weight_stress":sum(means)/len(means) if means else None,
-            "max_symbol_signal_share":max(map(len,signals.values()))/n if n else None}
+            "max_symbol_signal_share":max(map(len,signals.values()))/n if n else None,
+            "market_breadth":market_breadth(rows,rule,predicate,cost) if rule["market"]=="CRYPTO" else None}
 
 def qualifies(stats):
     t=stats.get("transfer",{})
@@ -89,7 +138,9 @@ def run(old,attempts,locks,obs,outcomes,asof,*,evaluate,rows_for_rule,validate,n
            "start":asof+1,"end":asof+MAX_DAYS*DAY,"n_trials":max(1,n_trials+a.get("additional_trials",0)),
            "discovery_dataset":a["dataset"],"discovery_stats":a["stats"],"paper_approved":False}
         if previous:r["previous_epoch"]=previous["id"]
-        r["historically_qualified"]=qualifies(a["stats"])
+        if rule["market"]=="CRYPTO":
+            r["market_breadth_policy"]=MARKET_BREADTH_POLICY
+        r["historically_qualified"]=qualifies(a["stats"]) and (rule["market"]!="CRYPTO" or breadth_passes(a["stats"]))
         registered[i]=r;new.append(r)
     population_by=defaultdict(list);by=defaultdict(list)
     for k,r in obs.items():
@@ -112,17 +163,22 @@ def run(old,attempts,locks,obs,outcomes,asof,*,evaluate,rows_for_rule,validate,n
         evidence_coverage=stats["valid"]/population if population else 0.
         mature=(asof>=r["registered_ms"]+MIN_DAYS*DAY and stats["reason"]!="INSUFFICIENT_EVIDENCE"
                 and evidence_coverage>=.8)
+        breadth_required=r.get("market_breadth_policy")==MARKET_BREADTH_POLICY
+        if breadth_required:
+            breadth=stats.get("transfer",{}).get("market_breadth") or {}
+            mature=mature and breadth.get("status") in ("MARKET_MAJORITY_POSITIVE","MARKET_MAJORITY_NOT_DEMONSTRATED")
         expired=asof>=r["end"]+GRACE_DAYS*DAY
         # Independent prospective screen after actual sufficient evidence.
         receipt=None
         if mature:
             receipt=validate(rule,rows_for_rule(rows,rule),stage="FORWARD",n_trials=r["n_trials"],lock=r)
-            status="STRATEGY_FORWARD_SCREEN_PASSED_RESEARCH_ONLY" if receipt["verdict"]=="SCREEN_PASSED" and qualifies(stats) else "STRATEGY_FORWARD_NOT_REPLICATED"
+            status="STRATEGY_FORWARD_SCREEN_PASSED_RESEARCH_ONLY" if receipt["verdict"]=="SCREEN_PASSED" and qualifies(stats) and (not breadth_required or breadth_passes(stats)) else "STRATEGY_FORWARD_NOT_REPLICATED"
         elif expired:status="INSUFFICIENT_FORWARD_EVIDENCE"
         else:status="OBSERVING_PROSPECTIVE_STRATEGY"
         report={"id":i,"rule_id":r["rule_id"],"rule":rule,"registered_ms":r["registered_ms"],"asof_ms":asof,
                 "status":status,"stats":stats,"eligible_population":population,"evidence_coverage":evidence_coverage,
-                "independent_receipt":receipt,"paper_approved":False,"trade_authorized":False}
+                "independent_receipt":receipt,"market_breadth_policy":r.get("market_breadth_policy"),
+                "paper_approved":False,"trade_authorized":False}
         if mature or expired:completed.append(report)
         else:active.append(report)
     return new,completed,active
