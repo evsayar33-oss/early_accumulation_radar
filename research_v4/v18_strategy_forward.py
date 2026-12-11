@@ -31,7 +31,7 @@ def market_breadth(rows,rule,predicate,cost):
             move=row.get("prior_move_pct")
             flag=predicate(row["features"],rule)
             o=row["outcome"]
-            if flag is None or not isinstance(move,(int,float)) or not abs(move)<=3:
+            if not isinstance(move,(int,float)) or not abs(move)<=3:
                 continue
             if o["end"]<o["entry"] or (last_end is not None and o["entry"]<last_end):
                 continue
@@ -41,11 +41,12 @@ def market_breadth(rows,rule,predicate,cost):
         if not any(hit for _,hit,_ in valid):
             continue
         opportunity+=1
-        if not any(not hit for _,hit,_ in valid):
+        known=[x for x in valid if x[0] is not None]
+        if not any(hit for _,hit,_ in known) or not any(not hit for _,hit,_ in known):
             continue
         eligible+=1
-        signals=[v for flag,_,v in valid if flag]
-        if signals and sum(signals)>0 and any(flag and hit for flag,hit,_ in valid):
+        signals=[v for flag,_,v in known if flag]
+        if signals and sum(signals)>0 and any(flag and hit for flag,hit,_ in known):
             positive+=1
     fraction=positive/eligible if eligible else None
     coverage=eligible/opportunity if opportunity else 0.
