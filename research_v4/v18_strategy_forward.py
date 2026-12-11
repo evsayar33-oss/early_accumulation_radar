@@ -9,6 +9,12 @@ MIN_DAYS=30
 MAX_DAYS=180
 GRACE_DAYS=14
 MARKET_BREADTH_POLICY="EAR.crypto-market-breadth.v1"
+LEGACY_SCOPE_RETIREMENT="RETIRED_LEGACY_NEGATIVE_SCOPE"
+
+def prospective_positive_hint(stats):
+    # Conservative: preserve even thin positive marks or matched excess.
+    return (stats.get("reason")=="DISCOVERY_PROMISING" or (stats.get("stress_mean") or 0)>0
+            or (stats.get("matched_stress_excess") or 0)>0 or qualifies(stats))
 
 
 def market_breadth(rows,rule,predicate,cost):
@@ -166,12 +172,30 @@ def run(old,attempts,locks,obs,outcomes,asof,*,evaluate,rows_for_rule,validate,n
         r=obs.get(k)
         if r and r["kind"]=="FIRST_SEEN" and o["status"]=="COMPLETE_MARK_ONLY" and o["entry"]>r["seen"]:
             by[r["market"]].append({**r,"outcome":o})
+    # Consecutive registrations share their observation interval. Keep only
+    # one window in memory: preserve row ordering and avoid per-rule rescans.
+    last_window=None;rows=[];population=0
+    protected_rule_ids={x["rule_id"] for x in locks.values()}
     for i,r in registered.items():
         if i in decisions:continue
         rule=r["rule"]
-        rows=[x for x in by[rule["market"]] if r["start"]<=x["seen"]<r["end"]]
+        window=(rule["market"],r["start"],r["end"])
+        if window!=last_window:
+            rows=[x for x in by[rule["market"]] if r["start"]<=x["seen"]<r["end"]]
+            population=sum(r["start"]<=seen<r["end"] for seen in population_by[rule["market"]])
+            last_window=window
         stats=evaluate(rows,rule)
-        population=sum(r["start"]<=seen<r["end"] for seen in population_by[rule["market"]])
+        # User scope migration: only old crypto registrations with an exact
+        # measured negative discovery record, no prior qualification, no
+        # strict lock, and no positive prospective hint are retired. This is
+        # an administrative decision, never a forward failure or proof of loss.
+        prior=offered.get(r["rule_id"])
+        if prior is None:
+            prior={"stats":r["discovery_stats"],"dataset":r["discovery_dataset"]}
+        scope_retire=(rule["market"]=="CRYPTO" and not r.get("market_breadth_policy")
+                      and not r.get("historically_qualified")
+                      and r["rule_id"] not in protected_rule_ids and retired(prior)
+                      and not prospective_positive_hint(stats))
         evidence_coverage=stats["valid"]/population if population else 0.
         mature=(asof>=r["registered_ms"]+MIN_DAYS*DAY and stats["reason"]!="INSUFFICIENT_EVIDENCE"
                 and evidence_coverage>=.8)
@@ -182,7 +206,9 @@ def run(old,attempts,locks,obs,outcomes,asof,*,evaluate,rows_for_rule,validate,n
         expired=asof>=r["end"]+GRACE_DAYS*DAY
         # Independent prospective screen after actual sufficient evidence.
         receipt=None
-        if mature:
+        if scope_retire and not mature:
+            status=LEGACY_SCOPE_RETIREMENT
+        elif mature:
             receipt=validate(rule,rows_for_rule(rows,rule),stage="FORWARD",n_trials=r["n_trials"],lock=r)
             status="STRATEGY_FORWARD_SCREEN_PASSED_RESEARCH_ONLY" if receipt["verdict"]=="SCREEN_PASSED" and qualifies(stats) and (not breadth_required or breadth_passes(stats)) else "STRATEGY_FORWARD_NOT_REPLICATED"
         elif expired:status="INSUFFICIENT_FORWARD_EVIDENCE"
@@ -191,6 +217,10 @@ def run(old,attempts,locks,obs,outcomes,asof,*,evaluate,rows_for_rule,validate,n
                 "status":status,"stats":stats,"eligible_population":population,"evidence_coverage":evidence_coverage,
                 "independent_receipt":receipt,"market_breadth_policy":r.get("market_breadth_policy"),
                 "paper_approved":False,"trade_authorized":False}
-        if mature or expired:completed.append(report)
+        if status==LEGACY_SCOPE_RETIREMENT:
+            report["scope_retirement"]={"policy":MARKET_BREADTH_POLICY,
+                 "discovery_dataset":prior["dataset"],"discovery_reason":prior["stats"]["reason"],
+                 "discovery_valid":prior["stats"]["valid"],"not_a_forward_verdict":True}
+        if mature or expired or status==LEGACY_SCOPE_RETIREMENT:completed.append(report)
         else:active.append(report)
     return new,completed,active

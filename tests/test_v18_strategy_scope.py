@@ -135,3 +135,45 @@ class StrategyScope(unittest.TestCase):
         self.assertFalse(again)
         self.assertFalse(done)
         self.assertEqual(len(active),1)
+
+    def test_legacy_negative_scope_retirement_preserves_positive_and_unknown(self):
+        r=a.rule("CRYPTO","UP",[("volume_high",True)])
+        rid=a.rule_id(r)
+        t=10*DAY
+        template={"rule_id":rid,"rule":r,"dataset":"template","stats":{}}
+        new,_,_=f.run([], [template], {}, {}, {},t,evaluate=a.evaluate,rows_for_rule=a.rows_for_rule,
+                      validate=lambda *args,**kwargs: self.fail("no early validation"),n_trials=1)
+        legacy={k:v for k,v in new[0].items() if k!="market_breadth_policy"}
+        old=[{"strategy_forward_new":[legacy]}]
+        negative={**template,"dataset":"measured","stats":{"reason":"FALSE_ALARMS","valid":250}}
+        kwargs=dict(evaluate=a.evaluate,rows_for_rule=a.rows_for_rule,
+                    validate=lambda *args,**kwargs: self.fail("no early validation"),n_trials=1)
+        _,done,active=f.run(old,[negative],{}, {},{},t+DAY,**kwargs)
+        self.assertEqual(len(done),1)
+        self.assertEqual(done[0]["status"],f.LEGACY_SCOPE_RETIREMENT)
+        self.assertTrue(done[0]["scope_retirement"]["not_a_forward_verdict"])
+        self.assertFalse(active)
+        # Retirement is append-only, terminal for this registration.
+        closed=old+[{"strategy_forward_decisions":done}]
+        self.assertEqual(f.run(closed,[negative],{}, {},{},t+2*DAY,**kwargs),([],[],[]))
+        # Neither an unmeasured rule nor a strict-lock dependency is retired.
+        self.assertEqual(len(f.run(old,[template],{}, {},{},t+DAY,**kwargs)[2]),1)
+        self.assertEqual(len(f.run(old,[negative],{"lock":{"rule_id":rid}}, {},{},t+DAY,**kwargs)[2]),1)
+        # Even thin positive prospective evidence protects the old registration.
+        x=row(20,"AAA",True,True,seen=t+1,kind="FIRST_SEEN")
+        self.assertEqual(len(f.run(old,[negative],{}, {x["id"]:x},{x["id"]:x["outcome"]},t+DAY,**kwargs)[2]),1)
+
+    def test_window_reuse_preserves_population_and_stats(self):
+        t=10*DAY
+        rules=[a.rule("CRYPTO","UP",[("volume_high",v)]) for v in (True,False)]
+        offered=[{"rule_id":a.rule_id(r),"rule":r,"dataset":"planned","stats":{}} for r in rules]
+        x=row(20,"AAA",True,True,seen=t+1,kind="FIRST_SEEN")
+        obs={x["id"]:x};out={x["id"]:x["outcome"]}
+        kwargs=dict(evaluate=a.evaluate,rows_for_rule=a.rows_for_rule,
+                    validate=lambda *args,**kwargs: self.fail("no early validation"),n_trials=1)
+        new,done,active=f.run([],offered,{},obs,out,t,**kwargs)
+        self.assertEqual(len(new),2)
+        self.assertFalse(done)
+        self.assertEqual([z["eligible_population"] for z in active],[1,1])
+        for z,r in zip(active,rules):
+            self.assertEqual(z["stats"],a.evaluate([x],r))
