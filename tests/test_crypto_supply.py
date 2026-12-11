@@ -1,6 +1,7 @@
 import unittest
 from research_v4.crypto_supply import empty,run,feature_values,catalog,active,settle
-from research_v4.crypto_supply_sources import market_rows,dex_pairs,goplus_values,solana_values,blockscout_values,protocol_values
+from research_v4.crypto_supply_sources import market_rows,dex_pairs,goplus_values,solana_values,blockscout_values,protocol_values,coinpaprika_contract_id,collect
+from research_v4.crypto_supply_events import event_values,market_values
 from datetime import datetime,timezone
 
 T=1800000000.
@@ -11,6 +12,55 @@ def row(id,features,seen,price=1,source="COINGECKO"):
             "liquidity":10000,"features":features,"identity":"PROVIDER_CRYPTO_ASSET_NOT_BENEFICIAL_OWNER"}
 
 class CryptoSupply(unittest.TestCase):
+    def test_coinpaprika_events_are_exact_and_time_bounded(self):
+        rows=[
+            {"name":"Governance vote and token unlock","date":datetime.fromtimestamp(T+2*86400,timezone.utc).isoformat(),"link":"https://example.org/vote"},
+            {"name":"Old exploit","date":datetime.fromtimestamp(T-40*86400,timezone.utc).isoformat(),"link":"javascript:bad"},
+            {"name":"Upcoming launch","date":"bad-date","link":"https://example.org"},
+        ]
+        f,ev=event_values(rows,T)
+        self.assertEqual(f["coinpaprika_event_count_30d"],1)
+        self.assertEqual(f["coinpaprika_event_upcoming_7d"],1)
+        self.assertEqual(f["coinpaprika_event_governance_30d"],1)
+        self.assertEqual(f["coinpaprika_event_tokenomics_30d"],1)
+        self.assertEqual(len(ev),1)
+        with self.assertRaises(ValueError):event_values({},T)
+    def test_coinpaprika_market_structure_uses_fresh_nonoutlier_venues(self):
+        stamp=datetime.fromtimestamp(T,timezone.utc).isoformat()
+        rows=[
+            {"exchange_id":"a","category":"Spot","outlier":False,"last_updated":stamp,"quotes":{"USD":{"volume_24h":75}}},
+            {"exchange_id":"b","category":"Spot","outlier":False,"last_updated":stamp,"quotes":{"USD":{"volume_24h":25}}},
+            {"exchange_id":"c","category":"Spot","outlier":True,"last_updated":stamp,"quotes":{"USD":{"volume_24h":900}}},
+        ]
+        f=market_values(rows,T)
+        self.assertEqual(f["coinpaprika_market_count"],2)
+        self.assertEqual(f["coinpaprika_exchange_count"],2)
+        self.assertAlmostEqual(f["coinpaprika_top_exchange_share"],.75)
+        self.assertAlmostEqual(f["coinpaprika_exchange_hhi"],.625)
+        with self.assertRaises(ValueError):market_values({},T)
+    def test_exact_contract_resolution_never_uses_symbol(self):
+        self.assertEqual(coinpaprika_contract_id({"id":"abc-asset","symbol":"DUP"}),"abc-asset")
+        with self.assertRaises(ValueError):coinpaprika_contract_id({"symbol":"DUP"})
+    def test_collect_enriches_coinpaprika_id_without_cross_symbol_join(self):
+        stamp=datetime.fromtimestamp(T,timezone.utc).isoformat()
+        def fake(url):
+            if url.endswith("/tickers"):
+                return [{"id":"btc-bitcoin","symbol":"BTC","name":"Bitcoin","last_updated":stamp,
+                         "total_supply":100,"circulating_supply":90,"quotes":{"USD":{"price":1,"volume_24h":1000,"market_cap":90}}}]
+            if url.endswith("/events"):
+                return [{"name":"Token unlock","date":datetime.fromtimestamp(T+2*86400,timezone.utc).isoformat(),"link":"https://example.org"}]
+            if url.endswith("/markets"):
+                return [{"exchange_id":"venue-a","category":"Spot","outlier":False,"last_updated":stamp,"quotes":{"USD":{"volume_24h":100}}}]
+            if "/coins/markets?" in url or url.endswith("/protocols") or "stablecoinchains" in url:return []
+            if "/overview/fees?" in url:return {"protocols":[]}
+            if "/latest/v1" in url:return []
+            raise AssertionError("Unexpected request: "+url)
+        rows,health=collect({"cycle":1,"pending":{}},get=fake,clock=lambda:T)
+        row=rows["coinpaprika:btc-bitcoin"]
+        self.assertEqual(row["features"]["coinpaprika_event_tokenomics_30d"],1)
+        self.assertEqual(row["features"]["coinpaprika_exchange_count"],1)
+        self.assertEqual(row["event_provenance"],"COINPAPRIKA_EXACT_COIN_ID")
+        self.assertEqual(health["COINPAPRIKA_ENRICHMENT"]["event_observations"],1)
     def test_missing_and_exact_clock(self):
         x=row("a",{"total_supply":200,"circulating_supply":50},T)
         old={"seen":T-7200,"features":{"total_supply":100}}
@@ -54,6 +104,12 @@ class CryptoSupply(unittest.TestCase):
         self.assertAlmostEqual(result[0]["gross_return"],1.3/1.1-1)
         self.assertTrue(s["stats"])
         self.assertEqual(settle(s,{},t),[])
+    def test_event_evidence_is_kept_with_registration(self):
+        s=empty();x=row("coinpaprika:example",{"coinpaprika_event_listing_30d":1},T,source="COINPAPRIKA")
+        x["asset"]="example";x["event_evidence"]=[{"name":"Exchange listing","date":"2030-01-01","family":"listing","observed_at":T}]
+        report,receipt=run(s,{x["id"]:x},{},T+1)
+        self.assertGreaterEqual(report["new_registrations"],1)
+        self.assertEqual(next(iter(s["pending"].values()))["event_evidence"][0]["family"],"listing")
     def test_rotation_all_pairs(self):
         single,pairs=catalog()
         seen={c for i in range(1,len(pairs)//48+3) for c in active(i)}
