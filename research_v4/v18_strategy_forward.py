@@ -1,7 +1,6 @@
 """Frozen market-wide early-event strategies; never symbol-specific watches."""
 from collections import defaultdict
 from radar.ledger import digest
-from research_v4.v18_negative_memory import retired
 
 VERSION="EAR.strategy-forward.v1"
 DAY=86400000
@@ -123,8 +122,9 @@ def active_keys(batches):
 
 def run(old,attempts,locks,obs,outcomes,asof,*,evaluate,rows_for_rule,validate,n_trials):
     registered,decisions=restore(old);new=[];completed=[];active=[]
-    # Strict historical qualification stays separate. This lane observes
-    # previously planned strategies, except measured exact negative rules.
+    # Historical negative memory prevents historical repeat work, not an
+    # untouched prospective experiment. A finished forward decision is the
+    # authority for repeat registration; insufficient evidence stays eligible.
     known={r["rule_id"]:r for r in registered.values()}
     offered={}
     for a in attempts:
@@ -138,7 +138,6 @@ def run(old,attempts,locks,obs,outcomes,asof,*,evaluate,rows_for_rule,validate,n
             offered.setdefault(r["rule_id"],{"rule_id":r["rule_id"],"rule":r["rule"],"cohort":r.get("cohort"),
                 "dataset":r["discovery_dataset"],"stats":r["discovery_stats"]})
     for a in offered.values():
-        if retired(a):continue
         previous=known.get(a["rule_id"])
         if previous:
             d=decisions.get(previous["id"])
@@ -166,12 +165,18 @@ def run(old,attempts,locks,obs,outcomes,asof,*,evaluate,rows_for_rule,validate,n
         r=obs.get(k)
         if r and r["kind"]=="FIRST_SEEN" and o["status"]=="COMPLETE_MARK_ONLY" and o["entry"]>r["seen"]:
             by[r["market"]].append({**r,"outcome":o})
+    # Share a single identical interval among consecutive registrations.
+    # No extra persistent cache, no changed evidence/order, bounded memory.
+    last_window=None;rows=[];population=0
     for i,r in registered.items():
         if i in decisions:continue
         rule=r["rule"]
-        rows=[x for x in by[rule["market"]] if r["start"]<=x["seen"]<r["end"]]
+        window=(rule["market"],r["start"],r["end"])
+        if window!=last_window:
+            rows=[x for x in by[rule["market"]] if r["start"]<=x["seen"]<r["end"]]
+            population=sum(r["start"]<=seen<r["end"] for seen in population_by[rule["market"]])
+            last_window=window
         stats=evaluate(rows,rule)
-        population=sum(r["start"]<=seen<r["end"] for seen in population_by[rule["market"]])
         evidence_coverage=stats["valid"]/population if population else 0.
         mature=(asof>=r["registered_ms"]+MIN_DAYS*DAY and stats["reason"]!="INSUFFICIENT_EVIDENCE"
                 and evidence_coverage>=.8)

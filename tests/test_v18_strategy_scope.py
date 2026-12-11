@@ -102,7 +102,7 @@ class StrategyScope(unittest.TestCase):
         self.assertEqual(len(active),1)
         self.assertFalse(done)
 
-    def test_negative_memory_prevents_exact_retest_and_new_forward(self):
+    def test_negative_memory_prevents_exact_historical_retest_but_preserves_forward(self):
         from research_v4.v18_negative_memory import retired
         rows=[row(0,"AAA",False,True),row(1,"BBB",True,False)]
         r=c.plan("CRYPTO",["volume_high"],1,0)
@@ -125,13 +125,50 @@ class StrategyScope(unittest.TestCase):
         template={**negative,"dataset":"template","stats":{}}
         new,done,active=f.run([], [negative,template], {}, {}, {},10*DAY,evaluate=a.evaluate,rows_for_rule=a.rows_for_rule,
                               validate=lambda *args,**kwargs: self.fail("no early validation"),n_trials=1)
-        self.assertEqual((new,done,active),([],[],[]))
+        self.assertEqual(len(new),1)
+        self.assertEqual(new[0]["discovery_dataset"],"earlier-dataset")
+        self.assertFalse(done)
+        self.assertEqual(len(active),1)
         # Already registered trials retain their original contract.
-        new,_,_=f.run([], [template], {}, {}, {},9*DAY,evaluate=a.evaluate,rows_for_rule=a.rows_for_rule,
-                      validate=lambda *args,**kwargs: self.fail("no early validation"),n_trials=1)
-        again,done,active=f.run([{"strategy_forward_new":new}], [negative], {}, {}, {},10*DAY,
+        again,done,active=f.run([{"strategy_forward_new":new}], [negative], {}, {}, {},11*DAY,
                                 evaluate=a.evaluate,rows_for_rule=a.rows_for_rule,
                                 validate=lambda *args,**kwargs: self.fail("no early validation"),n_trials=1)
         self.assertFalse(again)
         self.assertFalse(done)
         self.assertEqual(len(active),1)
+
+    def test_negative_history_does_not_close_thin_forward_or_block_renewal(self):
+        r=a.rule("CRYPTO","UP",[("volume_high",True)])
+        negative={"rule_id":a.rule_id(r),"rule":r,"dataset":"measured",
+                  "stats":{"reason":"FALSE_ALARMS","valid":250,"rows":250}}
+        start=10*DAY
+        kwargs=dict(evaluate=a.evaluate,rows_for_rule=a.rows_for_rule,
+                    validate=lambda *args,**kwargs: self.fail("insufficient evidence is not a verdict"),n_trials=1)
+        new,_,_=f.run([], [negative], {}, {},{},start,**kwargs)
+        old=[{"strategy_forward_new":new}]
+        fresh,done,active=f.run(old,[negative],{}, {},{},start+DAY,**kwargs)
+        self.assertFalse(fresh)
+        self.assertFalse(done)
+        self.assertEqual(len(active),1)
+        expiry=start+(f.MAX_DAYS+f.GRACE_DAYS)*DAY
+        _,done,_=f.run(old,[negative],{}, {},{},expiry,**kwargs)
+        self.assertEqual(done[0]["status"],"INSUFFICIENT_FORWARD_EVIDENCE")
+        again,_,_=f.run(old+[{"strategy_forward_decisions":done}],[negative],{}, {},{},expiry+1,**kwargs)
+        self.assertEqual(again[0]["previous_epoch"],new[0]["id"])
+        terminal={**done[0],"status":"STRATEGY_FORWARD_NOT_REPLICATED"}
+        self.assertEqual(f.run(old+[{"strategy_forward_decisions":[terminal]}],[negative],{}, {},{},expiry+1,**kwargs),([],[],[]))
+
+    def test_window_reuse_preserves_population_and_stats(self):
+        start=10*DAY
+        rules=[a.rule("CRYPTO","UP",[("volume_high",v)]) for v in (True,False)]
+        offered=[{"rule_id":a.rule_id(r),"rule":r,"dataset":"planned","stats":{}} for r in rules]
+        x=row(20,"AAA",True,True,seen=start+1,kind="FIRST_SEEN")
+        obs={x["id"]:x};out={x["id"]:x["outcome"]}
+        kwargs=dict(evaluate=a.evaluate,rows_for_rule=a.rows_for_rule,
+                    validate=lambda *args,**kwargs: self.fail("no early validation"),n_trials=1)
+        new,done,active=f.run([],offered,{},obs,out,start,**kwargs)
+        self.assertEqual(len(new),2)
+        self.assertFalse(done)
+        self.assertEqual([z["eligible_population"] for z in active],[1,1])
+        for z,r in zip(active,rules):
+            self.assertEqual(z["stats"],a.evaluate([x],r))
