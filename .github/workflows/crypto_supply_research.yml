@@ -1,0 +1,86 @@
+name: Crypto ownership, supply and protocol shock research (NO ORDERS)
+on:
+  pull_request:
+    paths: ['research_v4/crypto_supply*.py', 'tests/test_crypto_supply.py', '.github/workflows/crypto_supply_research.yml']
+  push:
+    branches: [main, 'fix/**']
+    paths: ['research_v4/crypto_supply*.py', 'tests/test_crypto_supply.py', '.github/workflows/crypto_supply_research.yml']
+  workflow_dispatch:
+  schedule:
+    - cron: '39 */2 * * *'
+permissions:
+  contents: read
+concurrency:
+  group: ear-crypto-supply-research
+  cancel-in-progress: false
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.11'
+      - run: python -m unittest discover -s tests -p 'test_crypto_supply.py' -v
+  observe:
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    needs: test
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.11'
+      - name: Restore separate evidence branch
+        run: |
+          set -euo pipefail
+          B=research/crypto-supply-evidence
+          ROOT="$RUNNER_TEMP/crypto-supply-evidence"
+          set +e
+          git ls-remote --exit-code --heads origin "$B" >/dev/null
+          rc=$?
+          set -e
+          if [[ "$rc" == 0 ]]; then
+            git fetch -q --depth=1 origin "$B"
+            git worktree add --detach "$ROOT" FETCH_HEAD
+            test -s "$ROOT/research_archive/crypto_supply/state.json"
+          elif [[ "$rc" == 2 ]]; then
+            git worktree add --detach "$ROOT" HEAD
+          else
+            exit "$rc"
+          fi
+          echo "SUPPLY_ROOT=$ROOT" >> "$GITHUB_ENV"
+      - name: Observe public crypto sources and mature mark-only windows
+        env:
+          COINGECKO_DEMO_API_KEY: ${{ secrets.COINGECKO_DEMO_API_KEY }}
+        run: |
+          set -euo pipefail
+          python -m research_v4.crypto_supply --state "$SUPPLY_ROOT/research_archive/crypto_supply" --out out/crypto_supply
+          cat out/crypto_supply/report.json >> "$GITHUB_STEP_SUMMARY"
+      - name: Seal receipt and persist without force
+        run: |
+          set -euo pipefail
+          D="$SUPPLY_ROOT/research_archive/crypto_supply"
+          month=$(date -u +%Y-%m)
+          mkdir -p "$D/receipts/$month"
+          test ! -e "$D/receipts/$month/$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT.json"
+          cp "$D/receipt.json" "$D/receipts/$month/$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT.json"
+          git -C "$SUPPLY_ROOT" config user.name 'github-actions[bot]'
+          git -C "$SUPPLY_ROOT" config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git -C "$SUPPLY_ROOT" add research_archive/crypto_supply/
+          git -C "$SUPPLY_ROOT" commit -m 'research(crypto-supply): append observation [skip ci]'
+          git -C "$SUPPLY_ROOT" push origin HEAD:refs/heads/research/crypto-supply-evidence
+      - name: Upload diagnostics
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: crypto-supply-${{ github.run_id }}
+          path: out/crypto_supply/
+          retention-days: 30
+          if-no-files-found: warn
