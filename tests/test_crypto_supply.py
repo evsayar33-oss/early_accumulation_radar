@@ -61,6 +61,32 @@ class CryptoSupply(unittest.TestCase):
         self.assertEqual(row["features"]["coinpaprika_exchange_count"],1)
         self.assertEqual(row["event_provenance"],"COINPAPRIKA_EXACT_COIN_ID")
         self.assertEqual(health["COINPAPRIKA_ENRICHMENT"]["event_observations"],1)
+    def test_collect_resolves_dex_contract_only_after_discovery(self):
+        stamp=datetime.fromtimestamp(T,timezone.utc).isoformat();token="0x"+"4"*40
+        pair="0x"+"5"*40
+        def fake(url):
+            if url.endswith("/tickers"):
+                return [{"id":"btc-bitcoin","symbol":"BTC","name":"Bitcoin","last_updated":stamp,
+                         "total_supply":100,"circulating_supply":90,"quotes":{"USD":{"price":1,"volume_24h":1000,"market_cap":90}}}]
+            if "/contracts/eth-ethereum/" in url:return {"id":"exact-token"}
+            if url.endswith("/events"):return []
+            if url.endswith("/markets"):return []
+            if "/token-profiles/latest/v1" in url:return [{"chainId":"ethereum","tokenAddress":token}]
+            if "/latest/v1" in url:return []
+            if "/tokens/v1/ethereum/" in url:
+                return [{"chainId":"ethereum","baseToken":{"address":token,"symbol":"COPY","name":"Copy"},
+                         "pairAddress":pair,"priceUsd":"1","liquidity":{"usd":2000,"base":2000,"quote":2000},
+                         "fdv":10000,"marketCap":5000}]
+            if "/coins/markets?" in url or url.endswith("/protocols") or "stablecoinchains" in url:return []
+            if "/overview/fees?" in url:return {"protocols":[]}
+            if "/current/" in url:return {"coins":{}}
+            raise AssertionError("Unexpected request: "+url)
+        rows,health=collect({"cycle":1,"pending":{}},get=fake,clock=lambda:T)
+        self.assertIn("COINPAPRIKA_CONTRACT_ethereum_"+token,health)
+        self.assertEqual(health["COINPAPRIKA_CONTRACT_ethereum_"+token]["status"],"READY")
+        self.assertIn("COINPAPRIKA_EVENTS_exact-token",health)
+        self.assertEqual(health["COINPAPRIKA_MARKETS_exact-token"]["status"],"READY")
+        self.assertEqual(health["COINPAPRIKA_ENRICHMENT"]["new_contract_resolutions"],1)
     def test_missing_and_exact_clock(self):
         x=row("a",{"total_supply":200,"circulating_supply":50},T)
         old={"seen":T-7200,"features":{"total_supply":100}}
