@@ -226,6 +226,22 @@ jobs:
           export V18_ARCHIVE_CACHE="$CACHE"
           python -m research_v4.v18_archive --ledger "$V18_ROOT/research_archive/v18/ledger" --cache "$CACHE" --repo "$GITHUB_REPOSITORY" --reuse-verified-replay
           echo "V18_ARCHIVE_CACHE=$CACHE" >> "$GITHUB_ENV"
+      - name: Plan optional pinned research materialization cache
+        id: materialized_plan
+        continue-on-error: true
+        run: |
+          set -euo pipefail
+          echo "V18_MATERIALIZED_CACHE=$RUNNER_TEMP/v18-materialized" >> "$GITHUB_ENV"
+          KEY=$(python -m research_v4.v18_materialized --ledger "$V18_ROOT/research_archive/v18/ledger")
+          echo "key=$KEY" >> "$GITHUB_OUTPUT"
+      - name: Restore exact pinned research materialization
+        id: materialized_restore
+        if: steps.materialized_plan.outputs.key != ''
+        uses: actions/cache/restore@v4
+        continue-on-error: true
+        with:
+          path: ${{ runner.temp }}/v18-materialized/state.json.gz
+          key: ${{ steps.materialized_plan.outputs.key }}
       - name: Stage only independently verified immutable cache groups
         if: steps.archive_plan.outcome == 'success'
         continue-on-error: true
@@ -323,6 +339,20 @@ jobs:
           git -C "$ROOT" add research_archive/v18/
           git -C "$ROOT" commit -m 'research(v18): sealed observations and experiment memory [skip ci]'
           git -C "$ROOT" push origin HEAD:refs/heads/research/v18-adaptive-evidence
+      - name: Identify materialization cache only after evidence receipt publication
+        id: materialized_save
+        continue-on-error: true
+        run: |
+          set -euo pipefail
+          KEY=$(python -m research_v4.v18_materialized --ledger "$V18_ROOT/research_archive/v18/ledger" --cache "$RUNNER_TEMP/v18-materialized")
+          echo "key=$KEY" >> "$GITHUB_OUTPUT"
+      - name: Save bounded optional research materialization
+        if: steps.materialized_save.outputs.key != '' && (steps.materialized_restore.outputs.cache-hit != 'true' || steps.materialized_save.outputs.key != steps.materialized_plan.outputs.key)
+        uses: actions/cache/save@v4
+        continue-on-error: true
+        with:
+          path: ${{ runner.temp }}/v18-materialized/state.json.gz
+          key: ${{ steps.materialized_save.outputs.key }}
       - name: Notify only verified new forward research milestones
         if: github.event_name != 'pull_request'
         continue-on-error: true
