@@ -24,7 +24,8 @@ kanıt defterleri değişmez.
   en fazla 21 istek/tur; platform listesi normalde ayda bir yenilenir. Üst sınır
   teorik olarak 7.560 ek istek/aydır. CoinPaprika fiyat taraması da aynı ücretsiz 20.000
   istek/ay IP kotasını paylaşır. Ücretsiz katman kişisel kullanım içindir ve
-  kaynak atfı ister; ticari kullanım için ücretsiz lisans varsayılmaz.
+  `Powered by CoinPaprika` atfı ister; ticari kullanım için ücretsiz lisans
+  varsayılmaz.
 - DEXScreener latest profiles, boosts, ads, community takeovers ve exact
   token pools; yeni havuz, FDV farkı, aynı havuzun base/quote reserve ve USD
   likidite değişimi. Reklam/boost kanıtı talep veya manipülasyon kanıtı değildir.
