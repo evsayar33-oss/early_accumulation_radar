@@ -205,6 +205,7 @@ def run(state,rows,health,instant):
     report={"schema":VERSION,"cycle":state["cycle"],"observed_at":instant,"scope":"CRYPTO_ONLY_FUNDAMENTAL_AND_EXPLICIT_PROXY_RESEARCH",
         "sources":health,"observed_rows":len(rows),"observed_by_source":dict(Counter(r["source"] for r in rows.values())),
         "feature_coverage":dict(Counter(k for f in values.values() for k in f)),
+        "raw_feature_coverage":dict(Counter(k for r in rows.values() for k in r["features"])),
         "quote_corroboration":dict(Counter(r.get("corroboration","UNAVAILABLE") for r in rows.values())),
         "new_registrations":len(regs),"registered_total":state["registered"],"pending":len(state["pending"]),
         "new_outcomes":len(outcomes),"settled_total":state["settled"],"censored_total":state["censored"],
