@@ -198,8 +198,8 @@ def collect_crypto(previous, pending, *, asof, cursor, limit=MAX_SYMBOLS, get=pu
             preferred[s].remove(requested);preferred[s].insert(0,requested)
     # Keep follow-through workload bounded and never switch an observation's venue.
     # Prioritize oldest unresolved outcome, max 2*limit independent requests.
-    req = sorted({(r["symbol"],r["venue"]) for r in pending if r["market"]=="CRYPTO" and asof-r["seen"]>=4*3600000},
-                 key=lambda pair:min(r["seen"] for r in pending if (r["symbol"],r["venue"])==pair))[:2*limit]
+    from research_v4.v18_reuse import oldest_pending_pairs
+    req = oldest_pending_pairs(pending, asof, limit)
     def one(pair):
         sym, venue = pair
         try:
