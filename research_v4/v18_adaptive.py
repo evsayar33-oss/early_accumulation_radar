@@ -26,6 +26,7 @@ from research_v4 import v18_strategy_forward as strategy_forward
 from research_v4 import v18_negative_memory as negative_memory
 from research_v4.v18_reuse import RestoredPrior
 from research_v4.v18_replay_summary import ReplaySummary
+from research_v4.v18_projected_history import ProjectedHistory, ProjectionBudgetExceeded
 from research_v4.multimarket_exploratory import COST
 
 VERSION = "EAR.adaptive.v18.1"
@@ -410,7 +411,7 @@ def append_batch(path, prior, batch):
             if len(line)>MAX_SHARD_BYTES:raise ValueError("V18_SHARD_HEADER_CAPACITY")
             records.append((record,line));prev=record["sha256"]
     files=sorted(root.glob("ledger-*.jsonl"));sizes={f:f.stat().st_size for f in files}
-    prefix=getattr(prior,"_sealed_prefix",None) if isinstance(prior,v18_history.SpillHistory) else None
+    prefix=getattr(prior,"_sealed_prefix",None) if isinstance(prior,(v18_history.SpillHistory,ProjectedHistory)) else None
     if prefix is not None:
         if files:raise ValueError("V18_VERIFIED_PREFIX_CHANGED")
         v18_replay.check_prefix(prefix,root,v18_archive.manifest(root),prior[-1],len(prior))
@@ -488,6 +489,42 @@ def materialize_research(history):
           "shared_materialization_passes":1,"attempts":summary.attempts,
           "forward_registrations":len(summary.forward[0])},sort_keys=True),flush=True)
     return state,summary
+
+
+@contextmanager
+def verified_projected_prior(path):
+    """Materialize directly from the fully verified ledger, without a batch spool."""
+    prior=ProjectedHistory()
+    receipt=[]
+    try:
+        materialized=RestoredPrior(prior,lambda _:materialize_research(
+            prior.capture(iter_state(path,_sealed_receipt=receipt))))
+    except ProjectionBudgetExceeded:
+        # A catalogue budget miss is not evidence failure. Preserve the existing
+        # disk-spill fallback; all other validation errors propagate unchanged.
+        print("V18_PROJECTED_HISTORY_FALLBACK",flush=True)
+        with verified_prior_history(path) as old:
+            yield old,RestoredPrior(old,materialize_research)
+        return
+    prior._sealed_prefix=receipt[0] if receipt else None
+    print("V18_PROJECTED_HISTORY",json.dumps({"batches":len(prior),
+          "catalogue_versions":len(prior.catalogues),"catalogue_bytes":prior.catalogue_bytes,
+          "batch_spool_bytes":0},sort_keys=True),flush=True)
+    yield prior,materialized
+
+
+def retained_catalogues(prior,keep):
+    last_catalog=prior[-1].get("catalog",{}) if prior else {}
+    retained={m:dict(last_catalog.get(m,{})) for m in MARKETS}
+    for m in MARKETS:
+        missing={k for k in keep if k.startswith(("e_","n_")) and k not in retained[m]}
+        history=prior.catalogue_history() if isinstance(prior,ProjectedHistory) else reversed(prior)
+        for b in history:
+            if not missing:break
+            available=b.get("catalog",{}).get(m,{})
+            for key in tuple(missing.intersection(available)):
+                retained[m][key]=available[key];missing.remove(key)
+    return retained
 
 
 def predicate(features,rule):
@@ -1036,11 +1073,10 @@ def main():
     p.add_argument("--skip-crypto",action="store_true");a=p.parse_args()
     if not 1<=a.symbols<=source.MAX_SYMBOLS:raise ValueError("SYMBOL_BUDGET")
     path=Path(a.state)
-    with verified_prior_history(path) as prior:
-        _run_main(a,path,prior)
+    with verified_projected_prior(path) as (prior,materialized):
+        _run_main(a,path,prior,materialized)
 
-def _run_main(a,path,prior):
-    materialized=RestoredPrior(prior,materialize_research)
+def _run_main(a,path,prior,materialized):
     obs,settlements,_,locks,decisions,shadows,cursor=materialized.state[0]
     summary=materialized.state[1]
     t=source.now_ms()
@@ -1087,21 +1123,13 @@ def _run_main(a,path,prior):
     meta["external_code"]={"eaverse":os.environ.get("V18_EAVERSE_PIN","LOCAL_TEST"),
                            "quant_superlab":os.environ.get("V18_SUPERLAB_PIN","LOCAL_TEST")}
     generation=seen//(7*DAY)
-    last_catalog=prior[-1].get("catalog",{}) if prior else {}
     keep={k for x in locks.values() if x["id"] not in decisions for k,_ in x["rule"]["terms"]}
     keep.update(k for x in shadows.values() if seen<x["start"]+(90+GRACE_DAYS)*DAY for k,_ in x["rule"]["terms"])
     keep.update(strategy_forward.active_keys((),restored=summary.forward))
     keep.update(strategy_coverage.planned_keys((),states=summary.coverage))
     # Restore the exact historical feature definition of an active rule, even
     # when a weekly proposal had previously left the rotating live catalogue.
-    retained={m:dict(last_catalog.get(m,{})) for m in MARKETS}
-    for m in MARKETS:
-        missing={k for k in keep if k.startswith(("e_","n_")) and k not in retained[m]}
-        for b in reversed(prior):
-            if not missing:break
-            available=b.get("catalog",{}).get(m,{})
-            for key in tuple(missing.intersection(available)):
-                retained[m][key]=available[key];missing.remove(key)
+    retained=retained_catalogues(prior,keep)
     specs={m:catalog(m,generation,retained[m],keep) for m in MARKETS}
     del obs,settlements,_,locks,decisions,shadows,pending
     crypto_supply_state={}
