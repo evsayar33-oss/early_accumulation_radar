@@ -6,6 +6,7 @@ from urllib.error import HTTPError
 from datetime import datetime, timezone
 from collections import defaultdict
 from concurrent.futures import ThreadPoolExecutor
+from .crypto_supply_events import event_values, market_values
 
 DEX="https://api.dexscreener.com"
 CG="https://api.coingecko.com/api/v3"
@@ -13,6 +14,7 @@ LLAMA="https://api.llama.fi"
 PAPRIKA="https://api.coinpaprika.com/v1"
 EVM={"ethereum":1,"bsc":56,"polygon":137,"arbitrum":42161,"base":8453,"optimism":10,"avalanche":43114}
 EXPLORERS={"ethereum":"https://eth.blockscout.com","base":"https://base.blockscout.com","optimism":"https://optimism.blockscout.com","arbitrum":"https://arbitrum.blockscout.com"}
+CP_PLATFORM={"ethereum":"eth-ethereum","bsc":"bnb-binance-smart-chain","polygon":"matic-polygon","arbitrum":"arb-arbitrum","base":"base-base","optimism":"op-optimism","avalanche":"avax-avalanche","solana":"sol-solana"}
 STABLE={"USDT","USDC","DAI","USDE","USDS","TUSD","FDUSD","PYUSD","USDP","BUSD","USD1","USDD","FRAX","GUSD","LUSD","USDB"}
 MAX_BYTES=16_000_000
 
@@ -75,6 +77,14 @@ def market_rows(rows,source,seen):
         out[key]={"id":key,"source":source,"asset":ident,"symbol":r.get("symbol",""),"price":px,
                   "seen":seen,"provider_time":ts,"liquidity":vol,"features":f,"identity":"PROVIDER_CRYPTO_ASSET_NOT_BENEFICIAL_OWNER"}
     return out
+
+def coinpaprika_contract_id(obj):
+    """Coin ID returned by exact platform+contract lookup; never symbol-match."""
+    if not isinstance(obj,dict):raise ValueError("COINPAPRIKA_CONTRACT_SCHEMA")
+    ident=obj.get("id")
+    if not isinstance(ident,str) or not re.fullmatch(r"[A-Za-z0-9._-]{1,120}",ident):
+        raise ValueError("COINPAPRIKA_CONTRACT_UNRESOLVED")
+    return ident
 
 def dex_discover(rows):
     out=set()
@@ -224,6 +234,78 @@ def collect(state, get=get_json, clock=now):
     # CoinPaprika free plan may omit circulating supply; absence stays missing.
     pap=request("COINPAPRIKA",PAPRIKA+"/tickers",lambda x:market_rows(x,"COINPAPRIKA",clock()))
     if pap:out.update(pap)
+    # A small rotating budget enriches CoinPaprika IDs with dated events and
+    # venue structure. DEX contracts are linked only through its exact
+    # platform+contract endpoint; ticker/symbol joins are forbidden.
+    cp_rows=[r for r in out.values() if r["source"]=="COINPAPRIKA"]
+    cp_last=state.setdefault("coinpaprika_enriched_last",{})
+    pending_assets={p.get("asset") for p in state.get("pending",{}).values()}
+    cp_rows.sort(key=lambda r:(r["asset"] not in pending_assets,cp_last.get("CP:"+r["asset"],0),r["asset"]))
+    targets={}
+    for row in cp_rows[:4]:targets.setdefault(row["asset"],[]).append(row)
+    resolutions=state.setdefault("coinpaprika_contract_resolutions",{})
+    dex_rows=[r for r in out.values() if r["source"]=="DEXSCREENER" and r.get("chain") in CP_PLATFORM]
+    dex_rows.sort(key=lambda r:(r["asset"] not in pending_assets,cp_last.get("DEX:"+r["asset"],0),r["asset"]))
+    resolver_jobs=[]
+    for row in dex_rows:
+        item=resolutions.get(row["asset"])
+        if item and clock()-item.get("checked_at",0)<=(90 if item.get("coin_id") else 7)*86400:
+            if item.get("coin_id"):
+                targets.setdefault(item["coin_id"],[]).append(row)
+            continue
+        if len(resolver_jobs)>=4:continue
+        key=row["asset"]
+        platform=CP_PLATFORM[row["chain"]]
+        url=PAPRIKA+"/contracts/"+platform+"/"+row["contract"]
+        resolver_jobs.append((key,row,url))
+    def resolve(job):
+        key,row,url=job
+        ident=request("COINPAPRIKA_CONTRACT_"+key.replace(":","_"),url,coinpaprika_contract_id)
+        resolutions[key]={"coin_id":ident,"checked_at":clock()} if ident else {"coin_id":None,"checked_at":clock()}
+        if ident:targets.setdefault(ident,[]).append(row)
+    with ThreadPoolExecutor(max_workers=4) as pool:list(pool.map(resolve,resolver_jobs))
+    # Keep two reserved breadth lanes: four provider coins and four exact
+    # contract-linked DEX assets. De-duplicate canonical IDs after discovery.
+    cp_ids={r["asset"] for r in cp_rows[:4]}
+    dex_ids=[]
+    for row in dex_rows:
+        item=resolutions.get(row["asset"])
+        if item and item.get("coin_id") and item["coin_id"] not in cp_ids and item["coin_id"] not in dex_ids:
+            dex_ids.append(item["coin_id"])
+        if len(dex_ids)>=4:break
+    target_ids=list(dict.fromkeys(list(cp_ids)+dex_ids))[:8]
+    # Include any CoinPaprika market row with the exact canonical ID.
+    cp_by_id={r["asset"]:r for r in cp_rows}
+    for ident in target_ids:
+        if ident in cp_by_id:targets.setdefault(ident,[]).append(cp_by_id[ident])
+    enrichers=[]
+    for coin_id in target_ids:
+        rows_for_id=targets.get(coin_id,[])
+        def enrich(rs=rows_for_id,cid=coin_id):
+            ev=request("COINPAPRIKA_EVENTS_"+cid,PAPRIKA+"/coins/"+cid+"/events",
+                       lambda x:event_values(x,clock()))
+            mk=request("COINPAPRIKA_MARKETS_"+cid,PAPRIKA+"/coins/"+cid+"/markets",
+                       lambda x:market_values(x,clock()))
+            for r in rs:
+                if ev:
+                    features,evidence=ev;r["features"].update(features);r["event_evidence"]=evidence
+                    r["event_provenance"]="COINPAPRIKA_EXACT_COIN_ID"
+                if mk:r["features"].update(mk);r["market_provenance"]="COINPAPRIKA_EXACT_COIN_ID"
+                if ev or mk:cp_last[("CP:" if r["source"]=="COINPAPRIKA" else "DEX:")+r["asset"]]=clock()
+            return bool(ev),bool(mk)
+        enrichers.append(enrich)
+    # Public API calls are light but kept under a fixed worker cap.
+    with ThreadPoolExecutor(max_workers=4) as pool:
+        list(pool.map(lambda fn:fn(),enrichers))
+    for cid,t in list(cp_last.items()):
+        if clock()-t>90*86400:del cp_last[cid]
+    for key,item in list(resolutions.items()):
+        if clock()-item.get("checked_at",0)>(90 if item.get("coin_id") else 7)*86400:del resolutions[key]
+    health["COINPAPRIKA_ENRICHMENT"]={"status":"READY" if cp_rows else "NO_COINPAPRIKA_ROWS",
+        "selected_assets":len(target_ids),"new_contract_resolutions":sum(bool(resolutions.get(k,{}).get("coin_id")) for k,_,_ in resolver_jobs),
+        "event_observations":sum(health.get("COINPAPRIKA_EVENTS_"+ident,{}).get("status")=="READY" for ident in target_ids),
+        "market_observations":sum(health.get("COINPAPRIKA_MARKETS_"+ident,{}).get("status")=="READY" for ident in target_ids),
+        "budget_calls_max":20,"coverage":"ROTATING_PROVIDER_IDS_AND_EXACT_CONTRACT_LINKS"}
     # Rotate pages instead of focusing only on the largest market caps. Page 1
     # always sampled to preserve benchmark and broad reference.
     for page in sorted({1,2+cycle%7}):
