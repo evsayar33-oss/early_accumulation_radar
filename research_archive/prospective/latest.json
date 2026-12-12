@@ -1,7 +1,7 @@
 {
-  "all_settlements": 54,
-  "all_signals": 83,
-  "asof_utc": "2026-12-11T20:11:45.905500+00:00",
+  "all_settlements": 61,
+  "all_signals": 84,
+  "asof_utc": "2026-12-12T19:00:46.526690+00:00",
   "by_family": [
     {
       "family": "baseline/pullback_rebound",
@@ -11,6 +11,15 @@
       "methodology_sha256": "3445f7e4f81e35df008258ef75d0b2dc1a2a847dd7166d415dbe3e8c3f5e0cbc",
       "n": 4,
       "symbols": 4
+    },
+    {
+      "family": "v2/high_volume_trend",
+      "market": "BIST",
+      "mean_excess_pct": -14.29487,
+      "mean_net_pct": -16.41753,
+      "methodology_sha256": "3445f7e4f81e35df008258ef75d0b2dc1a2a847dd7166d415dbe3e8c3f5e0cbc",
+      "n": 1,
+      "symbols": 1
     },
     {
       "family": "v3/downside_exhaustion",
@@ -24,8 +33,17 @@
     {
       "family": "v3/relative_strength_rotation",
       "market": "BIST",
-      "mean_excess_pct": -5.14527,
-      "mean_net_pct": -12.3537,
+      "mean_excess_pct": -9.72007,
+      "mean_net_pct": -14.38561,
+      "methodology_sha256": "3445f7e4f81e35df008258ef75d0b2dc1a2a847dd7166d415dbe3e8c3f5e0cbc",
+      "n": 2,
+      "symbols": 2
+    },
+    {
+      "family": "v3/volume_dryup_reclaim",
+      "market": "BIST",
+      "mean_excess_pct": -14.29487,
+      "mean_net_pct": -16.41753,
       "methodology_sha256": "3445f7e4f81e35df008258ef75d0b2dc1a2a847dd7166d415dbe3e8c3f5e0cbc",
       "n": 1,
       "symbols": 1
@@ -114,27 +132,27 @@
     {
       "family": "v3/relative_strength_rotation",
       "market": "US",
-      "mean_excess_pct": -0.77996,
-      "mean_net_pct": -9.47105,
+      "mean_excess_pct": -0.13979,
+      "mean_net_pct": -8.81539,
       "methodology_sha256": "3445f7e4f81e35df008258ef75d0b2dc1a2a847dd7166d415dbe3e8c3f5e0cbc",
-      "n": 4,
-      "symbols": 3
+      "n": 6,
+      "symbols": 4
     },
     {
       "family": "v4/overnight_gap_fade",
       "market": "US",
-      "mean_excess_pct": -6.20308,
-      "mean_net_pct": -10.73067,
+      "mean_excess_pct": -3.74236,
+      "mean_net_pct": -9.11755,
       "methodology_sha256": "3445f7e4f81e35df008258ef75d0b2dc1a2a847dd7166d415dbe3e8c3f5e0cbc",
-      "n": 8,
-      "symbols": 8
+      "n": 10,
+      "symbols": 10
     }
   ],
-  "current_source_csv_sha256": "c8d990dc854e111afb6f9161ffd4e830168bfe389df739d2099f3e199e6cacae",
+  "current_source_csv_sha256": "36294f90efa57cb5ee97bb25ef983403e38dfdc6346fbfdd7d157b4ae00e315a",
   "historical_pit_verified": false,
   "methodology_sha256": "3445f7e4f81e35df008258ef75d0b2dc1a2a847dd7166d415dbe3e8c3f5e0cbc",
-  "new_settlements": 6,
-  "new_signals": 2,
+  "new_settlements": 7,
+  "new_signals": 1,
   "notes": "First-observed signals only; entry strictly AFTER observation UTC date. Survivorship and data-provider revisions unresolved.",
   "paper_approved": false,
   "profitable_strategy_confirmed": false,
@@ -143,6 +161,6 @@
   "schema": "EAR.prospective_research_ledger.v1",
   "trade_authorized": false,
   "unsettled_reasons": {
-    "AWAITING_FUTURE_CLOSED_BARS": 29
+    "AWAITING_FUTURE_CLOSED_BARS": 23
   }
 }
