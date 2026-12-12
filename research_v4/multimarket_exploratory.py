@@ -7,6 +7,7 @@ from collections import defaultdict
 from datetime import date
 from pathlib import Path
 from statistics import mean,median
+from research_v4.cost_review import classify as cost_review
 
 COST={"BIST":2.0,"US":1.0,"CRYPTO":0.6}
 STABLE={"FDUSDUSDT","TUSDUSDT","USDCUSDT","USDEUSDT","USDDUSDT",
@@ -128,14 +129,8 @@ def study(series):
             hold=[x for x in subset if x["signal"]>=b]
             groups=(train,valid,hold)
             sufficient=all(len(g)>=minimum for g,minimum in zip(groups,COUNTS))
-            positive=sufficient and all(mean(x["net"] for x in g)>0 for g in groups)
-            robust=positive and all(mean(x["double_cost"] for x in g)>0 and
-                                    mean(x["delayed"] for x in g)>0 for g in groups)
-            status=("EXPLORATORY_POSITIVE_NOT_VERIFIED" if robust else
-                    "SOME_POSITIVE_NOT_ROBUST" if positive else
-                    "INSUFFICIENT_EVENTS" if not sufficient else
-                    "FAILED_POSITIVE_ALL_PERIODS")
-            report["results"].append({"market":market,"family":family,"status":status,
+            status,stress=cost_review(groups,adequate=sufficient)
+            report["results"].append({"market":market,"family":family,"status":status,"stress_2x_status":stress,
                 "train":summary(train),"validation":summary(valid),
                 "previously_exposed_holdout":summary(hold),
                 "train_end":a,"holdout_start":b,"pit_approved":False})
@@ -155,7 +150,7 @@ def main():
     for r in report["results"]:
         if "family" not in r:continue
         fmt=lambda k:str(r[k]["n"])+"/"+str(r[k]["avg_net"])
-        lines.append("| "+r["market"]+" | "+r["family"]+" | "+fmt("train")+" | "+fmt("validation")+" | "+fmt("previously_exposed_holdout")+" | "+r["status"]+" |")
+        lines.append("| "+r["market"]+" | "+r["family"]+" | "+fmt("train")+" | "+fmt("validation")+" | "+fmt("previously_exposed_holdout")+" | "+r["status"]+" / "+r.get("stress_2x_status","INSUFFICIENT_EVIDENCE")+" |")
     (out/"report.md").write_text("\n".join(lines)+"\n",encoding="utf8")
     print("MULTIMARKET_EXPLORATORY",len(report["results"]),"market-family diagnostics; no PAPER approval")
 
