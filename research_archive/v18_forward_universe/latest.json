@@ -1,5 +1,5 @@
 {
-  "asof_ms": 1796985569073,
+  "asof_ms": 1797047230444,
   "asset_classes": {
     "COMMODITY": 24,
     "CRYPTO": 732,
@@ -7,42 +7,42 @@
     "FX": 4,
     "INDEX": 16,
     "RWA_UNSPECIFIED": 461,
-    "SPOT_TOKEN_UNCLASSIFIED": 2003,
+    "SPOT_TOKEN_UNCLASSIFIED": 2004,
     "STANDARD_PERP": 520,
     "STOCK": 716,
-    "UNCLASSIFIED": 932
+    "UNCLASSIFIED": 873
   },
   "coverage_totals": {
     "binance": {
       "observed_runs": 0,
-      "unavailable_runs": 32
+      "unavailable_runs": 33
     },
     "bingx": {
-      "observed_runs": 32,
+      "observed_runs": 33,
       "unavailable_runs": 0
     },
     "bitget": {
-      "observed_runs": 32,
+      "observed_runs": 33,
       "unavailable_runs": 0
     },
     "bitget_spot": {
-      "observed_runs": 21,
+      "observed_runs": 22,
       "unavailable_runs": 0
     },
     "bybit": {
       "observed_runs": 0,
-      "unavailable_runs": 32
+      "unavailable_runs": 33
     },
     "gate": {
-      "observed_runs": 32,
+      "observed_runs": 33,
       "unavailable_runs": 0
     },
     "gate_spot": {
-      "observed_runs": 21,
+      "observed_runs": 22,
       "unavailable_runs": 0
     },
     "okx": {
-      "observed_runs": 32,
+      "observed_runs": 33,
       "unavailable_runs": 0
     }
   },
@@ -50,85 +50,85 @@
     "bingx|UNCLASSIFIED": {
       "features": {},
       "outcomes": {
-        "CENSORED_NO_TIMELY_SAME_CONTRACT_QUOTE": 29475
+        "CENSORED_NO_TIMELY_SAME_CONTRACT_QUOTE": 30407
       }
     },
     "bitget_spot|CRYPTO_SPOT": {
       "features": {},
       "outcomes": {
-        "CENSORED_NO_TIMELY_SAME_CONTRACT_QUOTE": 10247
+        "CENSORED_NO_TIMELY_SAME_CONTRACT_QUOTE": 10757
       }
     },
     "bitget|CRYPTO": {
       "features": {},
       "outcomes": {
-        "CENSORED_NO_TIMELY_SAME_CONTRACT_QUOTE": 13919
+        "CENSORED_NO_TIMELY_SAME_CONTRACT_QUOTE": 14368
       }
     },
     "bitget|RWA_UNSPECIFIED": {
       "features": {},
       "outcomes": {
-        "CENSORED_NO_TIMELY_SAME_CONTRACT_QUOTE": 13803
+        "CENSORED_NO_TIMELY_SAME_CONTRACT_QUOTE": 14264
       }
     },
     "gate_spot|SPOT_TOKEN_UNCLASSIFIED": {
       "features": {},
       "outcomes": {
-        "CENSORED_NO_TIMELY_SAME_CONTRACT_QUOTE": 40454
+        "CENSORED_NO_TIMELY_SAME_CONTRACT_QUOTE": 42457
       }
     },
     "gate|COMMODITY": {
       "features": {},
       "outcomes": {
-        "CENSORED_NO_TIMELY_SAME_CONTRACT_QUOTE": 465
+        "CENSORED_NO_TIMELY_SAME_CONTRACT_QUOTE": 480
       }
     },
     "gate|FX": {
       "features": {},
       "outcomes": {
-        "CENSORED_NO_TIMELY_SAME_CONTRACT_QUOTE": 124
+        "CENSORED_NO_TIMELY_SAME_CONTRACT_QUOTE": 128
       }
     },
     "gate|INDEX": {
       "features": {},
       "outcomes": {
-        "CENSORED_NO_TIMELY_SAME_CONTRACT_QUOTE": 496
+        "CENSORED_NO_TIMELY_SAME_CONTRACT_QUOTE": 512
       }
     },
     "gate|STANDARD_PERP": {
       "features": {},
       "outcomes": {
-        "CENSORED_NO_TIMELY_SAME_CONTRACT_QUOTE": 16398
+        "CENSORED_NO_TIMELY_SAME_CONTRACT_QUOTE": 16918
       }
     },
     "gate|STOCK": {
       "features": {},
       "outcomes": {
-        "CENSORED_NO_TIMELY_SAME_CONTRACT_QUOTE": 14217
+        "CENSORED_NO_TIMELY_SAME_CONTRACT_QUOTE": 14683
       }
     },
     "okx|COMMODITY": {
       "features": {},
       "outcomes": {
-        "CENSORED_NO_TIMELY_SAME_CONTRACT_QUOTE": 279
+        "CENSORED_NO_TIMELY_SAME_CONTRACT_QUOTE": 288
       }
     },
     "okx|CRYPTO": {
       "features": {},
       "outcomes": {
-        "CENSORED_NO_TIMELY_SAME_CONTRACT_QUOTE": 8759
+        "CENSORED_NO_TIMELY_SAME_CONTRACT_QUOTE": 9042
       }
     },
     "okx|STOCK": {
       "features": {},
       "outcomes": {
-        "CENSORED_NO_TIMELY_SAME_CONTRACT_QUOTE": 7566
+        "CENSORED_NO_TIMELY_SAME_CONTRACT_QUOTE": 7816
       }
     }
   },
   "deep_research_priority": [],
-  "distinct_native_venue_symbols": 5918,
-  "distinct_normalized_symbol_strings_not_unique_assets": 2880,
+  "distinct_native_venue_symbols": 5860,
+  "distinct_normalized_symbol_strings_not_unique_assets": 2825,
   "event_thresholds_pct": {
     "BOND": 1.0,
     "COMMODITY": 2.0,
@@ -142,19 +142,19 @@
     "STOCK": 3.0
   },
   "history_required": false,
-  "low_liquidity_contracts": 3477,
-  "new_forward_anchors": 5918,
-  "observed_contracts": 5918,
-  "observed_spot_tokens": 2513,
+  "low_liquidity_contracts": 3481,
+  "new_forward_anchors": 5860,
+  "observed_contracts": 5860,
+  "observed_spot_tokens": 2514,
   "official_gate": "NOT_RUN",
   "paper_approved": false,
-  "pending": 5918,
-  "previous_state_sha256": "ce0a924a2756c822b6c78f44a1f8c07d4384b4003e2df0afe4eb213aad7c6fa9",
+  "pending": 5860,
+  "previous_state_sha256": "a5cab138f53fa4c42b631626f94a5b29d6b46dbc145462e0d5dd37ea17ee0114",
   "schema": "EAR.v18.forward_universe.v1",
-  "sequence": 32,
-  "settled_this_run": 6278,
+  "sequence": 33,
+  "settled_this_run": 5918,
   "settlement_statuses": {
-    "CENSORED_NO_TIMELY_SAME_CONTRACT_QUOTE": 6278
+    "CENSORED_NO_TIMELY_SAME_CONTRACT_QUOTE": 5918
   },
   "sources": {
     "binance": {
@@ -162,8 +162,8 @@
       "status": "SOURCE_UNAVAILABLE"
     },
     "bingx": {
-      "active_or_ticker_eligible": 932,
-      "observed": 932,
+      "active_or_ticker_eligible": 873,
+      "observed": 873,
       "status": "OBSERVED"
     },
     "bitget": {
@@ -186,8 +186,8 @@
       "status": "OBSERVED"
     },
     "gate_spot": {
-      "active_or_ticker_eligible": 2009,
-      "observed": 2003,
+      "active_or_ticker_eligible": 2010,
+      "observed": 2004,
       "status": "OBSERVED"
     },
     "okx": {
@@ -196,11 +196,11 @@
       "status": "OBSERVED"
     }
   },
-  "state_sha256": "a5cab138f53fa4c42b631626f94a5b29d6b46dbc145462e0d5dd37ea17ee0114",
+  "state_sha256": "2317ec162de161d0896a4cd2f21ac4de502744fb9ea5762e571397a05bcd33c2",
   "study": "SAME_CONTRACT_4H_ENDPOINT_MARK_NOT_OHLC_OR_FILL",
   "timestamp_bases": {
-    "EXCHANGE_AND_RECEIPT": 2894,
-    "RECEIPT_ONLY": 3024
+    "EXCHANGE_AND_RECEIPT": 2835,
+    "RECEIPT_ONLY": 3025
   },
   "trade_authorized": false
 }
