@@ -92,6 +92,9 @@ jobs:
             --state "$V13_STATE_ROOT" \
             --out out/v13_alpha
           cat out/v13_alpha/report.md >> "$GITHUB_STEP_SUMMARY"
+      - name: Register separate 1x-only research shadow (no orders)
+        continue-on-error: true
+        run: python -m research_v4.v13_baseline_shadow --mode equity --source "$V13_SOURCE_ROOT" --state "$V13_STATE_ROOT" --out "$V13_STATE_ROOT/baseline_1x/latest.json"
       - uses: actions/upload-artifact@v6
         if: always()
         with:
