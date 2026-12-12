@@ -802,7 +802,7 @@ def run(state,panels,settle,asof,metadata,macro,specs_by_market,cursor=None,allo
     if verified_prior is None:
         if _restored_prior is not None:raise ValueError('V18_RESTORED_PRIOR_MISMATCH')
         with verified_prior_history(path) as history:
-            return run(state,panels,settle,asof,metadata,macro,specs_by_market,cursor,allow_forward,legacy,verified_prior=history)
+            return run(state,panels,settle,asof,metadata,macro,specs_by_market,cursor,allow_forward,legacy,verified_prior=history,crypto_supply_state=crypto_supply_state)
     old=verified_prior
     restored,summary=(_restored_prior.take(old) if _restored_prior is not None else materialize_research(old))
     raw_obs,raw_outcomes,raw_attempts,raw_locks,raw_decisions,raw_shadows,prior_cursor=restored
@@ -879,7 +879,8 @@ def run(state,panels,settle,asof,metadata,macro,specs_by_market,cursor=None,allo
                             if k.startswith("crypto_supply_")}
     supply_plans={plan["rule_id"]:plan for plan in v18_crypto_supply_synthesis.plans(
         specs_by_market["CRYPTO"],active_supply_features,source.COHORT,
-        make_rule=rule,rule_id=rule_id,cycle=asof//v18_crypto_supply_synthesis.MAX_AGE_MS)}
+        make_rule=rule,rule_id=rule_id,cycle=asof//v18_crypto_supply_synthesis.MAX_AGE_MS,
+        selected=supply_coverage["selected_conditions"])}
     flow_plans.update(supply_plans)
     for plan in flow_plans.values():
         plan["additional_trials"]=len(flow_plans)

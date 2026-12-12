@@ -22,7 +22,8 @@ from research_v4.v18_projected_history import ProjectedHistory
 from research_v4.v18_replay_summary import ReplaySummary
 from radar.ledger import digest
 
-SCHEMA='EAR.v18.materialized.v1'
+SCHEMA='EAR.v18.materialized.v2'
+MAX_LINE_BYTES=64*MIB
 RECEIPT='materialized_receipt.json'
 FILE='state.json.gz'
 MAX_COMPRESSED=256*MIB
@@ -100,6 +101,83 @@ def decode(obj, r, cohort):
     return p,(tuple(state),summary)
 
 
+
+def line_bytes(value):
+    return json.dumps(value,ensure_ascii=False,separators=(',',':'),allow_nan=False).encode()+b'\n'
+
+def packed_records(obj):
+    """Stream ordered rows and replace repeated feature names with exact IDs.
+
+    Preserve every key/value and original insertion order, including unknown
+    and non-boolean values. This is derived cache data, never archive evidence.
+    """
+    state=obj['state']
+    keys=sorted({k for row in state[0].values() if isinstance(row,dict)
+                 and isinstance(row.get('features'),dict) for k in row['features']})
+    ranks={k:i for i,k in enumerate(keys)}
+    yield ['header',keys,state[6]]
+    counts=[]
+    for i,mapping in enumerate(state[:6]):
+        counts.append(len(mapping))
+        for key,row in mapping.items():
+            packed=i==0 and isinstance(row,dict) and isinstance(row.get('features'),dict)
+            if packed:
+                row=dict(row)
+                row['features']=[item for k,v in row['features'].items() for item in (ranks[k],v)]
+            yield ['row',i,key,row,packed]
+    yield ['summary',obj['summary']]
+    yield ['history',obj['history']]
+    yield ['end',counts]
+
+def read_packed(src,total):
+    remaining=total
+    def read():
+        nonlocal remaining
+        if remaining<=0:raise ValueError('materialized truncated')
+        raw=src.readline(min(remaining,MAX_LINE_BYTES)+1)
+        if not raw or len(raw)>remaining or len(raw)>MAX_LINE_BYTES or not raw.endswith(b'\n'):
+            raise ValueError('materialized line bound')
+        remaining-=len(raw)
+        return json.loads(raw)
+    header=read()
+    if not isinstance(header,list) or len(header)!=3 or header[0]!='header':
+        raise ValueError('materialized header')
+    keys,cursor=header[1:]
+    if (not isinstance(keys,list) or not all(isinstance(k,str) for k in keys)
+        or keys!=sorted(set(keys)) or type(cursor) is not int):
+        raise ValueError('materialized feature dictionary')
+    state=[{} for _ in range(6)];last=-1;count=0
+    while True:
+        record=read()
+        if not isinstance(record,list) or not record:raise ValueError('materialized record')
+        if record[0]=='summary':
+            if len(record)!=2:raise ValueError('materialized summary')
+            summary=record[1];break
+        if len(record)!=5 or record[0]!='row':
+            raise ValueError('materialized row')
+        _,i,key,row,packed=record
+        if type(i) is not int or not last<=i<6 or not isinstance(key,str) or key in state[i] or type(packed) is not bool:
+            raise ValueError('materialized row identity')
+        last=i
+        if packed:
+            if i!=0 or not isinstance(row,dict) or not isinstance(row.get('features'),list) or len(row['features'])%2:
+                raise ValueError('materialized feature row')
+            vals=row['features'];features={}
+            for pos in range(0,len(vals),2):
+                k=vals[pos]
+                if type(k) is not int or not 0<=k<len(keys) or keys[k] in features:
+                    raise ValueError('materialized feature identity')
+                features[keys[k]]=vals[pos+1]
+            row['features']=features
+        state[i][key]=row;count+=1
+        if count%256==0 and available_memory()<512*MIB:
+            raise ValueError('materialized decode headroom')
+    history=read();end=read()
+    if (not isinstance(history,list) or len(history)!=2 or history[0]!='history'
+        or end!=['end',[len(x) for x in state]] or remaining!=0 or src.read(1)):
+        raise ValueError('materialized footer')
+    return {'state':state+[cursor],'summary':summary,'history':history[1]}
+
 def physical_tail(file):
     last=None
     with file.open(encoding='utf8') as src:
@@ -120,9 +198,8 @@ def load(root,directory,cohort):
         if path.stat().st_size!=r['bytes'] or archive.sha(path)!=r['sha256'] or r['raw_bytes']>raw_budget(directory):
             return None
         with gzip.open(path,'rb') as src:
-            raw=src.read(r['raw_bytes']+1)
-        if len(raw)!=r['raw_bytes']:return None
-        p,initial=decode(json.loads(raw),r,cohort)
+            obj=read_packed(src,r['raw_bytes'])
+        p,initial=decode(obj,r,cohort)
     except (OSError,EOFError,ValueError,TypeError,KeyError,AttributeError):return None
     # Do NOT catch archive errors: a cached projection cannot mask damage.
     files=archive.combined_files(root,streaming=True)
@@ -160,8 +237,9 @@ def save(root,directory,prior,state,summary):
         with tempfile.NamedTemporaryFile(dir=directory,prefix='.state-',delete=False) as raw:
             temporary=Path(raw.name);n=0
             with gzip.GzipFile(fileobj=raw,mode='wb',mtime=0,filename='',compresslevel=3) as out:
-                for piece in json.JSONEncoder(ensure_ascii=False,separators=(',',':'),allow_nan=False).iterencode(encode(prior,state,summary)):
-                    chunk=piece.encode();n+=len(chunk)
+                for record in packed_records(encode(prior,state,summary)):
+                    chunk=line_bytes(record);n+=len(chunk)
+                    if len(chunk)>MAX_LINE_BYTES:return cache_skip('RECORD_BUDGET',record_bytes=len(chunk))
                     if n>limit:return cache_skip('RAW_BUDGET',raw_bytes_at_least=n,raw_budget_bytes=limit)
                     out.write(chunk)
             raw.flush();os.fsync(raw.fileno())
@@ -186,7 +264,7 @@ def cache_key(root,directory=None):
     if directory is not None:
         p=Path(directory)/FILE
         if not p.is_file() or p.stat().st_size!=r['bytes'] or archive.sha(p)!=r['sha256']:return ''
-    return 'ear-v18-materialized-v1-'+r['sha256']
+    return 'ear-v18-materialized-v2-'+r['sha256']
 
 
 if __name__=='__main__':

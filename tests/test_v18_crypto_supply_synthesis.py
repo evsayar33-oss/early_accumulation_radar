@@ -47,6 +47,22 @@ class CryptoMotorSynthesisTests(unittest.TestCase):
         state["projection_asof"]=asof/1000+1
         self.assertFalse(synthesis.contexts(state,asof)[0])
 
+    def test_unavailable_rotation_keeps_catalog_and_selects_observable_conditions(self):
+        asof=1_800_000_000_000
+        state={"schema":synthesis.SUPPLY_VERSION,"time_unit":"s","snapshots":{
+          "x":{"source":"COINGECKO","symbol":"AAA","asset":"one","seen":asof/1000-1,
+               "features":{"noncirculating_fraction":.7}}}}
+        ctx,report=synthesis.contexts(state,asof)
+        self.assertIn("AAA",ctx)
+        self.assertGreater(report["observable_conditions_by_source"]["COINGECKO"],0)
+        self.assertGreater(report["unobservable_conditions_by_source"]["COINGECKO"],0)
+        self.assertLessEqual(len(report["selected_conditions"]["COINGECKO"]),synthesis.CONDITIONS_PER_SOURCE)
+        plans=list(synthesis.plans({},set(ctx["AAA"]["features"]), "holdout",
+                       make_rule=adaptive.rule,rule_id=adaptive.rule_id,cycle=report["cycle"],
+                       selected=report["selected_conditions"]))
+        self.assertTrue(plans)
+        self.assertEqual(report["condition_catalog"],len(synthesis.all_conditions()))
+
     def test_supply_composites_use_first_seen_records_only(self):
         feature = synthesis.feature_key("COINGECKO", (("noncirculating_fraction", .5),))
         rule = adaptive.rule("CRYPTO", "UP", [(feature, True)])

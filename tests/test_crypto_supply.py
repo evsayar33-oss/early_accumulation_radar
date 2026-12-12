@@ -172,7 +172,7 @@ class SupplyCheckpointTests(unittest.TestCase):
             receipt["hash"]=hashlib.sha256(c.canonical(receipt)).hexdigest()[:24]
             state={"schema":c.SUPPLY_SCHEMA,"last_batch_hash":receipt["hash"],"snapshots":{
                 "fresh":{"seen":9999,"features":{"x":True}},"old":{"seen":1},"future":{"seen":10001}},
-                "pending":{"do-not-delete":{"rule":"x"}},"stats":{"negative":[1],"positive":[2]}}
+                "pending":{"do-not-delete":{"rule":"x"}},"stats":{"negative":[1]*1000,"positive":[2]*1000}}
             raw=c.canonical(state)+b"\n";source=root/"state.json";source.write_bytes(raw)
             (store/"latest.json").write_text("{}")
             (store/"receipt.json").write_bytes(c.canonical(receipt))
@@ -187,7 +187,7 @@ class SupplyCheckpointTests(unittest.TestCase):
                 self.assertEqual(dest.read_bytes(),raw)
                 self.assertFalse((store/"state.json").exists())
                 manifest=json.loads((store/"checkpoint.json").read_text())
-                self.assertEqual(manifest["layout"],c.PARTITION_LAYOUT)
+                self.assertEqual(manifest["layout"],c.DELTA_LAYOUT)
                 (store/"synthesis_context.json").write_text("{}")
                 with self.assertRaises(ValueError):c.restore(store,dest)
 

@@ -26,15 +26,19 @@ def all_conditions():
     return singles + pairs
 
 
-def select_conditions(cycle):
+def select_conditions(cycle,eligible=None):
     catalog = all_conditions()
     selected = {}
     if not catalog:
         return selected
     for i, source in enumerate(SOURCES):
-        start = (max(0, cycle) * CONDITIONS_PER_SOURCE + i * CONDITIONS_PER_SOURCE) % len(catalog)
-        selected[source] = [catalog[(start + j) % len(catalog)]
-                            for j in range(CONDITIONS_PER_SOURCE)]
+        pool=catalog if eligible is None else eligible.get(source,[])
+        if not pool:
+            selected[source]=[]
+            continue
+        start = (max(0, cycle) * CONDITIONS_PER_SOURCE + i * CONDITIONS_PER_SOURCE) % len(pool)
+        selected[source] = [pool[(start + j) % len(pool)]
+                            for j in range(min(CONDITIONS_PER_SOURCE,len(pool)))]
     return selected
 
 
@@ -49,7 +53,6 @@ def base_ticker(symbol):
 
 def contexts(state, asof):
     """Return fresh, unique-by-source ticker context; ambiguous tickers are excluded."""
-    chosen = select_conditions(asof // MAX_AGE_MS)
     grouped = defaultdict(lambda: defaultdict(dict))
     snapshots = state.get("snapshots", {}) if isinstance(state, dict) else {}
     # Source V1 writes Unix seconds; V18 clocks are integer milliseconds.
@@ -77,6 +80,28 @@ def contexts(state, asof):
         if old is None or seen > old.get("seen", 0):
             grouped[source][ticker][asset] = snap
 
+    # Only conditions with co-observed input features can produce a useful
+    # observation. Use per-source presence bitsets (not all condition x asset
+    # evaluations). Unavailable conditions stay in the full catalogue.
+    available={}
+    for source in SOURCES:
+        masks=defaultdict(int)
+        for i,assets in enumerate(grouped[source].values()):
+            if len(assets)!=1:continue
+            snap=next(iter(assets.values()))
+            raw,derived=snap.get("features",{}),snap.get("derived_features",{})
+            if not isinstance(raw,dict) or not isinstance(derived,dict):continue
+            vals={**raw,**derived}
+            for k,v in vals.items():
+                if type(v) in (int,float,bool) and math.isfinite(v):masks[k]|=1<<i
+        def observable(cond):
+            known=None
+            for k,_ in cond:
+                known=masks.get(k,0) if known is None else known&masks.get(k,0)
+                if not known:return False
+            return bool(known)
+        available[source]=[cond for cond in all_conditions() if observable(cond)]
+    chosen=select_conditions(asof//MAX_AGE_MS,available)
     result = {}
     ambiguous = 0
     eligible = 0
@@ -108,14 +133,17 @@ def contexts(state, asof):
         "ambiguous_ticker_source_pairs": ambiguous, "eligible_ticker_source_pairs": eligible,
         "active_conditions_per_source": CONDITIONS_PER_SOURCE,
         "condition_catalog": len(all_conditions()), "cycle": asof // MAX_AGE_MS,
+        "observable_conditions_by_source":{k:len(v) for k,v in available.items()},
+        "unobservable_conditions_by_source":{k:len(all_conditions())-len(v) for k,v in available.items()},
+        "selected_conditions":chosen,
         "asof": asof,
     }
 
 
-def plans(specs, available_features, cohort, *, make_rule, rule_id, cycle):
+def plans(specs, available_features, cohort, *, make_rule, rule_id, cycle, selected=None):
     """Pair a fair rotating sample of supply conditions with every base V18 setup."""
     tf = "15m"
-    selected = select_conditions(cycle)
+    selected = select_conditions(cycle) if selected is None else selected
     for source, conditions_list in selected.items():
         for conditions in conditions_list:
             feature = feature_key(source, conditions)

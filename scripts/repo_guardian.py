@@ -440,7 +440,9 @@ def supply_capacity(repo):
         logical=m["state"]["bytes"]
     return {"crypto_supply_transport_bytes":transport,"crypto_supply_state_bytes":logical,
             "crypto_supply_receipt_bytes":sum(v for k,v in files.items() if k.startswith("receipts/")),
-            "crypto_supply_context_bytes":files.get("synthesis_context.json",0)}
+            "crypto_supply_context_bytes":files.get("synthesis_context.json",0),
+            "crypto_supply_latest_bytes":files.get("latest.json",0),
+            "crypto_supply_max_receipt_bytes":max((v for k,v in files.items() if k.startswith("receipts/") or k=="receipt.json"),default=0)}
 
 
 def v18_replay_bytes(repo):
@@ -823,7 +825,7 @@ def audit(repo, apply=False, archive=True):
             errors.append(f"Supply capacity: {type(exc).__name__}")
     limits = {"repository_bytes": 700 * MIB, "artifact_bytes": 400 * MIB, "cache_bytes": 8 * GIB,
               'checkpoint_uncompressed_bytes': 576 * MIB, 'v18_logical_replay_bytes': 700 * MIB,
-              'crypto_supply_state_bytes':96*MIB,'crypto_supply_receipt_bytes':400*MIB,'crypto_supply_context_bytes':96*MIB}
+              'crypto_supply_state_bytes':96*MIB,'crypto_supply_receipt_bytes':400*MIB,'crypto_supply_context_bytes':96*MIB,'crypto_supply_latest_bytes':12*MIB,'crypto_supply_max_receipt_bytes':12*MIB}
     report["operational_warning_budgets"] = limits
     report["capacity_history"] = capacity_forecast(metrics, limits, previous, now)
     alerts.extend(threshold_alerts(metrics, limits, previous, now))
