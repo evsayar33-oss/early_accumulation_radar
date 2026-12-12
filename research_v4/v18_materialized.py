@@ -6,6 +6,7 @@ a full replay. Only a fully replayed sealed prefix may publish a cache receipt.
 """
 from collections import Counter
 import base64
+import struct
 import gzip
 import hashlib
 import json
@@ -22,7 +23,7 @@ from research_v4.v18_projected_history import ProjectedHistory
 from research_v4.v18_replay_summary import ReplaySummary
 from radar.ledger import digest
 
-SCHEMA='EAR.v18.materialized.v2'
+SCHEMA='EAR.v18.materialized.v3'
 MAX_LINE_BYTES=64*MIB
 RECEIPT='materialized_receipt.json'
 FILE='state.json.gz'
@@ -105,26 +106,70 @@ def decode(obj, r, cohort):
 def line_bytes(value):
     return json.dumps(value,ensure_ascii=False,separators=(',',':'),allow_nan=False).encode()+b'\n'
 
-def packed_records(obj):
-    """Stream ordered rows and replace repeated feature names with exact IDs.
+# Bound reusable key layouts, not the number of observations or features.
+MAX_PATTERNS=4096
+MAX_PATTERN_IDS=2_000_000
 
-    Preserve every key/value and original insertion order, including unknown
-    and non-boolean values. This is derived cache data, never archive evidence.
+def pack_ids(ids):
+    return base64.b64encode(struct.pack('<'+'I'*len(ids),*ids)).decode('ascii')
+
+def unpack_ids(value,limit):
+    if not isinstance(value,str):raise ValueError('materialized ID vector')
+    raw=base64.b64decode(value,validate=True)
+    if len(raw)%4:raise ValueError('materialized ID vector length')
+    ids=tuple(x[0] for x in struct.iter_unpack('<I',raw))
+    if any(i>=limit for i in ids):raise ValueError('materialized ID range')
+    return ids
+
+def packed_records(obj):
+    """Exact ordered feature layouts and boolean bits; absent keys stay absent.
+
+    Repeated catalogue vectors use the same bounded dictionary. Other values
+    remain JSON, including null and numeric 0/1. This is only a derived cache.
     """
     state=obj['state']
-    keys=sorted({k for row in state[0].values() if isinstance(row,dict)
-                 and isinstance(row.get('features'),dict) for k in row['features']})
-    ranks={k:i for i,k in enumerate(keys)}
+    names=set()
+    for row in state[0].values():
+        if isinstance(row,dict):
+            if isinstance(row.get('features'),dict):names.update(row['features'])
+            cat=row.get('feature_catalog_keys')
+            if isinstance(cat,list) and all(isinstance(k,str) for k in cat):names.update(cat)
+    keys=sorted(names);ranks={k:i for i,k in enumerate(keys)}
+    patterns={};pattern_ids=0
+    def layout(names):
+        nonlocal pattern_ids
+        ids=tuple(ranks[k] for k in names)
+        if ids in patterns:return patterns[ids],None
+        encoded=pack_ids(ids)
+        if len(patterns)<MAX_PATTERNS and pattern_ids+len(ids)<=MAX_PATTERN_IDS:
+            i=len(patterns);patterns[ids]=i;pattern_ids+=len(ids)
+            return i,['pattern',i,encoded]
+        return encoded,None
     yield ['header',keys,state[6]]
     counts=[]
     for i,mapping in enumerate(state[:6]):
         counts.append(len(mapping))
         for key,row in mapping.items():
-            packed=i==0 and isinstance(row,dict) and isinstance(row.get('features'),dict)
-            if packed:
+            flags=0
+            if i==0 and isinstance(row,dict):
                 row=dict(row)
-                row['features']=[item for k,v in row['features'].items() for item in (ranks[k],v)]
-            yield ['row',i,key,row,packed]
+                features=row.get('features')
+                if isinstance(features,dict):
+                    layout_id,definition=layout(features)
+                    if definition is not None:yield definition
+                    bits=bytearray((len(features)+7)//8);extra=[]
+                    for j,value in enumerate(features.values()):
+                        if type(value) is bool:
+                            if value:bits[j//8]|=1<<(j%8)
+                        else:extra.append([j,value])
+                    row['features']=[layout_id,base64.b64encode(bits).decode('ascii'),extra]
+                    flags|=1
+                cat=row.get('feature_catalog_keys')
+                if isinstance(cat,list) and all(isinstance(k,str) for k in cat):
+                    layout_id,definition=layout(cat)
+                    if definition is not None:yield definition
+                    row['feature_catalog_keys']=layout_id;flags|=2
+            yield ['row',i,key,row,flags]
     yield ['summary',obj['summary']]
     yield ['history',obj['history']]
     yield ['end',counts]
@@ -146,29 +191,45 @@ def read_packed(src,total):
     if (not isinstance(keys,list) or not all(isinstance(k,str) for k in keys)
         or keys!=sorted(set(keys)) or type(cursor) is not int):
         raise ValueError('materialized feature dictionary')
+    patterns=[];pattern_ids=0
+    def resolve(value):
+        if type(value) is int:
+            if not 0<=value<len(patterns):raise ValueError('materialized pattern reference')
+            return patterns[value]
+        return unpack_ids(value,len(keys))
     state=[{} for _ in range(6)];last=-1;count=0
     while True:
         record=read()
         if not isinstance(record,list) or not record:raise ValueError('materialized record')
+        if record[0]=='pattern':
+            if len(record)!=3 or type(record[1]) is not int or record[1]!=len(patterns) or len(patterns)>=MAX_PATTERNS:
+                raise ValueError('materialized pattern identity')
+            ids=unpack_ids(record[2],len(keys));pattern_ids+=len(ids)
+            if pattern_ids>MAX_PATTERN_IDS:raise ValueError('materialized pattern budget')
+            patterns.append(ids);continue
         if record[0]=='summary':
             if len(record)!=2:raise ValueError('materialized summary')
             summary=record[1];break
         if len(record)!=5 or record[0]!='row':
             raise ValueError('materialized row')
-        _,i,key,row,packed=record
-        if type(i) is not int or not last<=i<6 or not isinstance(key,str) or key in state[i] or type(packed) is not bool:
+        _,i,key,row,flags=record
+        if (type(i) is not int or not last<=i<6 or not isinstance(key,str) or key in state[i]
+            or type(flags) is not int or not 0<=flags<=3 or (flags and (i!=0 or not isinstance(row,dict)))):
             raise ValueError('materialized row identity')
         last=i
-        if packed:
-            if i!=0 or not isinstance(row,dict) or not isinstance(row.get('features'),list) or len(row['features'])%2:
-                raise ValueError('materialized feature row')
-            vals=row['features'];features={}
-            for pos in range(0,len(vals),2):
-                k=vals[pos]
-                if type(k) is not int or not 0<=k<len(keys) or keys[k] in features:
-                    raise ValueError('materialized feature identity')
-                features[keys[k]]=vals[pos+1]
-            row['features']=features
+        if flags&1:
+            vals=row.get('features')
+            if not isinstance(vals,list) or len(vals)!=3:raise ValueError('materialized feature row')
+            ids=resolve(vals[0]);bits=base64.b64decode(vals[1],validate=True)
+            if len(set(ids))!=len(ids) or len(bits)!=(len(ids)+7)//8 or (len(ids)%8 and bits[-1]>>(len(ids)%8)):
+                raise ValueError('materialized feature bits')
+            extras={}
+            for pos,value in vals[2]:
+                if type(pos) is not int or not 0<=pos<len(ids) or pos in extras or type(value) is bool or bits[pos//8]&(1<<(pos%8)):
+                    raise ValueError('materialized extra value')
+                extras[pos]=value
+            row['features']={keys[k]:extras[j] if j in extras else bool(bits[j//8]&(1<<(j%8))) for j,k in enumerate(ids)}
+        if flags&2:row['feature_catalog_keys']=[keys[k] for k in resolve(row['feature_catalog_keys'])]
         state[i][key]=row;count+=1
         if count%256==0 and available_memory()<512*MIB:
             raise ValueError('materialized decode headroom')
@@ -264,7 +325,7 @@ def cache_key(root,directory=None):
     if directory is not None:
         p=Path(directory)/FILE
         if not p.is_file() or p.stat().st_size!=r['bytes'] or archive.sha(p)!=r['sha256']:return ''
-    return 'ear-v18-materialized-v2-'+r['sha256']
+    return 'ear-v18-materialized-v3-'+r['sha256']
 
 
 if __name__=='__main__':

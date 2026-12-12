@@ -26,6 +26,22 @@ class MaterializedTests(unittest.TestCase):
         with self.assertRaises(ValueError):m.read_packed(io.BytesIO(data+b'x'),len(data))
         with self.assertRaises(ValueError):m.read_packed(io.BytesIO(data[:-1]),len(data))
 
+    def test_bitpack_shared_catalogue_and_bounded_pattern_fallback(self):
+        import io,json
+        keys=[f'e_feature_{i:04d}' for i in range(2000)]
+        rows={str(i):{'features':{k: (j%3==0) for j,k in enumerate(keys)},
+                       'feature_catalog_keys':keys+[keys[0]],'kind':'FIRST_SEEN'} for i in range(30)}
+        rows['0']['features'][keys[0]]=0
+        rows['0']['features'][keys[1]]=None
+        rows['0']['features'][keys[2]]=1.0
+        obj={'state':[rows,{},{},{},{},{},4],'summary':{},'history':{}}
+        data=b''.join(m.line_bytes(x) for x in m.packed_records(obj))
+        self.assertEqual(json.dumps(m.read_packed(io.BytesIO(data),len(data))),json.dumps(obj))
+        self.assertLess(len(data),len(m.line_bytes(obj))//10)
+        with patch.object(m,'MAX_PATTERNS',0):
+            data=b''.join(m.line_bytes(x) for x in m.packed_records(obj))
+            self.assertEqual(json.dumps(m.read_packed(io.BytesIO(data),len(data))),json.dumps(obj))
+
     def test_cold_warm_exact_suffix_and_cache_corruption(self):
         with tempfile.TemporaryDirectory() as d:
             root=Path(d)/'ledger';cache=Path(d)/'cache';store=Store(Path(d)/'release')
