@@ -1,64 +1,27 @@
 {
   "repository": "evsayar33-oss/early_accumulation_radar",
-  "observed_at": "2026-12-12T12:12:35.050377+00:00",
+  "observed_at": "2026-12-12T22:07:06.331666+00:00",
   "metrics": {
-    "repository_bytes": 179926016,
-    "cache_bytes": 841158924,
-    "artifact_bytes": 194951487,
-    "artifact_count": 1425,
-    "release_count": 184,
-    "v18_logical_replay_bytes": 1173784277,
-    "release_asset_bytes": 937598962,
-    "crypto_supply_transport_bytes": 1621108,
-    "crypto_supply_state_bytes": 1621108,
-    "crypto_supply_receipt_bytes": 103919,
-    "crypto_supply_context_bytes": 1066124,
-    "crypto_supply_latest_bytes": 5595,
+    "repository_bytes": 181729280,
+    "cache_bytes": 942061336,
+    "artifact_bytes": 201867394,
+    "artifact_count": 1453,
+    "release_count": 202,
+    "v18_logical_replay_bytes": 1237136289,
+    "release_asset_bytes": 985836477,
+    "crypto_supply_transport_bytes": 1753209,
+    "crypto_supply_state_bytes": 1753209,
+    "crypto_supply_receipt_bytes": 117686,
+    "crypto_supply_context_bytes": 913906,
+    "crypto_supply_latest_bytes": 6753,
     "crypto_supply_max_receipt_bytes": 18713
   },
   "alerts": [
-    "repository_bytes: warning budget projected in 13.2 days (linear estimate)",
-    "v18_logical_replay_bytes: 1173784277 >= operational warning budget 734003200"
+    "v18_logical_replay_bytes: 1237136289 >= operational warning budget 734003200"
   ],
   "errors": [],
   "repaired": [],
   "archives": [
-    {
-      "id": 15937242741,
-      "tag": "evidence-archive-31874485"
-    },
-    {
-      "id": 15940764402,
-      "tag": "evidence-archive-31881528"
-    },
-    {
-      "id": 15942126510,
-      "tag": "evidence-archive-31884253"
-    },
-    {
-      "id": 15948996881,
-      "tag": "evidence-archive-31897993"
-    },
-    {
-      "id": 15949252100,
-      "tag": "evidence-archive-31898504"
-    },
-    {
-      "id": 15949112541,
-      "tag": "evidence-archive-31898225"
-    },
-    {
-      "id": 15949807183,
-      "tag": "evidence-archive-31899614"
-    },
-    {
-      "id": 15948823524,
-      "tag": "evidence-archive-31897647"
-    },
-    {
-      "id": 15951582939,
-      "tag": "evidence-archive-31903165"
-    },
     {
       "id": 15956194091,
       "tag": "evidence-archive-31912388"
@@ -706,38 +669,110 @@
     {
       "id": 14526506931,
       "tag": "evidence-archive-29053013"
+    },
+    {
+      "id": 16615947266,
+      "tag": "evidence-archive-33231894"
+    },
+    {
+      "id": 16616272890,
+      "tag": "evidence-archive-33232545"
+    },
+    {
+      "id": 14531062946,
+      "tag": "evidence-archive-29062125"
+    },
+    {
+      "id": 14533945426,
+      "tag": "evidence-archive-29067890"
+    },
+    {
+      "id": 14533833348,
+      "tag": "evidence-archive-29067666"
+    },
+    {
+      "id": 14535641189,
+      "tag": "evidence-archive-29071282"
+    },
+    {
+      "id": 14534769032,
+      "tag": "evidence-archive-29069538"
+    },
+    {
+      "id": 14534379615,
+      "tag": "evidence-archive-29068759"
+    },
+    {
+      "id": 14536073012,
+      "tag": "evidence-archive-29072146"
+    },
+    {
+      "id": 16626514354,
+      "tag": "evidence-archive-33253028"
+    },
+    {
+      "id": 14556907479,
+      "tag": "evidence-archive-29113814"
+    },
+    {
+      "id": 16630124623,
+      "tag": "evidence-archive-33260249"
+    },
+    {
+      "id": 16633471112,
+      "tag": "evidence-archive-33266942"
+    },
+    {
+      "id": 14567592966,
+      "tag": "evidence-archive-29135185"
+    },
+    {
+      "id": 14567078957,
+      "tag": "evidence-archive-29134157"
+    },
+    {
+      "id": 14568360301,
+      "tag": "evidence-archive-29136720"
+    },
+    {
+      "id": 16639279022,
+      "tag": "evidence-archive-33278558"
+    },
+    {
+      "id": 16640308851,
+      "tag": "evidence-archive-33280617"
     }
   ],
   "billing_quota": "unknown: account billing permission required",
   "cache_inventory": {
-    "listed_bytes": 841158924,
-    "listed_count": 11,
-    "usage_bytes": 841158924,
+    "listed_bytes": 942061336,
+    "listed_count": 12,
+    "usage_bytes": 942061336,
     "difference_bytes": 0,
     "status": "MATCHED",
     "families": {
       "other": {
-        "bytes": 841158924,
-        "count": 11
+        "bytes": 942061336,
+        "count": 12
       }
     }
   },
   "archive_plan": {
     "lookahead_days": 7.0,
-    "baseline_count": 14,
+    "baseline_count": 18,
     "early_selected": 0,
-    "selected_count": 14,
+    "selected_count": 18,
     "assumed_service_per_run": 20,
     "observed_cadence_days": 1.0,
     "service_basis": "BASELINE_ASSUMPTION",
     "projected_shortfall_before_action": 0,
     "required_today": 0,
     "applied": true,
-    "completed": 14,
+    "completed": 18,
     "early_archived": 0,
     "pending_selected": 0
   },
-  "archive_candidates": 14,
+  "archive_candidates": 18,
   "archive_pending": 0,
   "workflow_states": {
     ".github/workflows/audit_evidence.yml": "active",
@@ -784,7 +819,7 @@
     "verified_at": "2026-12-11T21:10:14.452806+00:00",
     "bytes": 2774,
     "sha256": "1639eb7729224eb5c4775397c8935a058b504a2473f32639a06805b0422a6cf0",
-    "eligible_count": 183
+    "eligible_count": 201
   },
   "operational_warning_budgets": {
     "repository_bytes": 734003200,
@@ -812,17 +847,17 @@
         }
       },
       {
-        "observed_at": "2026-12-12T12:12:35.050377+00:00",
+        "observed_at": "2026-12-12T22:07:06.331666+00:00",
         "metrics": {
-          "repository_bytes": 179926016,
-          "cache_bytes": 841158924,
-          "artifact_bytes": 194951487,
-          "v18_logical_replay_bytes": 1173784277,
-          "release_asset_bytes": 937598962,
-          "crypto_supply_state_bytes": 1621108,
-          "crypto_supply_receipt_bytes": 103919,
-          "crypto_supply_context_bytes": 1066124,
-          "crypto_supply_latest_bytes": 5595,
+          "repository_bytes": 181729280,
+          "cache_bytes": 942061336,
+          "artifact_bytes": 201867394,
+          "v18_logical_replay_bytes": 1237136289,
+          "release_asset_bytes": 985836477,
+          "crypto_supply_state_bytes": 1753209,
+          "crypto_supply_receipt_bytes": 117686,
+          "crypto_supply_context_bytes": 913906,
+          "crypto_supply_latest_bytes": 6753,
           "crypto_supply_max_receipt_bytes": 18713
         }
       }
@@ -831,28 +866,28 @@
       "artifact_bytes": {
         "samples": 2,
         "intervals": 1,
-        "current_bytes": 194951487,
+        "current_bytes": 201867394,
         "warning_budget_bytes": 419430400,
         "basis": "INSUFFICIENT_HISTORY"
       },
       "cache_bytes": {
         "samples": 2,
         "intervals": 1,
-        "current_bytes": 841158924,
+        "current_bytes": 942061336,
         "warning_budget_bytes": 8589934592,
         "basis": "INSUFFICIENT_HISTORY"
       },
       "crypto_supply_context_bytes": {
         "samples": 1,
         "intervals": 0,
-        "current_bytes": 1066124,
+        "current_bytes": 913906,
         "warning_budget_bytes": 100663296,
         "basis": "INSUFFICIENT_HISTORY"
       },
       "crypto_supply_latest_bytes": {
         "samples": 1,
         "intervals": 0,
-        "current_bytes": 5595,
+        "current_bytes": 6753,
         "warning_budget_bytes": 12582912,
         "basis": "INSUFFICIENT_HISTORY"
       },
@@ -866,35 +901,35 @@
       "crypto_supply_receipt_bytes": {
         "samples": 1,
         "intervals": 0,
-        "current_bytes": 103919,
+        "current_bytes": 117686,
         "warning_budget_bytes": 419430400,
         "basis": "INSUFFICIENT_HISTORY"
       },
       "crypto_supply_state_bytes": {
         "samples": 1,
         "intervals": 0,
-        "current_bytes": 1621108,
+        "current_bytes": 1753209,
         "warning_budget_bytes": 100663296,
         "basis": "INSUFFICIENT_HISTORY"
       },
       "release_asset_bytes": {
         "samples": 2,
         "intervals": 1,
-        "current_bytes": 937598962,
+        "current_bytes": 985836477,
         "warning_budget_bytes": null,
         "basis": "INSUFFICIENT_HISTORY"
       },
       "repository_bytes": {
         "samples": 2,
         "intervals": 1,
-        "current_bytes": 179926016,
+        "current_bytes": 181729280,
         "warning_budget_bytes": 734003200,
         "basis": "INSUFFICIENT_HISTORY"
       },
       "v18_logical_replay_bytes": {
         "samples": 2,
         "intervals": 1,
-        "current_bytes": 1173784277,
+        "current_bytes": 1237136289,
         "warning_budget_bytes": 734003200,
         "basis": "INSUFFICIENT_HISTORY"
       }
@@ -952,6 +987,10 @@
         "rows": [],
         "sha256": "8ae88800a281f5734073751d22bef49bbb19011dd2f14b1dd9e06101fa524144"
       },
+      "93011d390552457c98a021c8b0ed7964cab228f6": {
+        "rows": [],
+        "sha256": "faa81589f48c289ab61bbdc2ad0e3fe53bd1706f47a717bd20f211eb321246da"
+      },
       "63c9bcdf74f89d459287b4e71218312cea02c5c5": {
         "rows": [],
         "sha256": "50740d4f9174db99acbf30d06e29fdd8af4a58ad1563cad2054c8fd953ad18f9"
@@ -1008,6 +1047,10 @@
         "rows": [],
         "sha256": "ae8ccf855378ab316984d861bfb7841ab110e8408671fc06c5704f86abfc4e2a"
       },
+      "ca907163b6281b2665503e9db401b6f6be768fec": {
+        "rows": [],
+        "sha256": "33f85aefe1ff3f6394c0d75c857111f1bd9d32f84cce5263e913013341844180"
+      },
       "3a6b001842e1b0d1f10f069a6c62c6d94cf72980": {
         "rows": [],
         "sha256": "e03365ca8468efb4b461b1feb4e5c89a2c7ad82de13f3225ae8e8519c9b3f987"
@@ -1055,6 +1098,10 @@
       "b00143ad1ba1b91758111cddc99e802cf15955d8": {
         "rows": [],
         "sha256": "9eeab47b026ced96c9b343a1db8ec2ed4988b683fb5e2c74580d7a8646752f7f"
+      },
+      "d009a5f04a6f478ffc2a3392420d5496279e55d4": {
+        "rows": [],
+        "sha256": "36d73a25e2c4b5bc91a9f3a7984c95f86067b344047b9941abca591b446136eb"
       },
       "c5afe605efef5160db0f0b05333ea59121bf66c8": {
         "rows": [],
@@ -1260,9 +1307,9 @@
         "rows": [],
         "sha256": "53b49406a678e846e040cf1eb8a6b8df71abec5b48cec06eb4683409e080e862"
       },
-      "cbe35b1e1e589104a14fb0c27b5167592147c3ce": {
+      "cb6194a09eca2419dda41851583a0bab0ef2348f": {
         "rows": [],
-        "sha256": "51cbd19f44ddca92848d2eaeed7a555c9ba4f950124a1c2c760ed29ef87cb988"
+        "sha256": "7ad187955d5a8f82e95c5f527d92387086550c894159d046b173a5773335e418"
       },
       "adf295c743527638c153c2fd98f0df10124a3d37": {
         "rows": [],
@@ -1276,37 +1323,37 @@
         "rows": [],
         "sha256": "b589c31f440e5a47385b9c0d2336c125f2eba9f872550ad866e6695b54501b54"
       },
-      "71c3d04e1807523555a99df7278b044285e8d997": {
+      "2b5ee3a3f00741de28b6193b69f359c53d5962f8": {
         "rows": [],
-        "sha256": "2445d7013ff22b7ab0714b8c3e1ab8d3965c78dc57fb1f1ede9ec6b219211842"
+        "sha256": "6dd86ba5eeeecf85aed1022f9bb454e97176bc47503720fc5787748b9dca1624"
       },
-      "e2c9cf9ff10d9d0beb559b2222d7c97e8c6b0064": {
+      "72208dc2478b598b6d488378edfa086f75452590": {
         "rows": [],
-        "sha256": "91468e2403c06ee2eb839160f412d377df6191402c43c84a6745e8f56c8919e5"
+        "sha256": "eb353cd6f4c0690edb09abc3cece170b88d2723734410a9ae6cb54443dd031db"
       },
-      "1dc8e5b7ca9be81459d3f39e6aa8bd29046ad73d": {
+      "d8184d469f7da4ce1821fae9792b1c20b23890cb": {
         "rows": [],
-        "sha256": "0a8321724d962882e3e9244c103e9d7676adf576c437679ce3ec6df91532d647"
+        "sha256": "ba352d2cac054488aeb90ea5ee7aea87670742a0ed1a258f6098d05633387138"
       },
       "8495f7e74fcb501eb75426c88fd22484629026ab": {
         "rows": [],
         "sha256": "eaca92b3690633fa48c89ff32df44feaa4b5b873daa17f56bae0b7762bc8bb0b"
       },
-      "25487a69907326cdace81c552eee42beeb890bab": {
+      "b80e3eb381fa285ae0d407c132190b504654dbc0": {
         "rows": [],
-        "sha256": "026fc3e0a1f3ca3693cbce776603c7a3ae20606f4895dbb0c98a4ae3e8344667"
+        "sha256": "bf2049cb9498ef9094c0d632692d860f52129d7d14b39493cb9d206363068185"
       },
-      "10f4112553993e2ff8c16ff8aa2fd97ef756bf01": {
+      "54ef34ab3daf982f565ca45f23e3c57a23ebb964": {
         "rows": [],
-        "sha256": "7829b9c4a06ecb516f2824d28fc41a2082c500b2f13c01f43942a311742e5cad"
+        "sha256": "e78e43d6b662c99af63442ac34ee07026cd79a4b4e721d87fd0182e00be4ed77"
       },
       "e0a67f3ac3229f10a5ab4b8b721ca618d5ebbc30": {
         "rows": [],
         "sha256": "ed1834ef35f5338077ac2b64e1bfdb0d53beb43ac1de8e5c471b90b4809b1933"
       },
-      "7c9f6bf38dcac6ef073b2c657c454f646d4c1654": {
+      "755ba4c8eb31e5a4805048eb115129e1ef850e2b": {
         "rows": [],
-        "sha256": "2b8c72dfa9b9362b772b2b59730f3178f72aa6799f42f6b40619a15c863c94ca"
+        "sha256": "346d3737b147b2fd1828a0ffd2dafa74d1ff4cc6146f59eb7eba6b5d0df6ca32"
       },
       "8840d8d7423e0c3ffff5f58caf319c2c971fcf49": {
         "rows": [],
@@ -1376,9 +1423,9 @@
         "rows": [],
         "sha256": "dca9f84aa396658cfd2d8b040eeb27258430276aa0d8ea2770b1b84ae8aa46f4"
       },
-      "14fef0a55ef9f2610694846bdd7e64cc9bfc7637": {
+      "d6f0f96e8b767042e90cd153ce98646caf7e869f": {
         "rows": [],
-        "sha256": "790da58e8efb3374720040151205cb5368b092b4533176193abf96334e01c012"
+        "sha256": "af8f77690edf57724196f75fb71e7a8c25f3560a1f1ff0a44b50b267764281db"
       },
       "401966e0c2208874dd0e226e7d46e880a8f0bad4": {
         "rows": [],
@@ -1400,17 +1447,17 @@
         "rows": [],
         "sha256": "709190d1f2c717287f35a69b98f53d8c18b12da8e026d02fc1b592aafa6a759a"
       },
-      "6234d929a79ecf71736e40fcac4c83ca0da7f135": {
+      "ca3274755e75dda4c6ba21f43e197c0fcb7d175f": {
         "rows": [],
-        "sha256": "2e2bbb681a8e7c342d2d94ca6966c977fbe33716fd9ea2f0afb1fbfce36dbea7"
+        "sha256": "c4b10841de657935ce5dfbf177ae5d0bbacfc06b74be372172d3e4024611f7a2"
       },
       "9c93785f32b9a5b2e02b408b5e3d09010f311f79": {
         "rows": [],
         "sha256": "70fe0e9d9cce6ffd825eb43f0c6670542bdfb764f85f7984ff85232a72388979"
       },
-      "fb64c83350a6ffd515b080512e5c337749045cfd": {
+      "614a69987ec948f4038dee191a1638ee9c01479c": {
         "rows": [],
-        "sha256": "2aa620e5c8793e4ab971582591cb4037ac96049d996c9af38e236f8cb6a17c4e"
+        "sha256": "0b95eb5c5c3cdf400d51dfb5852e36d7ba8dc6e00e5dc8686e4644e15265b3d9"
       },
       "03fcefec75dcb676ceaa28ef1c5203ff6495169d": {
         "rows": [],
@@ -1428,25 +1475,25 @@
         "rows": [],
         "sha256": "3a7cfa491f1153f6539349edbe4ffc6835ae5bdd454439e5a7b0ccaa6d34ec02"
       },
-      "ef5f8cdb864859f7758a60bef42d1571cd835eb9": {
+      "f5a76c11efe9189fafaa9f9fe4cbb6d3f391263a": {
         "rows": [],
-        "sha256": "306768ce4edd704ad462e3eff52e22e60d163e704269846edaa426fdb171f96d"
+        "sha256": "bcb9fe29d571e5b49338271877e33c5bb8dcce77f1a9dc2eaa965b015882cd98"
       },
-      "568db88dcadd9c09c0b45ebfc15f1bbe6c370579": {
+      "5b632441b47fb1ddb7c74b34bada30dbf21db995": {
         "rows": [],
-        "sha256": "4c43e44dfd683f22b9235fdbb085cbf2c12816549905b1d28e7d484651c0a81a"
+        "sha256": "021a7f041070511c0f1fe5e6d9d8afc39c623883f5ec6876f58415de5846ef30"
       },
       "e94fa9c7f36430479c01ce18814b0c3af1f08b11": {
         "rows": [],
         "sha256": "2e47b3fed15d392bdb89da45e5212bbf801f7b45024a2a7338e31bc02c1c62fe"
       },
-      "25183d44ec2228d9e2b4e0c00748d2603134aa4b": {
+      "fc928ecad806155253d7777f626265078acf43a4": {
         "rows": [],
-        "sha256": "16371db350933110f8cddd8a89f8c2b0533c00103a6d0bed6b49d70cc291a6e5"
+        "sha256": "46a24347f910163c91a447d127aabd3679fea653a10ffcdf386ffae5a1aa5f6f"
       },
-      "1e590993535a0b99c056fc53f3e880d3df5f8823": {
+      "c7ea0974459ce1a8d7aa3bb6e471a4d3556b5070": {
         "rows": [],
-        "sha256": "c9c2dcbfb436f1a0c7c9b032236d60c14e344c9b31ae8d529d7532a5f7a00aa0"
+        "sha256": "66d6fa0dd9f63e91584785d83d6a926f1646256a078204d4816df3c3cbb9b707"
       },
       "29c03f2b8e927b0257ee4b473b830cf96c077903": {
         "rows": [],
@@ -1464,13 +1511,13 @@
         "rows": [],
         "sha256": "0e0054c08c50d90424c836e66beb6e4267213f694baf353904396e29805ea43b"
       },
-      "c68bd844553f46604cf3138c61b15a3f7bae2645": {
+      "854e95fd4f52563a5d6d3ff4de52cfd678ac1e19": {
         "rows": [],
-        "sha256": "2755c0003940e2f0e605fca79782b35a762fe5bf7bb6c52d4f385a5306a1e7b4"
+        "sha256": "c151ab7a1bf9b41515344ce883f81072fc42c4d10506847d6c2693d4fec830ed"
       },
-      "409788cfd90f0eeaa48fd90bb74d32093de9816c": {
+      "77859fdc01a63457b9fc3c03b1e6f0a837efe7b1": {
         "rows": [],
-        "sha256": "17977f9d34ccb60ae13d900163b5f500aff303a0cbadffc14ad431b91b878aa6"
+        "sha256": "4f619537bbf811ee319566a313f2905c4bb65104d1afbc7ebf054bc093f034b7"
       },
       "d6a1ef9ac414e14abb7959b31f0e1fa3a23e5cf2": {
         "rows": [],
@@ -1487,10 +1534,10 @@
     }
   },
   "branch_tree_scan": {
-    "fetched": 12,
-    "reused": 133,
+    "fetched": 19,
+    "reused": 129,
     "incomplete": 0,
-    "cached_heads": 145
+    "cached_heads": 148
   },
   "large_files": [],
   "default_branch_commit_age_days": 0,
