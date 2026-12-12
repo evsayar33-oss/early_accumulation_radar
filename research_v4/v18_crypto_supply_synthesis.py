@@ -1,5 +1,6 @@
 """Prospective synthesis of V18 crypto setups with crypto supply conditions."""
 from collections import defaultdict
+import math
 from research_v4.crypto_supply import catalog as supply_catalog
 from research_v4.crypto_supply import VERSION as SUPPLY_VERSION
 from research_v4.crypto_supply import digest
@@ -51,6 +52,18 @@ def contexts(state, asof):
     chosen = select_conditions(asof // MAX_AGE_MS)
     grouped = defaultdict(lambda: defaultdict(dict))
     snapshots = state.get("snapshots", {}) if isinstance(state, dict) else {}
+    # Source V1 writes Unix seconds; V18 clocks are integer milliseconds.
+    # An explicit unit is mandatory for a projected state. Legacy source V1
+    # has a documented seconds clock; schema-less fixtures may use ms.
+    unit=state.get("time_unit","s" if state.get("schema")==SUPPLY_VERSION else "ms")
+    if unit not in ("s","ms"):
+        raise ValueError("SUPPLY_CONTEXT_CLOCK_UNIT")
+    def millis(value):
+        return math.ceil(value*(1000 if unit=="s" else 1))
+    projection=state.get("projection_asof")
+    if projection is not None and (type(projection) not in (int,float) or not math.isfinite(projection)
+                                   or millis(projection)>asof):
+        snapshots={}
     for snap in snapshots.values():
         if not isinstance(snap, dict):
             continue
@@ -58,7 +71,7 @@ def contexts(state, asof):
         seen = snap.get("seen")
         if source not in SOURCES or not ticker.isalnum() or not 2 <= len(ticker) <= 20 or not isinstance(asset, str) or type(seen) not in (int, float):
             continue
-        if not 0 <= asof - seen <= MAX_AGE_MS:
+        if not math.isfinite(seen) or not 0 <= asof - millis(seen) <= MAX_AGE_MS:
             continue
         old = grouped[source][ticker].get(asset)
         if old is None or seen > old.get("seen", 0):
@@ -84,7 +97,7 @@ def contexts(state, asof):
                     continue
                 name = feature_key(source, conditions)
                 flags[name] = all(vals[k] >= threshold for k, threshold in conditions)
-                times[name] = int(snap["seen"])
+                times[name] = millis(snap["seen"])
             if flags:
                 eligible += 1
                 entry = result.setdefault(ticker, {"features": {}, "times": {}})

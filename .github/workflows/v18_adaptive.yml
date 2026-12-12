@@ -143,8 +143,8 @@ jobs:
           set -euo pipefail
           mkdir -p out/v18_input
           if git fetch -q --depth=1 origin refs/heads/research/crypto-supply-evidence; then
-            git show FETCH_HEAD:research_archive/crypto_supply/state.json > out/v18_input/crypto_supply_state.json
-            python -c 'import json; d=json.load(open("out/v18_input/crypto_supply_state.json")); assert d.get("schema")=="EAR_CRYPTO_SUPPLY_V1"'
+            supply_commit=$(git rev-parse FETCH_HEAD)
+            python -m research_v4.crypto_supply_checkpoint context-git "$supply_commit" out/v18_input/crypto_supply_state.json
             echo "V18_SUPPLY_STATE=out/v18_input/crypto_supply_state.json" >> "$GITHUB_ENV"
           else
             echo "::notice::Crypto supply evidence branch is not available; V18 continues without cross-motor observations"

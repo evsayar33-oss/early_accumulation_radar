@@ -49,7 +49,7 @@ jobs:
           if [[ "$rc" == 0 ]]; then
             git fetch -q --depth=1 origin "$B"
             git worktree add --detach "$ROOT" FETCH_HEAD
-            test -s "$ROOT/research_archive/crypto_supply/state.json"
+            test -s "$ROOT/research_archive/crypto_supply/state.json" || test -s "$ROOT/research_archive/crypto_supply/checkpoint.json"
           elif [[ "$rc" == 2 ]]; then
             git worktree add --detach "$ROOT" HEAD
           else
