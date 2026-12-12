@@ -12,12 +12,14 @@ import json
 from pathlib import Path
 from statistics import mean, median
 from radar.ledger import read_verify
+from research_v4.multimarket_exploratory import COST as BASE_ROUND_TRIP_COST_PCT
 
 MARKETS = ("BIST","US")
 WARMUP_SESSIONS = 20
 FORWARD_SESSIONS = 5
 RVOL_THRESHOLD = 2.0
 MAX_5SESSION_CHANGE = .08
+# Legacy displayed envelope; retain the old field verbatim for readers.
 STRESS_ROUND_TRIP_COST_PCT = {"BIST":2.0,"US":1.0}
 MIN_EVENTS_FOR_RESEARCH = 30
 
@@ -88,6 +90,7 @@ def study(ledger):
             end=forward[-1]["close"]
             raw_pct=100*(end/start-1)
             cost_pct=STRESS_ROUND_TRIP_COST_PCT[market]
+            base_pct=BASE_ROUND_TRIP_COST_PCT[market]
             events.append({"market":market,"symbol":symbol,
                            "signal_session":seq[i]["session"],
                            "signal_first_observed_ms":seq[i]["seen_ms"],
@@ -97,6 +100,11 @@ def study(ledger):
                            "trigger_rvol":round(rvol,4),
                            "trigger_5session_price_change_pct":round(100*price_change,4),
                            "next_open_to_fifth_close_raw_move_pct":round(raw_pct,4),
+                           "cost_model_basis":"EXPLORATORY_ROUND_TRIP_ASSUMPTION_NOT_FILL",
+                           "base_1x_round_trip_pct":base_pct,
+                           "stress_2x_round_trip_pct":2*base_pct,
+                           "net_1x_pct_NOT_FILL":round(raw_pct-base_pct,4),
+                           "net_2x_pct_NOT_FILL":round(raw_pct-2*base_pct,4),
                            "stress_cost_envelope_pct":cost_pct,
                            "raw_move_minus_assumed_cost_pct_NOT_FILL":round(raw_pct-cost_pct,4),
                            "not_executable":True})
@@ -108,6 +116,8 @@ def study(ledger):
         by_market[market]={"firstseen_sessions":observed[market],
                            "event_count":len(subset),"median_raw_move_pct":round(median(vals),4) if vals else None,
                            "mean_raw_move_pct":round(mean(vals),4) if vals else None,
+                           "mean_net_1x_pct_NOT_FILL":round(mean(e["net_1x_pct_NOT_FILL"] for e in subset),4) if subset else None,
+                           "mean_net_2x_pct_NOT_FILL":round(mean(e["net_2x_pct_NOT_FILL"] for e in subset),4) if subset else None,
                            "positive_raw_move_fraction":round(sum(x>0 for x in vals)/len(vals),4) if vals else None,
                            "decision":"RESEARCH_ONLY_NO_ALPHA_APPROVAL" if len(vals)>=MIN_EVENTS_FOR_RESEARCH
                                       else "INSUFFICIENT_PROSPECTIVE_EVENTS"}
@@ -139,8 +149,8 @@ def main():
     lines=["# First-seen forward event diagnostics", "",
            "**Observational study only. Not an executable strategy, verified backtest or new PAPER.**", "",
            f"SHA-verified evidence ticks: {result['ticks']}; eligible ticker series: {result['eligible_symbol_series']}", "",
-           "| Market | First-seen sessions | Completed events | Median raw move % | Status |",
-           "|---|---:|---:|---:|---|"]
+           "| Market | First-seen sessions | Completed events | Median raw move % | Mean net 1× % | Mean net 2× % | Status |",
+           "|---|---:|---:|---:|---:|---:|---|"]
     for market in MARKETS:
         x=result["by_market"][market]
         lines.append(f"| {market} | {x['firstseen_sessions']} | {x['event_count']} | {x['median_raw_move_pct']} | {x['decision']} |")
