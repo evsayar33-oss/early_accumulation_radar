@@ -30,6 +30,39 @@ class CryptoMotorSynthesisTests(unittest.TestCase):
         self.assertEqual(report["ambiguous_ticker_source_pairs"], 1)
         self.assertEqual(synthesis.base_ticker("BBBUSDT"), "BBB")
 
+
+    def test_real_source_seconds_clock_and_future_guard(self):
+        asof=1_800_000_000_000
+        conditions=synthesis.select_conditions(asof//synthesis.MAX_AGE_MS)["COINGECKO"]
+        features={k:threshold for cond in conditions for k,threshold in cond}
+        state={"schema":synthesis.SUPPLY_VERSION,"time_unit":"s","projection_asof":asof/1000-1,
+               "snapshots":{"fresh":{"source":"COINGECKO","symbol":"AAA","asset":"one",
+                                      "seen":asof/1000-1.25,"features":features},
+                            "future":{"source":"COINGECKO","symbol":"BBB","asset":"two",
+                                      "seen":asof/1000+.0001,"features":features}}}
+        ctx,report=synthesis.contexts(state,asof)
+        self.assertIn("AAA",ctx)
+        self.assertNotIn("BBB",ctx)
+        self.assertTrue(all(v==asof-1250 for v in ctx["AAA"]["times"].values()))
+        state["projection_asof"]=asof/1000+1
+        self.assertFalse(synthesis.contexts(state,asof)[0])
+
+    def test_unavailable_rotation_keeps_catalog_and_selects_observable_conditions(self):
+        asof=1_800_000_000_000
+        state={"schema":synthesis.SUPPLY_VERSION,"time_unit":"s","snapshots":{
+          "x":{"source":"COINGECKO","symbol":"AAA","asset":"one","seen":asof/1000-1,
+               "features":{"noncirculating_fraction":.7}}}}
+        ctx,report=synthesis.contexts(state,asof)
+        self.assertIn("AAA",ctx)
+        self.assertGreater(report["observable_conditions_by_source"]["COINGECKO"],0)
+        self.assertGreater(report["unobservable_conditions_by_source"]["COINGECKO"],0)
+        self.assertLessEqual(len(report["selected_conditions"]["COINGECKO"]),synthesis.CONDITIONS_PER_SOURCE)
+        plans=list(synthesis.plans({},set(ctx["AAA"]["features"]), "holdout",
+                       make_rule=adaptive.rule,rule_id=adaptive.rule_id,cycle=report["cycle"],
+                       selected=report["selected_conditions"]))
+        self.assertTrue(plans)
+        self.assertEqual(report["condition_catalog"],len(synthesis.all_conditions()))
+
     def test_supply_composites_use_first_seen_records_only(self):
         feature = synthesis.feature_key("COINGECKO", (("noncirculating_fraction", .5),))
         rule = adaptive.rule("CRYPTO", "UP", [(feature, True)])

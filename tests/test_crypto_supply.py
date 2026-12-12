@@ -159,4 +159,75 @@ class CryptoSupply(unittest.TestCase):
         self.assertEqual(fee_values({"protocols":[{"defillamaId":"10","slug":"abc","total24h":17}]},index),{"token-a":17})
         self.assertEqual(fee_values({"protocols":[{"defillamaId":"10","slug":"def","total24h":17}]},index),{})
         self.assertEqual(fee_values({"protocols":[{"defillamaId":"10","total24h":17},{"defillamaId":"10","total24h":18}]},index),{})
+
+class SupplyCheckpointTests(unittest.TestCase):
+    def test_lossless_checkpoint_context_and_corruption(self):
+        import tempfile,json,hashlib
+        from pathlib import Path
+        from unittest.mock import patch
+        from research_v4 import crypto_supply_checkpoint as c
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp);store=root/"store";store.mkdir()
+            receipt={"observed_at":10000,"parent":None}
+            receipt["hash"]=hashlib.sha256(c.canonical(receipt)).hexdigest()[:24]
+            state={"schema":c.SUPPLY_SCHEMA,"last_batch_hash":receipt["hash"],"snapshots":{
+                "fresh":{"seen":9999,"features":{"x":True}},"old":{"seen":1},"future":{"seen":10001}},
+                "pending":{"do-not-delete":{"rule":"x"}},"stats":{"negative":[1]*1000,"positive":[2]*1000}}
+            raw=c.canonical(state)+b"\n";source=root/"state.json";source.write_bytes(raw)
+            (store/"latest.json").write_text("{}")
+            (store/"receipt.json").write_bytes(c.canonical(receipt))
+            context=c.project_context(state,10000,c.digest(source))
+            self.assertEqual(set(context["snapshots"]),{"fresh"})
+            (store/"synthesis_context.json").write_bytes(c.canonical(context))
+            c.verify_receipt(receipt,state["last_batch_hash"])
+            with patch.object(c,"require_capacity"),patch.object(c,"SPLIT_AT",8),patch.object(c,"ANCHOR_AT",9),patch.object(c,"SECTION_MIN",32),patch.object(c,"SHARD_BYTES",512):
+                c.pack(source,store,"receipt.json")
+                dest=root/"restored.json"
+                self.assertEqual(c.restore(store,dest),"SHA256_VERIFIED")
+                self.assertEqual(dest.read_bytes(),raw)
+                self.assertFalse((store/"state.json").exists())
+                manifest=json.loads((store/"checkpoint.json").read_text())
+                self.assertEqual(manifest["layout"],c.DELTA_LAYOUT)
+                (store/"synthesis_context.json").write_text("{}")
+                with self.assertRaises(ValueError):c.restore(store,dest)
+
+    def test_legacy_git_context_and_verified_projection(self):
+        import tempfile,subprocess,hashlib
+        from pathlib import Path
+        from unittest.mock import patch
+        from research_v4 import crypto_supply_checkpoint as c
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp)
+            store=root/c.ROOT;store.mkdir(parents=True)
+            receipt={"observed_at":10000,"parent":None}
+            receipt["hash"]=hashlib.sha256(c.canonical(receipt)).hexdigest()[:24]
+            state={"schema":c.SUPPLY_SCHEMA,"last_batch_hash":receipt["hash"],
+                   "snapshots":{"x":{"seen":9999}},"stats":{"never_sent_to_reader":[1,2,3]}}
+            source=root/"state.json";source.write_bytes(c.canonical(state))
+            (store/"state.json").write_bytes(source.read_bytes())
+            (store/"receipt.json").write_bytes(c.canonical(receipt))
+            (store/"latest.json").write_text("{}")
+            # Exercise both paths using exact Git blobs, without network.
+            def git(*args):
+                return subprocess.check_output(["git","-C",str(root),*args],stderr=subprocess.DEVNULL)
+            git("init","-q");git("add",c.ROOT);git("-c","user.name=test","-c","user.email=test@example.com","commit","-qm","legacy")
+            ref=git("rev-parse","HEAD").decode().strip()
+            def read(ref,path,limit=c.MAX_BYTES):
+                raw=git("show",f"{ref}:{c.ROOT}{path}")
+                if not 0<len(raw)<=limit:raise ValueError("size")
+                return raw
+            def exists(ref,path):
+                return subprocess.run(["git","-C",str(root),"cat-file","-e",f"{ref}:{c.ROOT}{path}"],capture_output=True).returncode==0
+            dest=root/"projection.json"
+            with patch.object(c,"git_read",side_effect=read),patch.object(c,"git_exists",side_effect=exists),patch.object(c,"require_capacity"):
+                c.context_git(ref,dest)
+                legacy=dest.read_bytes()
+                (store/"synthesis_context.json").write_bytes(legacy)
+                c.pack(source,store,"receipt.json")
+                git("add",c.ROOT);git("-c","user.name=test","-c","user.email=test@example.com","commit","-qm","packed")
+                ref=git("rev-parse","HEAD").decode().strip()
+                c.context_git(ref,dest)
+                self.assertEqual(dest.read_bytes(),legacy)
+                self.assertNotIn(b"never_sent_to_reader",legacy)
+
 if __name__=="__main__":unittest.main()

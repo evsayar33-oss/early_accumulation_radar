@@ -179,6 +179,27 @@ class GuardianTests(unittest.TestCase):
             self.assertEqual([a['id'] for a in report['archives']],[1,2])
 
 
+    def test_supply_capacity_separates_logical_transport_and_receipts(self):
+        import base64
+        prefix="research_archive/crypto_supply/"
+        part="checkpoint/chunk-"+"a"*64+".bin"
+        manifest={"schema":"EAR.crypto-supply.checkpoint.v1","state":{"bytes":150},
+                  "parts":[{"path":part,"file":{"bytes":100}}],
+                  "context":{"bytes":50}}
+        tree={"tree":[{"path":prefix+k,"type":"blob","size":v}
+                      for k,v in ((part,100),("checkpoint.json",10),("synthesis_context.json",50),
+                                  ("receipts/2026-12/1-1.json",12))]}
+        with patch.object(guardian,"api",side_effect=[{"object":{"sha":"pinned"}},tree,
+                              {"content":base64.b64encode(json.dumps(manifest).encode()).decode()}]):
+            got=guardian.supply_capacity("a/b")
+        self.assertEqual(got["crypto_supply_state_bytes"],150)
+        self.assertEqual(got["crypto_supply_transport_bytes"],100)
+        self.assertEqual(got["crypto_supply_receipt_bytes"],12)
+        tree["tree"][0]["size"]=99
+        with patch.object(guardian,"api",side_effect=[{"object":{"sha":"pinned"}},tree,
+                              {"content":base64.b64encode(json.dumps(manifest).encode()).decode()}]):
+            with self.assertRaises(ValueError):guardian.supply_capacity("a/b")
+
     def test_capacity_archive_attempts_prioritize_and_bound(self):
         now = datetime.now(timezone.utc)
         candidates = [{"expires_at": (now + timedelta(days=1)).isoformat()}] * 100

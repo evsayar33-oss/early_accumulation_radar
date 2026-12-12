@@ -1,5 +1,6 @@
 """Independent crypto-only ownership, supply and protocol research. No orders."""
-import argparse, json, hashlib, math, os, statistics, time
+import argparse, json, hashlib, math, os, statistics, time, tempfile
+from . import crypto_supply_checkpoint as checkpoint
 from pathlib import Path
 from collections import Counter
 from itertools import combinations
@@ -234,20 +235,34 @@ def run(state,rows,health,instant):
     receipt["hash"]=digest(receipt);state["last_batch_hash"]=receipt["hash"]
     return report,receipt
 
-def atomic(path,obj):
-    data=json.dumps(obj,sort_keys=True,separators=(",",":"),allow_nan=False)+"\n"
-    if len(data.encode())>MAX_STATE:raise ValueError("STATE_CAPACITY_CHECKPOINT_PRESERVED")
-    tmp=path.with_suffix(".tmp");tmp.write_text(data);tmp.replace(path)
+def atomic(path,obj,*,state_file=False):
+    data=(json.dumps(obj,sort_keys=True,separators=(",",":"),allow_nan=False)+"\n").encode()
+    if state_file:
+        checkpoint.require_capacity(len(data),path.parent)
+    elif len(data)>MAX_STATE:raise ValueError("REPORT_CAPACITY_CHECKPOINT_PRESERVED")
+    checkpoint.atomic_bytes(path,data)
 
 def main():
     p=argparse.ArgumentParser();p.add_argument("--state",required=True);p.add_argument("--out",required=True);a=p.parse_args()
     root=Path(a.state);root.mkdir(parents=True,exist_ok=True);out=Path(a.out);out.mkdir(parents=True,exist_ok=True)
-    sp=root/"state.json";state=json.loads(sp.read_text()) if sp.exists() else empty()
-    if sp.exists():
-        previous=json.loads((root/"receipt.json").read_text())
-        claimed=previous.pop("hash")
-        if digest(previous)!=claimed or claimed!=state["last_batch_hash"]:raise ValueError("EVIDENCE_CHAIN_HEAD_MISMATCH")
-    rows,health=collect(state);report,receipt=run(state,rows,health,time.time())
-    atomic(root/"receipt.json",receipt);atomic(root/"latest.json",report);atomic(sp,state);atomic(out/"report.json",report)
+    exists=(root/"state.json").exists() or (root/"checkpoint.json").exists()
+    if (root/"checkpoint").exists() and not (root/"checkpoint.json").exists():
+        raise ValueError("SUPPLY_MISSING_MANIFEST")
+    with tempfile.TemporaryDirectory(prefix="supply-state-") as tmp:
+        sp=Path(tmp)/"state.json"
+        if exists:
+            checkpoint.restore(root,sp)
+            state=json.loads(sp.read_text())
+            checkpoint.verify_receipt(json.loads((root/"receipt.json").read_text()),state["last_batch_hash"])
+        else:
+            state=empty()
+        rows,health=collect(state);report,receipt=run(state,rows,health,time.time())
+        atomic(sp,state,state_file=True)
+        atomic(root/"receipt.json",receipt);atomic(root/"latest.json",report)
+        context=checkpoint.project_context(state,receipt["observed_at"],checkpoint.digest(sp))
+        # Projection is only a reader view; the full checkpoint remains exact.
+        atomic(root/"synthesis_context.json",context,state_file=True)
+        checkpoint.pack(sp,root,"receipt.json")
+        atomic(out/"report.json",report)
     print(json.dumps(report,indent=2))
 if __name__=="__main__":main()

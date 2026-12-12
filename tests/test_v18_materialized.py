@@ -14,6 +14,18 @@ def batch(stamp,**extra):
 
 
 class MaterializedTests(unittest.TestCase):
+    def test_ordered_stream_preserves_every_feature_and_unknown(self):
+        import io,json
+        features={'zz_long_feature':True,'aa_long_feature':False,'num':3.5,'unknown':None}
+        obj={'state':[{'one':{'features':features,'other':1},
+                       'two':{'other':2,'features':{'zz_long_feature':False}}},{},{},{},{},{},4],
+             'summary':{'count':2},'history':{'count':2}}
+        data=b''.join(m.line_bytes(x) for x in m.packed_records(obj))
+        got=m.read_packed(io.BytesIO(data),len(data))
+        self.assertEqual(json.dumps(got),json.dumps(obj))
+        with self.assertRaises(ValueError):m.read_packed(io.BytesIO(data+b'x'),len(data))
+        with self.assertRaises(ValueError):m.read_packed(io.BytesIO(data[:-1]),len(data))
+
     def test_cold_warm_exact_suffix_and_cache_corruption(self):
         with tempfile.TemporaryDirectory() as d:
             root=Path(d)/'ledger';cache=Path(d)/'cache';store=Store(Path(d)/'release')
