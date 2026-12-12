@@ -8,6 +8,7 @@ import argparse,json
 from collections import defaultdict
 from pathlib import Path
 from statistics import mean,median
+from research_v4.cost_review import classify as cost_review
 from research_v4.multimarket_exploratory import load,COST
 
 FAMILIES=("overnight_gap_continuation","overnight_gap_fade","post_shock_volatility_cooldown")
@@ -86,13 +87,13 @@ def study(series):
             valid=[r for r in subs if r["signal"]>=a and r["outcome"]<b]
             exposed=[r for r in subs if r["signal"]>=b]
             groups=[train,valid,exposed]
-            robust=all(len(g)>=n and len({r["symbol"] for r in g})>=3 and
-                 all(mean(r[k] for r in g)>0 for k in ("net","double_cost","delayed"))
-                 for g,n in zip(groups,(30,15,15)))
+            adequate=all(len(g)>=n and len({r["symbol"] for r in g})>=3
+                         for g,n in zip(groups,(30,15,15)))
+            status,stress=cost_review(groups,adequate=adequate)
             report["results"].append({"market":market,"family":fam,
                 "train":stats(train),"validation":stats(valid),
                 "previously_exposed_holdout":stats(exposed),
-                "status":"EXPLORATORY_ROBUST_NOT_VERIFIED" if robust else "FAILED_OR_INSUFFICIENT",
+                "status":status,"stress_2x_status":stress,
                 "pit_approved":False})
     return report
 
@@ -111,7 +112,7 @@ def main():
     for r in report["results"]:
         fmt=lambda x:str(x["n"])+"/"+str(x["avg_net"])
         lines.append("| "+" | ".join((r["market"],r["family"],fmt(r["train"]),
-                     fmt(r["validation"]),fmt(r["previously_exposed_holdout"]),r["status"]))+" |")
+                     fmt(r["validation"]),fmt(r["previously_exposed_holdout"]),r["status"]+(" / "+r["stress_2x_status"] if "stress_2x_status" in r else "")))+" |")
     (out/"report.md").write_text("\n".join(lines)+"\n")
     print("REGIME_EVENT_RESEARCH",len(report["results"]),"cells, no PAPER")
 

@@ -11,6 +11,7 @@ from collections import defaultdict
 from datetime import timedelta
 from pathlib import Path
 from statistics import mean, median
+from research_v4.cost_review import classify as cost_review
 from research_v4.multimarket_exploratory import load,COST
 
 FAMILIES=("relative_strength_rotation","downside_exhaustion","volume_dryup_reclaim")
@@ -121,18 +122,14 @@ def audit(series):
                 else:
                     loo.append(round(min(mean(r["net"] for r in g if r["symbol"]!=s)
                                          for s in bysymbol),4))
-            robust=adequate and all(
-                all(mean(r[k] for r in g)>0 for k in ("net","double_cost","delayed"))
-                and worst is not None and worst>0
-                for g,worst in zip(groups,loo))
+            status,stress=cost_review(groups,adequate=adequate,
+                                      concentration_ok=all(w is not None and w>0 for w in loo))
             report["results"].append({"market":market,"family":family,
                 "train":summaries[0],"validation":summaries[1],
                 "previously_exposed_holdout":summaries[2],
                 "worst_leave_one_symbol_out_avg_net":loo,
-                "diagnostic_robust":bool(robust),
-                "status":"EXPLORATORY_ROBUST_NOT_VERIFIED" if robust else
-                         "INSUFFICIENT_EVENTS_OR_SYMBOLS" if not adequate else
-                         "FAILED_STRESS_OR_SYMBOL_CONCENTRATION",
+                "diagnostic_robust":status=="BASE_COST_RESEARCH_LEAD_NOT_VERIFIED" and stress=="POSITIVE_IN_ALL_SPLITS",
+                "status":status,"stress_2x_status":stress,
                 "pit_approved":False})
     return report
 
@@ -152,7 +149,7 @@ def main():
     for r in report["results"]:
         if "family" not in r:continue
         fmt=lambda x:f'{x["n"]} / {x["avg_net"]}'
-        lines.append(f'| {r["market"]} | {r["family"]} | {fmt(r["train"])} | {fmt(r["validation"])} | {fmt(r["previously_exposed_holdout"])} | {r["worst_leave_one_symbol_out_avg_net"]} | {r["status"]} |')
+        lines.append(f'| {r["market"]} | {r["family"]} | {fmt(r["train"])} | {fmt(r["validation"])} | {fmt(r["previously_exposed_holdout"])} | {r["worst_leave_one_symbol_out_avg_net"]} | {r["status"]} / {r.get("stress_2x_status","INSUFFICIENT_EVIDENCE")} |')
     (out/"report.md").write_text("\n".join(lines)+"\n")
     print("NEW_HYPOTHESES_BIAS_AUDIT",len(report["results"]),"cells; PAPER disabled")
 
