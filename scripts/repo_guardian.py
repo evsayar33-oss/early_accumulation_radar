@@ -413,6 +413,36 @@ def read_status(repo):
     return json.loads(base64.b64decode(item["content"]))
 
 
+def supply_capacity(repo):
+    ref=api(f"repos/{repo}/git/ref/heads/research/crypto-supply-evidence")["object"]["sha"]
+    tree=api(f"repos/{repo}/git/trees/{ref}?recursive=1")
+    if tree.get("truncated"):
+        raise ValueError("incomplete supply tree")
+    prefix="research_archive/crypto_supply/"
+    files={x["path"][len(prefix):]:x["size"] for x in tree["tree"]
+           if x.get("type")=="blob" and x["path"].startswith(prefix)}
+    transport=files.get("state.json",0)+sum(v for k,v in files.items() if re.fullmatch(r"checkpoint/(?:part-[0-9]{6}|chunk-[0-9a-f]{64})\.bin",k))
+    if not transport:
+        raise ValueError("missing supply state")
+    logical=transport
+    if "checkpoint.json" in files:
+        meta=api(f"repos/{repo}/contents/{prefix}checkpoint.json?ref={ref}")
+        m=json.loads(base64.b64decode(meta["content"]))
+        if m.get("schema")!="EAR.crypto-supply.checkpoint.v1" or type(m["state"]["bytes"]) is not int or m["state"]["bytes"]<=0:
+            raise ValueError("unknown supply manifest")
+        if m["parts"]:
+            if any(files.get(p["path"])!=p["file"]["bytes"] for p in m["parts"]):
+                raise ValueError("missing supply chunk")
+        elif files.get("state.json")!=m["state"]["bytes"]:
+            raise ValueError("missing raw supply state")
+        if m.get("context",{}).get("bytes")!=files.get("synthesis_context.json"):
+            raise ValueError("missing supply context")
+        logical=m["state"]["bytes"]
+    return {"crypto_supply_transport_bytes":transport,"crypto_supply_state_bytes":logical,
+            "crypto_supply_receipt_bytes":sum(v for k,v in files.items() if k.startswith("receipts/")),
+            "crypto_supply_context_bytes":files.get("synthesis_context.json",0)}
+
+
 def v18_replay_bytes(repo):
     """Measure logical archive bytes, not compressed assets or orphan uploads."""
     ref=quote('research/v18-adaptive-evidence',safe='')
@@ -786,31 +816,11 @@ def audit(repo, apply=False, archive=True):
     else:
         report["archive_restore"] = {**(previous or {}).get("archive_restore", {}),
                                      "status": "DEFERRED_INCOMPLETE" if not release_inventory_complete else "NOT_REQUESTED"}
-    # New independent supply motor has its own growing state and receipt branch.
-    try:
-        supply_ref=api(f"repos/{repo}/git/ref/heads/research/crypto-supply-evidence")["object"]["sha"]
-        supply_tree=api(f"repos/{repo}/git/trees/{supply_ref}?recursive=1")
-        if supply_tree.get("truncated"):
-            raise ValueError("incomplete supply tree")
-        prefix="research_archive/crypto_supply/"
-        files={x["path"][len(prefix):]:x["size"] for x in supply_tree["tree"]
-               if x.get("type")=="blob" and x["path"].startswith(prefix)}
-        transport=files.get("state.json",0)+sum(v for k,v in files.items() if re.fullmatch(r"checkpoint/(?:part-[0-9]{6}|chunk-[0-9a-f]{64})\.bin",k))
-        if not transport:raise ValueError("missing supply state")
-        metrics["crypto_supply_transport_bytes"]=transport
-        metrics["crypto_supply_state_bytes"]=transport
-        if "checkpoint.json" in files:
-            meta=api(f"repos/{repo}/contents/{prefix}checkpoint.json?ref={supply_ref}")
-            m=json.loads(base64.b64decode(meta["content"]))
-            if m.get("schema")!="EAR.crypto-supply.checkpoint.v1":
-                raise ValueError("unknown supply manifest")
-            metrics["crypto_supply_state_bytes"]=m["state"]["bytes"]
-        metrics["crypto_supply_receipt_bytes"]=sum(v for k,v in files.items() if k.startswith("receipts/"))
-        metrics["crypto_supply_context_bytes"]=files.get("synthesis_context.json",0)
-    except subprocess.CalledProcessError as exc:
-        if "404" not in (exc.stderr or ""):errors.append(f"Supply capacity: {type(exc).__name__}")
-    except Exception as exc:
-        errors.append(f"Supply capacity: {type(exc).__name__}")
+    if repo.rsplit("/",1)[-1]=="early_accumulation_radar":
+        try:
+            metrics.update(supply_capacity(repo))
+        except Exception as exc:
+            errors.append(f"Supply capacity: {type(exc).__name__}")
     limits = {"repository_bytes": 700 * MIB, "artifact_bytes": 400 * MIB, "cache_bytes": 8 * GIB,
               'checkpoint_uncompressed_bytes': 576 * MIB, 'v18_logical_replay_bytes': 700 * MIB,
               'crypto_supply_state_bytes':96*MIB,'crypto_supply_receipt_bytes':400*MIB,'crypto_supply_context_bytes':96*MIB}

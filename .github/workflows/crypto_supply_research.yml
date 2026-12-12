@@ -25,6 +25,24 @@ jobs:
         with:
           python-version: '3.11'
       - run: python -m unittest discover -s tests -p 'test_crypto_supply.py' -v
+      - name: Verify the actual pinned supply source context (read only)
+        if: github.ref_name == 'fix/guardian-crypto-supply-capacity-20261212'
+        run: |
+          set -euo pipefail
+          git fetch --depth=1 origin refs/heads/research/crypto-supply-evidence
+          source=$(git rev-parse FETCH_HEAD)
+          python -m research_v4.crypto_supply_checkpoint context-git "$source" "$RUNNER_TEMP/context.json"
+          python - "$RUNNER_TEMP/context.json" <<'PY'
+          import json,math,sys
+          from research_v4.v18_crypto_supply_synthesis import contexts
+          from pathlib import Path
+          p=Path(sys.argv[1]);c=json.loads(p.read_bytes())
+          asof=math.ceil(c['projection_asof']*1000)
+          _,report=contexts(c,asof)
+          assert c['time_unit']=='s' and all(0<=c['projection_asof']-x['seen']<=7200 for x in c['snapshots'].values())
+          print('VERIFIED_SUPPLY_CONTEXT',json.dumps({'bytes':p.stat().st_size,'fresh_snapshots':len(c['snapshots']),
+                 'source_state_sha256':c['source_state_sha256'],'eligible_ticker_source_pairs':report['eligible_ticker_source_pairs']}))
+          PY
   observe:
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
     needs: test

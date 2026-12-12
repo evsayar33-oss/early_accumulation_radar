@@ -180,14 +180,14 @@ class SupplyCheckpointTests(unittest.TestCase):
             self.assertEqual(set(context["snapshots"]),{"fresh"})
             (store/"synthesis_context.json").write_bytes(c.canonical(context))
             c.verify_receipt(receipt,state["last_batch_hash"])
-            with patch.object(c,"require_capacity"),patch.object(c,"SPLIT_AT",8),patch.object(c,"ANCHOR_AT",9),patch.object(c,"ANCHOR_MIN",16),patch.object(c,"SHARD_BYTES",128):
+            with patch.object(c,"require_capacity"),patch.object(c,"SPLIT_AT",8),patch.object(c,"ANCHOR_AT",9),patch.object(c,"SECTION_MIN",32),patch.object(c,"SHARD_BYTES",512):
                 c.pack(source,store,"receipt.json")
                 dest=root/"restored.json"
                 self.assertEqual(c.restore(store,dest),"SHA256_VERIFIED")
                 self.assertEqual(dest.read_bytes(),raw)
                 self.assertFalse((store/"state.json").exists())
                 manifest=json.loads((store/"checkpoint.json").read_text())
-                self.assertEqual(manifest["layout"],c.LAYOUT)
+                self.assertEqual(manifest["layout"],c.PARTITION_LAYOUT)
                 (store/"synthesis_context.json").write_text("{}")
                 with self.assertRaises(ValueError):c.restore(store,dest)
 
