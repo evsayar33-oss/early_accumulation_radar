@@ -7,7 +7,7 @@ on:
     paths: ['research_v4/crypto_supply*.py', 'tests/test_crypto_supply.py', '.github/workflows/crypto_supply_research.yml']
   workflow_dispatch:
   schedule:
-    - cron: '39 */2 * * *'
+    - cron: '03 */2 * * *'
 permissions:
   contents: read
 concurrency:
