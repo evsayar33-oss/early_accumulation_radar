@@ -39,6 +39,12 @@ class ForwardStudyTests(unittest.TestCase):
             e=later["events"][0]
             self.assertEqual(e["signal_session"],"2026-01-21")
             self.assertEqual(e["next_open_to_fifth_close_raw_move_pct"],10.0)
+            self.assertEqual(e["base_1x_round_trip_pct"],2.0)
+            self.assertEqual(e["stress_2x_round_trip_pct"],4.0)
+            self.assertEqual(e["raw_move_minus_assumed_cost_pct_NOT_FILL"],8.0)
+            self.assertEqual(later["by_market"]["BIST"]["mean_net_1x_pct_NOT_FILL"],8.0)
+            self.assertEqual(later["by_market"]["BIST"]["mean_net_2x_pct_NOT_FILL"],6.0)
+            self.assertIsNone(later["by_market"]["US"]["mean_net_1x_pct_NOT_FILL"])
             self.assertLess(e["signal_first_observed_ms"],e["next_open_first_observed_ms"])
             self.assertLess(e["next_open_first_observed_ms"],e["outcome_first_observed_ms"])
             self.assertFalse(later["alpha_approved"])
