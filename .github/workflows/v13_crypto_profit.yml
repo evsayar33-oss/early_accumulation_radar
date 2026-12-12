@@ -88,6 +88,9 @@ jobs:
           if report['source_status']!='FRESH_V8_RESEARCH_OBSERVATIONS':
               print('::warning title=V8 producer stale::V13 crypto paused all new signals; V8 freshness watchdog will request recovery')
           PY
+      - name: Register separate 1x-only research shadow (no orders)
+        continue-on-error: true
+        run: python -m research_v4.v13_baseline_shadow --mode crypto --native-report out/v13_crypto/report.json --state "$V13_CRYPTO_ROOT/research_archive/v13_crypto" --out "$V13_CRYPTO_ROOT/research_archive/v13_crypto/baseline_1x/latest.json"
       - uses: actions/upload-artifact@v6
         if: always()
         with:
