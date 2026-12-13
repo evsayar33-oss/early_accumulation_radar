@@ -9,6 +9,7 @@ import subprocess
 import tempfile
 from datetime import datetime, timezone
 from pathlib import Path
+from urllib.error import HTTPError
 from urllib.parse import urlencode
 from urllib.request import Request, urlopen
 
@@ -247,6 +248,26 @@ def supply_handoff_due(previous, ref, now_ms):
     return age >= V18_HANDOFF_GAP
 
 
+def read_v18_receipt(repo, token):
+    # The watchdog only needs the small published receipt. Do not fetch the
+    # growing V18 evidence branch into the routine polling job.
+    query = urlencode({"ref": "research/v18-adaptive-evidence"})
+    url = f"https://api.github.com/repos/{repo}/contents/research_archive/v18/latest.json?{query}"
+    headers = {"Authorization": f"Bearer {token}", "Accept": "application/vnd.github.raw+json",
+               "X-GitHub-Api-Version": "2022-11-28"}
+    maximum = 2 * 1024 * 1024
+    try:
+        with urlopen(Request(url, headers=headers), timeout=15) as response:
+            raw = response.read(maximum + 1)
+    except HTTPError as exc:
+        if exc.code == 404:
+            return None
+        raise
+    if not 0 < len(raw) <= maximum:
+        raise ValueError("V18_RECEIPT_CAPACITY")
+    return json.loads(raw)
+
+
 def check_supply(repo, token, branch, now_ms, *, completed_supply=False):
     try:
         ref, context = read_supply_context()
@@ -260,9 +281,11 @@ def check_supply(repo, token, branch, now_ms, *, completed_supply=False):
         if result["recovery_due"] and not completed_supply:
             result["recovery"] = recover(SUPPLY_WORKFLOW, repo, token, branch, now_ms,
                                          verify_active=True)
-        elif completed_supply and result["status"] == "HEALTHY":
-            raw = read_ledger("research/v18-adaptive-evidence", "research_archive/v18/latest.json")
-            prior = json.loads(raw) if raw is not None else None
+        elif result["status"] == "HEALTHY":
+            # A producer completion can occur just after V18 captured stale
+            # input; normal watchdog wakes can reconsider once the gap is due.
+            # The same immutable SHA and both cooldown locks still apply.
+            prior = read_v18_receipt(repo, token)
             if supply_handoff_due(prior, ref, now_ms):
                 result["recovery"] = recover(V18_WORKFLOW, repo, token, branch, now_ms,
                                              verify_active=True,
