@@ -161,6 +161,29 @@ class CryptoSupply(unittest.TestCase):
         self.assertEqual(fee_values({"protocols":[{"defillamaId":"10","total24h":17},{"defillamaId":"10","total24h":18}]},index),{})
 
 class SupplyCheckpointTests(unittest.TestCase):
+    def test_early_compression_keeps_exact_supply_evidence(self):
+        import tempfile,json
+        from pathlib import Path
+        from unittest.mock import patch
+        from research_v4 import crypto_supply_checkpoint as c
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp);store=root/"store";store.mkdir()
+            source=root/"state.json";dest=root/"restored.json"
+            raw=c.canonical({"stats":{"observations":[{"n":i,"feature":"supply"} for i in range(50000)]}})+b"\n"
+            self.assertGreater(len(raw),c.EARLY_DELTA_AT)
+            self.assertLess(len(raw),c.SPLIT_AT)
+            source.write_bytes(raw)
+            (store/"latest.json").write_text("{}")
+            (store/"synthesis_context.json").write_text("{}")
+            with patch.object(c,"require_capacity"):
+                c.pack(source,store)
+                manifest=json.loads((store/"checkpoint.json").read_text())
+                self.assertEqual(manifest["layout"],c.DELTA_LAYOUT)
+                self.assertLess(sum(p["file"]["bytes"] for p in manifest["parts"]),len(raw)*.75)
+                self.assertEqual(c.restore(store,dest),"SHA256_VERIFIED")
+                self.assertEqual(dest.read_bytes(),raw)
+                self.assertEqual(manifest["context"],c.descriptor(store/"synthesis_context.json"))
+
     def test_lossless_checkpoint_context_and_corruption(self):
         import tempfile,json,hashlib
         from pathlib import Path
