@@ -12,6 +12,11 @@ on:
       - 'research_v4/v18_*.py'
       - 'tests/test_v18_*.py'
   workflow_dispatch:
+    inputs:
+      supply_handoff_commit:
+        description: Optional watchdog-pinned supply evidence SHA; read-only recheck before research
+        type: string
+        required: false
   schedule:
     - cron: '23 */2 * * *'
   workflow_run:
@@ -77,14 +82,52 @@ jobs:
                   print("NATIVE_4H_UNAVAILABLE", venue, type(exc).__name__)
           assert successes, "No native 4h research source was verified"
           PY
+  handoff-validation:
+    if: github.event_name == 'workflow_dispatch' && inputs.supply_handoff_commit != '' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    outputs:
+      eligible: ${{ steps.validate.outputs.eligible }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.11'
+      - id: validate
+        name: Recheck pinned fresh evidence under the production workflow lock
+        env:
+          REQUESTED_SOURCE: ${{ inputs.supply_handoff_commit }}
+        run: |
+          python - <<'PY'
+          import json, os, time
+          from radar.watchdog import assess_supply, read_ledger, read_supply_context, supply_handoff_due
+          ref, context = read_supply_context()
+          raw = read_ledger("research/v18-adaptive-evidence", "research_archive/v18/latest.json")
+          now_ms = int(time.time() * 1000)
+          eligible = (ref == os.environ["REQUESTED_SOURCE"]
+                      and assess_supply(context, now_ms)["status"] == "HEALTHY"
+                      and supply_handoff_due(json.loads(raw) if raw is not None else None, ref, now_ms))
+          with open(os.environ["GITHUB_OUTPUT"], "a") as out:
+              print(f"eligible={str(eligible).lower()}", file=out)
+          print("Supply handoff:", "eligible" if eligible else "not due")
+          PY
   research:
+    needs: handoff-validation
     if: >-
-      (github.event_name == 'workflow_run' &&
+      ${{ !cancelled() &&
+      ((github.event_name != 'workflow_dispatch' || inputs.supply_handoff_commit == '')
+        && needs.handoff-validation.result == 'skipped' ||
+       needs.handoff-validation.result == 'success' && needs.handoff-validation.outputs.eligible == 'true') &&
+      ((github.event_name == 'workflow_run' &&
        github.event.workflow_run.conclusion == 'success' &&
        github.event.workflow_run.head_branch == 'main' &&
        github.event.workflow_run.head_repository.full_name == github.repository) ||
       ((github.event_name == 'workflow_dispatch' || github.event_name == 'push' || github.event_name == 'schedule') &&
-       github.ref == 'refs/heads/main')
+       github.ref == 'refs/heads/main')) }}
     runs-on: ubuntu-latest
     timeout-minutes: 40
     permissions:
@@ -316,14 +359,21 @@ jobs:
           fi
       - name: Load verified crypto supply observations for motor synthesis
         if: github.event_name != 'pull_request'
+        env:
+          REQUESTED_SOURCE: ${{ inputs.supply_handoff_commit }}
         run: |
           set -euo pipefail
           mkdir -p out/v18_input
           if git fetch -q --depth=1 origin refs/heads/research/crypto-supply-evidence; then
             supply_commit=$(git rev-parse FETCH_HEAD)
+            if [[ -n "${REQUESTED_SOURCE:-}" && "$supply_commit" != "$REQUESTED_SOURCE" ]]; then
+              echo "::notice::Bound handoff source changed; no research state will be written"
+              exit 1
+            fi
             python -m research_v4.crypto_supply_checkpoint context-git "$supply_commit" out/v18_input/crypto_supply_state.json
             echo "V18_SUPPLY_SOURCE_COMMIT=$supply_commit" >> "$GITHUB_ENV"
           else
+            if [[ -n "${REQUESTED_SOURCE:-}" ]]; then exit 1; fi
             echo "::notice::Crypto supply evidence branch is not available; V18 continues without cross-motor observations"
           fi
       - name: Observe native completed candles, settle old events and learn

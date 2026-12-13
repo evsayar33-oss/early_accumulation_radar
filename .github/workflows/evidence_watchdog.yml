@@ -14,6 +14,7 @@ on:
       - Research V2 sampled tape and immutable evidence
       - V15 Crypto autonomous evidence and strategy discovery health (NO TRADING)
       - Native data-first strategy research (NO ORDERS)
+      - Crypto ownership, supply and protocol shock research (NO ORDERS)
     types: [completed]
     branches: [main]
   schedule:
@@ -29,7 +30,8 @@ jobs:
     if: >-
       github.event_name != 'workflow_run' ||
       (github.event.workflow_run.head_repository.full_name == github.repository &&
-      (github.event.workflow_run.name != 'Research V2 sampled tape and immutable evidence' ||
+      ((github.event.workflow_run.name != 'Research V2 sampled tape and immutable evidence' &&
+       github.event.workflow_run.name != 'Crypto ownership, supply and protocol shock research (NO ORDERS)') ||
       github.event.workflow_run.conclusion == 'success'))
     runs-on: ubuntu-latest
     timeout-minutes: 8
@@ -47,6 +49,8 @@ jobs:
       - name: Check remote evidence and dispatch stale producers
         env:
           GH_TOKEN: ${{ github.token }}
+          # Never dispatch the new lanes on workflow-code pushes or manual inspection.
+          WATCHDOG_SUPPLY_MODE: ${{ github.event_name == 'workflow_run' && github.event.workflow_run.name == 'Crypto ownership, supply and protocol shock research (NO ORDERS)' && 'producer' || (github.event_name == 'schedule' || github.event_name == 'workflow_run') && 'periodic' || 'off' }}
           WATCHDOG_DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
         run: python -m radar.watchdog --out out/watchdog_health.json
       - uses: actions/upload-artifact@v4
