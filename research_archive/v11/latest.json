@@ -1,6 +1,6 @@
 {
   "active_trials": [],
-  "asof_utc": "2026-12-12T17:02:28.252363+00:00",
+  "asof_utc": "2026-12-13T16:14:39.596934+00:00",
   "claims": {
     "association_not_causation": true,
     "matched_controls_not_full_universe_ppv": true,
@@ -29,7 +29,7 @@
   "frozen_hypotheses_total": 0,
   "is_new_lock_checkpoint_now": false,
   "matured_case_control_samples": 0,
-  "methodology_sha256": "ba79163a2849da8250ce31b817f7224b4b52fdeb53e743cfa2e4a5981a7b8a5e",
+  "methodology_sha256": "d822351cbfaaf91216840c5c3a6e651854f22529688d460f44e4b78c8f0e1088",
   "minimum_days_between_same_direction_locks": 14,
   "new_hypotheses_frozen": 0,
   "new_lock_checkpoint_utc_weekday": 0,
@@ -40,6 +40,6 @@
   "source_outcome_counts": {
     "PENDING_INCOMPLETE_FUTURE_SNAPSHOTS": 480
   },
-  "source_scans_in_window": 173,
-  "source_sha256": "8665221e6aae6ff1a7532c48ef684ea1fba625e9f2ef380bdaeaac730f6aafe5"
+  "source_scans_in_window": 181,
+  "source_sha256": "222cfda5b81d8cbdc60ac6a45c9662421d17ce99b7b85c477e346c5bb9cafa2d"
 }
