@@ -125,6 +125,35 @@ class MaterializedTests(unittest.TestCase):
                         self.assertEqual(decode.call_count,1)
                     self.assertFalse(list(fresh.glob("ledger-*.jsonl")))
 
+    def test_durable_projection_exact_readback_and_corruption(self):
+        import hashlib
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d);payload=b'projection';sha=hashlib.sha256(payload).hexdigest()
+            r={'bytes':len(payload),'sha256':sha}
+            def remote(*args):
+                target=Path(args[args.index('--dir')+1])/args[args.index('--pattern')+1]
+                target.write_bytes(payload)
+                return ''
+            with patch.object(m,'durable_command',side_effect=remote):
+                self.assertTrue(m.durable_readback('owner/repo',r,root))
+            self.assertEqual((root/m.FILE).read_bytes(),payload)
+            with patch.object(m,'durable_command',side_effect=remote):
+                self.assertFalse(m.durable_readback('owner/repo',{**r,'sha256':'a'*64},root))
+            self.assertEqual((root/m.FILE).read_bytes(),payload)
+
+    def test_durable_publish_does_not_rotate_without_remote_proof(self):
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d);name='projection-'+'a'*64+'.json.gz'
+            r={'bytes':10,'sha256':'a'*64}
+            items=[{'name':name,'id':1,'state':'uploaded','size':10}]+[
+                {'name':'projection-'+str(i)*64+'.json.gz','id':i,'state':'uploaded','created_at':str(i)} for i in range(2,6)]
+            with patch.object(m,'receipt',return_value=r),patch.object(m,'cache_key',return_value='key'),patch.object(m.archive,'manifest',return_value=[]),patch.object(m,'durable_inventory',return_value=items),patch.object(m,'durable_readback',return_value=False),patch.object(m,'durable_command') as command:
+                self.assertFalse(m.durable_publish(root,root,'owner/repo'))
+                command.assert_not_called()
+            with patch.object(m,'receipt',return_value=r),patch.object(m,'cache_key',return_value='key'),patch.object(m.archive,'manifest',return_value=[]),patch.object(m,'durable_inventory',return_value=items),patch.object(m,'durable_readback',return_value=True),patch.object(m,'durable_command') as command:
+                self.assertTrue(m.durable_publish(root,root,'owner/repo'))
+                self.assertEqual(command.call_count,2)
+
     def test_measured_budget_rejects_without_losing_evidence(self):
         with tempfile.TemporaryDirectory() as d:
             root=Path(d)/'ledger';cache=Path(d)/'cache';store=Store(Path(d)/'release')

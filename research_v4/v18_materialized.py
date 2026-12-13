@@ -335,10 +335,98 @@ def cache_key(root,directory=None):
     return 'ear-v18-materialized-v3-'+r['sha256']
 
 
+
+# Derived, disposable projections only. The sealed evidence remains authoritative.
+DURABLE_TAG='v18-derived-materialization-v1'
+DURABLE_NAME=re.compile(r'projection-([a-f0-9]{64})\.json\.gz')
+
+def durable_command(*args):
+    import subprocess
+    return subprocess.check_output(['gh',*args],stderr=subprocess.PIPE,timeout=120,text=True)
+
+def durable_inventory(repo):
+    release=json.loads(durable_command('api',f'repos/{repo}/releases/tags/{DURABLE_TAG}'))
+    pages=json.loads(durable_command('api','--paginate','--slurp',f'repos/{repo}/releases/{release["id"]}/assets?per_page=100'))
+    items=[x for page in pages for x in page]
+    if len({x['name'] for x in items})!=len(items):raise ValueError('duplicate projection assets')
+    return items
+
+def durable_readback(repo,r,directory):
+    directory=Path(directory);directory.mkdir(parents=True,exist_ok=True)
+    name='projection-'+r['sha256']+'.json.gz'
+    if r['bytes']>max(0,shutil.disk_usage(directory).free-max(GIB,shutil.disk_usage(directory).total//10)):
+        return False
+    with tempfile.TemporaryDirectory(dir=directory) as tmp:
+        durable_command('release','download',DURABLE_TAG,'-R',repo,'--pattern',name,'--dir',tmp)
+        p=Path(tmp)/name
+        if p.stat().st_size!=r['bytes'] or archive.sha(p)!=r['sha256']:return False
+        os.replace(p,directory/FILE)
+    return True
+
+def durable_restore(root,directory,repo):
+    import subprocess
+    r=receipt(Path(root),archive.manifest(Path(root)))
+    if r is None:return False
+    if cache_key(root,directory):return True
+    try:
+        return durable_readback(repo,r,directory)
+    except (OSError,ValueError,TypeError,KeyError,subprocess.SubprocessError):
+        return cache_skip('DURABLE_RESTORE_UNAVAILABLE')
+
+def durable_publish(root,directory,repo):
+    import subprocess
+    root,directory=Path(root),Path(directory)
+    r=receipt(root,archive.manifest(root))
+    if r is None or not cache_key(root,directory):return False
+    name='projection-'+r['sha256']+'.json.gz'
+    try:
+        try:items=durable_inventory(repo)
+        except subprocess.CalledProcessError as exc:
+            if 'HTTP 404' not in str(exc.stderr):raise
+            durable_command('release','create',DURABLE_TAG,'-R',repo,'--target',os.environ['GITHUB_SHA'],
+                            '--title','Derived V18 projections (disposable)','--notes','Non-authoritative cache only. Original evidence retained separately.','--latest=false')
+            items=durable_inventory(repo)
+        existing=[x for x in items if x['name']==name]
+        if not existing:
+            # Never overwrite an immutable projection or exceed a bounded cache inventory.
+            if len(items)>=8:return cache_skip('DURABLE_INVENTORY_BUDGET')
+            with tempfile.TemporaryDirectory(dir=directory) as tmp:
+                p=Path(tmp)/name
+                os.link(directory/FILE,p)
+                durable_command('release','upload',DURABLE_TAG,str(p),'-R',repo)
+        items=durable_inventory(repo)
+        match=[x for x in items if x['name']==name and x.get('state')=='uploaded' and x.get('size')==r['bytes']]
+        if len(match)!=1:return cache_skip('DURABLE_REMOTE_IDENTITY')
+        digest_value=match[0].get('digest')
+        if digest_value and digest_value!='sha256:'+r['sha256']:return cache_skip('DURABLE_REMOTE_DIGEST')
+        # A fresh upload must be read back. An already published exact asset
+        # with matching server digest needs no repeated network transfer.
+        if not existing or not digest_value:
+            with tempfile.TemporaryDirectory(dir=directory) as tmp:
+                if not durable_readback(repo,r,Path(tmp)):return cache_skip('DURABLE_REMOTE_READBACK')
+        # Retain this exact projection and the two newest other derived copies.
+        # The authoritative ledger is not in this dedicated release.
+        others=sorted((x for x in items if x['name']!=name and DURABLE_NAME.fullmatch(x['name'])
+                       and x.get('state')=='uploaded' and type(x.get('id')) is int
+                       and isinstance(x.get('created_at'),str)),
+                      key=lambda x:(x['created_at'],x['id']),reverse=True)
+        for old in others[2:]:
+            durable_command('api','--method','DELETE',f'repos/{repo}/releases/assets/{old["id"]}')
+        print('V18_DURABLE_MATERIALIZED '+json.dumps({'bytes':r['bytes'],'sha256':r['sha256']}),flush=True)
+        return True
+    except (OSError,ValueError,TypeError,KeyError,subprocess.SubprocessError):
+        return cache_skip('DURABLE_PUBLISH_UNAVAILABLE')
+
+
 if __name__=='__main__':
     import argparse
     parser=argparse.ArgumentParser()
     parser.add_argument('--ledger',type=Path,required=True)
     parser.add_argument('--cache',type=Path)
+    parser.add_argument('--durable',choices=['restore','publish'])
     args=parser.parse_args()
-    print(cache_key(args.ledger,args.cache))
+    if args.durable:
+        if args.cache is None:parser.error('--cache required')
+        action=durable_restore if args.durable=='restore' else durable_publish
+        action(args.ledger,args.cache,os.environ['GITHUB_REPOSITORY'])
+    else:print(cache_key(args.ledger,args.cache))
