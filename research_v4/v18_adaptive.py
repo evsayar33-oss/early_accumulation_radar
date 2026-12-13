@@ -1084,6 +1084,9 @@ def run(state,panels,settle,asof,metadata,macro,specs_by_market,cursor=None,allo
                 "supply_context":supply_coverage,"catalog_conditions":len(v18_crypto_supply_synthesis.all_conditions()),
                 "source_lanes":list(v18_crypto_supply_synthesis.SOURCES),
                 "conditions_per_source_cycle":v18_crypto_supply_synthesis.CONDITIONS_PER_SOURCE,
+                "join_status":("PLANS_AVAILABLE" if supply_plans else
+                    "NO_MATCHED_FIRST_SEEN_FEATURES" if not active_supply_features and supply_context else
+                    "NO_ELIGIBLE_RULE_PAIRS" if active_supply_features else supply_coverage["status"]),
                 "cross_rules_planned":len(supply_plans),
                 "cross_rules_registered":sum(a["rule_id"] in supply_plans for a in strategy_new),
                 "cross_rules_active":sum(a["rule_id"] in supply_plans for a in strategy_active),
@@ -1103,7 +1106,7 @@ def run(state,panels,settle,asof,metadata,macro,specs_by_market,cursor=None,allo
 def main():
     p=argparse.ArgumentParser()
     p.add_argument("--state",required=True);p.add_argument("--out",required=True)
-    p.add_argument("--equity-csv");p.add_argument("--equity-quality");p.add_argument("--macro");p.add_argument("--v8-ledger");p.add_argument("--forward-priority");p.add_argument("--crypto-supply-state")
+    p.add_argument("--equity-csv");p.add_argument("--equity-quality");p.add_argument("--macro");p.add_argument("--v8-ledger");p.add_argument("--forward-priority");p.add_argument("--crypto-supply-state");p.add_argument("--crypto-supply-source-commit")
     p.add_argument("--symbols",type=int,default=source.MAX_SYMBOLS)
     p.add_argument("--skip-crypto",action="store_true");a=p.parse_args()
     if not 1<=a.symbols<=source.MAX_SYMBOLS:raise ValueError("SYMBOL_BUDGET")
@@ -1170,7 +1173,14 @@ def _run_main(a,path,prior,materialized):
     crypto_supply_state={}
     if a.crypto_supply_state and Path(a.crypto_supply_state).is_file():
         candidate=json.loads(Path(a.crypto_supply_state).read_text())
-        if candidate.get("schema")=="EAR_CRYPTO_SUPPLY_V1":crypto_supply_state=candidate
+        if candidate.get("schema")=="EAR_CRYPTO_SUPPLY_V1":
+            candidate.pop("verified_source_commit",None)
+            if a.crypto_supply_source_commit:
+                commit=a.crypto_supply_source_commit
+                if len(commit)!=40 or any(c not in "0123456789abcdef" for c in commit):
+                    raise ValueError("INVALID_SUPPLY_SOURCE_COMMIT")
+                candidate["verified_source_commit"]=commit
+            crypto_supply_state=candidate
         else:meta["CRYPTO_SUPPLY_SYNTHESIS"]={"status":"INVALID_SUPPLY_STATE_SCHEMA"}
     report=run(path,panels,settle,seen,meta,macro,specs,cursor,legacy=legacy,verified_prior=prior,_restored_prior=materialized,crypto_supply_state=crypto_supply_state)
     out=Path(a.out);out.mkdir(parents=True,exist_ok=True)

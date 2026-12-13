@@ -54,7 +54,11 @@ def base_ticker(symbol):
 def contexts(state, asof):
     """Return fresh, unique-by-source ticker context; ambiguous tickers are excluded."""
     grouped = defaultdict(lambda: defaultdict(dict))
-    snapshots = state.get("snapshots", {}) if isinstance(state, dict) else {}
+    state = state if isinstance(state, dict) else {}
+    snapshots = state.get("snapshots", {})
+    valid_snapshots = isinstance(snapshots, dict)
+    if not valid_snapshots:
+        snapshots = {}
     # Source V1 writes Unix seconds; V18 clocks are integer milliseconds.
     # An explicit unit is mandatory for a projected state. Legacy source V1
     # has a documented seconds clock; schema-less fixtures may use ms.
@@ -64,18 +68,31 @@ def contexts(state, asof):
     def millis(value):
         return math.ceil(value*(1000 if unit=="s" else 1))
     projection=state.get("projection_asof")
-    if projection is not None and (type(projection) not in (int,float) or not math.isfinite(projection)
-                                   or millis(projection)>asof):
-        snapshots={}
-    for snap in snapshots.values():
+    projection_valid = projection is None or (
+        type(projection) in (int, float) and math.isfinite(projection) and millis(projection) <= asof
+    )
+    latest_snapshot_ms = None
+    fresh_snapshots = 0
+    stale_snapshots = 0
+    future_snapshots = 0
+    for snap in (snapshots.values() if projection_valid else []):
         if not isinstance(snap, dict):
             continue
         source, ticker, asset = snap.get("source"), str(snap.get("symbol", "")).upper(), snap.get("asset")
         seen = snap.get("seen")
         if source not in SOURCES or not ticker.isalnum() or not 2 <= len(ticker) <= 20 or not isinstance(asset, str) or type(seen) not in (int, float):
             continue
-        if not math.isfinite(seen) or not 0 <= asof - millis(seen) <= MAX_AGE_MS:
+        if not math.isfinite(seen):
             continue
+        seen_ms = millis(seen)
+        if seen_ms > asof:
+            future_snapshots += 1
+            continue
+        latest_snapshot_ms = seen_ms if latest_snapshot_ms is None else max(latest_snapshot_ms, seen_ms)
+        if asof - seen_ms > MAX_AGE_MS:
+            stale_snapshots += 1
+            continue
+        fresh_snapshots += 1
         old = grouped[source][ticker].get(asset)
         if old is None or seen > old.get("seen", 0):
             grouped[source][ticker][asset] = snap
@@ -128,7 +145,22 @@ def contexts(state, asof):
                 entry = result.setdefault(ticker, {"features": {}, "times": {}})
                 entry["features"].update(flags)
                 entry["times"].update(times)
+    if not state:
+        status = "MISSING_SUPPLY_CONTEXT"
+    elif not projection_valid or not valid_snapshots:
+        status = "INVALID_OR_FUTURE_SUPPLY_PROJECTION"
+    elif fresh_snapshots:
+        status = "FRESH_SUPPLY_CONTEXT" if eligible else "FRESH_SUPPLY_NO_ELIGIBLE_JOIN"
+    elif stale_snapshots:
+        status = "STALE_SUPPLY_CONTEXT"
+    else:
+        status = "NO_VALID_ASOF_SUPPLY_SNAPSHOTS"
     return result, {
+        "status": status, "source_commit": state.get("verified_source_commit"),
+        "latest_snapshot_age_ms": None if latest_snapshot_ms is None else asof - latest_snapshot_ms,
+        "max_snapshot_age_ms": MAX_AGE_MS,
+        "fresh_snapshots": fresh_snapshots, "stale_snapshots": stale_snapshots,
+        "future_snapshots": future_snapshots,
         "source_lane": SUPPLY_VERSION, "join_policy": "unique_provider_asset_per_ticker",
         "ambiguous_ticker_source_pairs": ambiguous, "eligible_ticker_source_pairs": eligible,
         "active_conditions_per_source": CONDITIONS_PER_SOURCE,

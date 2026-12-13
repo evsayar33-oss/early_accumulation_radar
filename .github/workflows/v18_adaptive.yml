@@ -315,7 +315,7 @@ jobs:
           if git fetch -q --depth=1 origin refs/heads/research/crypto-supply-evidence; then
             supply_commit=$(git rev-parse FETCH_HEAD)
             python -m research_v4.crypto_supply_checkpoint context-git "$supply_commit" out/v18_input/crypto_supply_state.json
-            echo "V18_SUPPLY_STATE=out/v18_input/crypto_supply_state.json" >> "$GITHUB_ENV"
+            echo "V18_SUPPLY_SOURCE_COMMIT=$supply_commit" >> "$GITHUB_ENV"
           else
             echo "::notice::Crypto supply evidence branch is not available; V18 continues without cross-motor observations"
           fi
@@ -332,7 +332,10 @@ jobs:
           if test -f out/v18_input/macro.json; then ARGS+=(--macro out/v18_input/macro.json); fi
           if test -s out/v18_input/v8.jsonl; then ARGS+=(--v8-ledger out/v18_input/v8.jsonl); fi
           if test -s out/v18_input/forward_priority.json; then ARGS+=(--forward-priority out/v18_input/forward_priority.json); fi
-          if test -s out/v18_input/crypto_supply_state.json; then ARGS+=(--crypto-supply-state out/v18_input/crypto_supply_state.json); fi
+          if test -s out/v18_input/crypto_supply_state.json; then
+            ARGS+=(--crypto-supply-state out/v18_input/crypto_supply_state.json)
+            if test -n "${V18_SUPPLY_SOURCE_COMMIT:-}"; then ARGS+=(--crypto-supply-source-commit "$V18_SUPPLY_SOURCE_COMMIT"); fi
+          fi
           python -m research_v4.v18_adaptive --state "$V18_ROOT/research_archive/v18/ledger" --out out/v18_adaptive "${ARGS[@]}"
           python - <<'PY' >> "$GITHUB_STEP_SUMMARY"
           import json
