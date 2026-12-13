@@ -153,6 +153,12 @@ jobs:
         with:
           path: ${{ runner.temp }}/v18-materialized/state.json.gz
           key: ${{ steps.materialized_plan.outputs.key }}
+      - name: Recover pinned projection from durable derived release on cache miss
+        if: steps.materialized_restore.outputs.cache-hit != 'true' && steps.materialized_plan.outputs.key != ''
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python -m research_v4.v18_materialized --ledger "$V18_ROOT/research_archive/v18/ledger" --cache "$V18_MATERIALIZED_CACHE" --durable restore
       - name: Select sparse archive for warm materialization or measured cold disk pressure
         env:
           MATERIALIZED_HIT: ${{ steps.materialized_restore.outputs.cache-hit }}
@@ -162,8 +168,9 @@ jobs:
           import os
           from pathlib import Path
           from research_v4.v18_archive import sparse_required
+          from research_v4.v18_materialized import cache_key
           root = Path(os.environ["V18_ROOT"]) / "research_archive/v18/ledger"
-          warm = os.environ.get("MATERIALIZED_HIT") == "true"
+          warm = bool(cache_key(root, Path(os.environ["V18_MATERIALIZED_CACHE"])))
           pressure = sparse_required(root, Path(os.environ["RUNNER_TEMP"]))
           if warm or pressure:
               with open(os.environ["GITHUB_ENV"], "a") as out:
@@ -368,6 +375,12 @@ jobs:
           set -euo pipefail
           KEY=$(python -m research_v4.v18_materialized --ledger "$V18_ROOT/research_archive/v18/ledger" --cache "$RUNNER_TEMP/v18-materialized")
           echo "key=$KEY" >> "$GITHUB_OUTPUT"
+      - name: Preserve exact derived projection across Actions cache eviction
+        if: steps.materialized_save.outputs.key != ''
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python -m research_v4.v18_materialized --ledger "$V18_ROOT/research_archive/v18/ledger" --cache "$V18_MATERIALIZED_CACHE" --durable publish
       - name: Save bounded optional research materialization
         if: steps.materialized_save.outputs.key != '' && (steps.materialized_restore.outputs.cache-hit != 'true' || steps.materialized_save.outputs.key != steps.materialized_plan.outputs.key)
         uses: actions/cache/save@v4
