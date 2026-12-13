@@ -136,7 +136,7 @@ class CryptoSupplyRecovery(unittest.TestCase):
 
     def check(self, context, *, producer=False, prior=None):
         with patch.object(watchdog, "read_supply_context", return_value=(self.ref, context)), \
-                patch.object(watchdog, "read_ledger", return_value=json.dumps(prior).encode()), \
+                patch.object(watchdog, "read_v18_receipt", return_value=prior), \
                 patch.object(watchdog, "recover", return_value="DISPATCHED") as dispatch:
             receipt = watchdog.check_supply("test/repo", "test", "main", NOW_MS, completed_supply=producer)
         return receipt, dispatch
@@ -164,6 +164,30 @@ class CryptoSupplyRecovery(unittest.TestCase):
         self.assertEqual(receipt["fresh_snapshots"], 1)
         wake.assert_called_once_with(watchdog.V18_WORKFLOW, "test/repo", "test", "main", NOW_MS,
                                      verify_active=True, inputs={"supply_handoff_commit":self.ref})
+
+    def test_periodic_wake_can_catch_fresh_source_after_recent_miss(self):
+        def prior(age, ref):
+            return {"schema": "EAR.adaptive.v18.1", "asof": (NOW - timedelta(minutes=age)).isoformat(),
+                    "crypto_motor_synthesis":{"supply_context":{"source_commit":ref}}}
+        other = "b" * 40
+        self.check(self.context(5), producer=True, prior=prior(5, other))[1].assert_not_called()
+        receipt, wake = self.check(self.context(95), prior=prior(100, other))
+        self.assertEqual(receipt["recovery"], "DISPATCHED")
+        wake.assert_called_once_with(watchdog.V18_WORKFLOW, "test/repo", "test", "main", NOW_MS,
+                                     verify_active=True, inputs={"supply_handoff_commit":self.ref})
+        self.check(self.context(95), prior=prior(100, self.ref))[1].assert_not_called()
+        self.check(self.context(121), prior=prior(125, other))[1].assert_not_called()
+
+    def test_v18_read_fetches_only_bounded_raw_receipt(self):
+        with patch.object(watchdog, "urlopen", return_value=io.BytesIO(b'{"schema":"EAR.adaptive.v18.1"}')) as call:
+            row = watchdog.read_v18_receipt("test/repo", "test")
+            self.assertEqual(row["schema"], "EAR.adaptive.v18.1")
+            req = call.call_args.args[0]
+            self.assertEqual(req.get_method(), "GET")
+            self.assertIn("contents/research_archive/v18/latest.json", req.full_url)
+        with patch.object(watchdog, "urlopen", return_value=io.BytesIO(b"x" * (2 * 1024 * 1024 + 1))):
+            with self.assertRaisesRegex(ValueError, "V18_RECEIPT_CAPACITY"):
+                watchdog.read_v18_receipt("test/repo", "test")
 
     def test_future_or_unverified_data_never_dispatches(self):
         receipt, wake = self.check(self.context(-1))
