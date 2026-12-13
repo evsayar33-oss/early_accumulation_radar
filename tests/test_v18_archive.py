@@ -41,6 +41,18 @@ class ArchiveTests(unittest.TestCase):
         capacity.start()
         self.addCleanup(capacity.stop)
 
+    def test_cold_archive_selects_sparse_before_disk_pressure(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp)
+            (root/"ledger-000002.jsonl").write_bytes(b"active")
+            rows=[{"bytes": archive.MAX_SHARD} for _ in range(512)]
+            with patch.object(archive,"manifest",return_value=rows):
+                with patch.object(archive.shutil,"disk_usage",return_value=SimpleNamespace(total=16*archive.GIB,free=14*archive.GIB)):
+                    self.assertFalse(archive.sparse_required(root,root))
+                with patch.object(archive.shutil,"disk_usage",return_value=SimpleNamespace(total=16*archive.GIB,free=6*archive.GIB)):
+                    self.assertTrue(archive.sparse_required(root,root))
+            self.assertEqual((root/"ledger-000002.jsonl").read_bytes(),b"active")
+
     def test_rotation_rolls_back_when_physical_verification_fails(self):
         with tempfile.TemporaryDirectory() as tmp, patch.dict(os.environ,{},clear=False):
             root=Path(tmp)/"ledger";cache=Path(tmp)/"cache";store=Store(Path(tmp)/"release")
