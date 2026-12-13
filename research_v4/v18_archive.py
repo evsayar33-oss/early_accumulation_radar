@@ -113,6 +113,20 @@ def combined_files(root, *, streaming=False):
     return files
 
 
+def sparse_required(root, scratch):
+    """Select bounded streaming before a cold restore can fill the runner disk.
+
+    Reserve space for raw archive files, a worst-case separate cache copy,
+    active evidence, simultaneous transports and the existing disk reserve.
+    No archive content or research configuration is changed.
+    """
+    raw = sum(row["bytes"] for row in manifest(root))
+    active = sum(path.stat().st_size for path in root.glob("ledger-*.jsonl"))
+    disk = shutil.disk_usage(scratch)
+    available = max(0, disk.free - max(GIB, disk.total // 10))
+    return 2 * raw + active + 2 * DOWNLOAD_WORKERS * MAX_SHARD > available
+
+
 def sparse_enabled():
     return os.getenv("V18_SPARSE_ARCHIVE")=="1"
 
