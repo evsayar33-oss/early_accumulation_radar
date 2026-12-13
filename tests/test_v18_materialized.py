@@ -116,7 +116,7 @@ class MaterializedTests(unittest.TestCase):
                     a.append_batch(root,p,batch(2))
                 archive.prepare(root,cache,store,seal_all=True,reuse_verified=True)
                 expected=a.restore(a.read_state(root));rows=archive.manifest(root);fresh=Path(d)/"fresh"
-                with patch.dict(os.environ,{"V18_SPARSE_ARCHIVE":"1","V18_ARCHIVE_CACHE":str(fresh)}),patch.object(
+                with patch.dict(os.environ,{"V18_SPARSE_ARCHIVE":"1","V18_ARCHIVE_CACHE":str(fresh),"GITHUB_REPOSITORY":"owner/repo"}),patch.object(
                         archive,"ReleaseStore",return_value=store),patch(
                         "research_v4.v18_archive_cache.remote_receipts",return_value={r["name"] for r in rows}):
                     with patch.object(v18_history,"decode",wraps=v18_history.decode) as decode:

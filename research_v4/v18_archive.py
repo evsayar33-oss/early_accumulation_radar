@@ -175,9 +175,15 @@ def verify_sparse_prefix(root,rows,n,*,cache=None,store=None):
     misses=0
     for i,row in enumerate(prefix):
         if row["name"] in verified:continue
-        iterator=sparse_files(root,cache=cache,store=store,start=i,stop=i+1,include_active=False)
-        try:next(iterator)
-        finally:iterator.close()
+        # Missing or mismatched remote metadata requires a fresh remote
+        # download, even if a disposable local cache has valid raw bytes.
+        directory=Path(cache or os.environ["V18_ARCHIVE_CACHE"])
+        directory.mkdir(parents=True,exist_ok=True)
+        disk=shutil.disk_usage(directory)
+        if disk.free-max(GIB,disk.total//10)<3*MAX_SHARD:
+            raise ValueError("V18_SPARSE_DISK_CAPACITY")
+        with tempfile.TemporaryDirectory(prefix="v18-prefix-",dir=directory) as tmp:
+            p=Path(tmp)/row["name"];store.download(row,p);verify(p,row)
         misses+=1
     print("V18_SPARSE_PREFIX "+json.dumps({"shards":n,"remote_digest_verified":n-misses,
           "raw_verified_fallback":misses,"logical_bytes":sum(r["bytes"] for r in prefix)},sort_keys=True),flush=True)

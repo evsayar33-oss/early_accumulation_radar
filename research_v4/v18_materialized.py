@@ -1,6 +1,6 @@
 """Optional cross-run materialization, pinned by the authoritative evidence branch.
 
-The full archive is always retained and physically checked. The cache is never
+The full archive is always retained. A sealed prefix may use exact remote transport digests with raw readback fallback; suffix and tail bytes are verified. The cache is never
 an evidence source: a missing, invalid, old-code or over-budget snapshot causes
 a full replay. Only a fully replayed sealed prefix may publish a cache receipt.
 """

@@ -222,7 +222,7 @@ class ArchiveTests(unittest.TestCase):
             archive.prepare(root,cache,store,seal_all=True,reuse_verified=True)
             expected=adaptive.read_state(root);rows=archive.manifest(root)
             fresh=Path(tmp)/"fresh"
-            with patch.dict(os.environ,{"V18_SPARSE_ARCHIVE":"1","V18_ARCHIVE_CACHE":str(fresh)}),patch(
+            with patch.dict(os.environ,{"V18_SPARSE_ARCHIVE":"1","V18_ARCHIVE_CACHE":str(fresh),"GITHUB_REPOSITORY":"owner/repo"}),patch(
                     "research_v4.v18_archive_cache.remote_receipts",return_value={r["name"] for r in rows}):
                 with patch.object(store,"download",wraps=store.download) as download:
                     archive.prepare(root,fresh,store,reuse_verified=True)
@@ -233,10 +233,16 @@ class ArchiveTests(unittest.TestCase):
                     self.assertFalse(list(fresh.glob("ledger-*.jsonl")))
                     with adaptive.verified_prior_history(root) as old:
                         adaptive.append_batch(root,old,{"observed_ms":3,"payload":"third"})
-                    archive.prepare(root,fresh,store,seal_all=True,reuse_verified=True)
+                archive.prepare(root,fresh,store,seal_all=True,reuse_verified=True)
+                with patch.object(archive,"ReleaseStore",return_value=store):
                     self.assertEqual(list(adaptive.iter_state(root))[:2],expected)
                     self.assertEqual(list(adaptive.iter_state(root))[-1]["payload"],"third")
             self.assertEqual(archive.manifest(root)[:len(rows)],rows)
+            # A local valid shard cannot mask a missing original remote asset.
+            (store.root/archive.tag_for(rows[0])/rows[0]["asset"]).unlink()
+            with patch("research_v4.v18_archive_cache.remote_receipts",return_value=set()):
+                with self.assertRaises((ValueError,subprocess.CalledProcessError)):
+                    archive.verify_sparse_prefix(root,archive.manifest(root),1,cache=cache,store=store)
 
     def test_prepare_compresses_each_new_shard_once(self):
         with tempfile.TemporaryDirectory() as tmp, patch.dict(os.environ,{},clear=False):
