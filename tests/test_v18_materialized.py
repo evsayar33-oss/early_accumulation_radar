@@ -105,6 +105,26 @@ class MaterializedTests(unittest.TestCase):
                         self.assertEqual(materialized.take(p)[0],expected)
                         self.assertEqual(decode.call_count,0)
 
+    def test_sparse_materialization_reads_tail_and_suffix_without_full_hydration(self):
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d)/"ledger";cache=Path(d)/"cache";store=Store(Path(d)/"release");store.repo="owner/repo"
+            snapshots=Path(d)/"state"
+            with patch.dict(os.environ,{"V18_MATERIALIZED_CACHE":str(snapshots)}):
+                a.append_batch(root,[],batch(1))
+                archive.prepare(root,cache,store,seal_all=True,reuse_verified=True)
+                with a.verified_projected_prior(root) as (p,materialized):
+                    a.append_batch(root,p,batch(2))
+                archive.prepare(root,cache,store,seal_all=True,reuse_verified=True)
+                expected=a.restore(a.read_state(root));rows=archive.manifest(root);fresh=Path(d)/"fresh"
+                with patch.dict(os.environ,{"V18_SPARSE_ARCHIVE":"1","V18_ARCHIVE_CACHE":str(fresh)}),patch.object(
+                        archive,"ReleaseStore",return_value=store),patch(
+                        "research_v4.v18_archive_cache.remote_receipts",return_value={r["name"] for r in rows}):
+                    with patch.object(v18_history,"decode",wraps=v18_history.decode) as decode:
+                        with a.verified_projected_prior(root) as (p,materialized):
+                            self.assertEqual(materialized.take(p)[0],expected)
+                        self.assertEqual(decode.call_count,1)
+                    self.assertFalse(list(fresh.glob("ledger-*.jsonl")))
+
     def test_measured_budget_rejects_without_losing_evidence(self):
         with tempfile.TemporaryDirectory() as d:
             root=Path(d)/'ledger';cache=Path(d)/'cache';store=Store(Path(d)/'release')

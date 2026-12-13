@@ -209,6 +209,35 @@ class ArchiveTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError,'MEASURED_BATCH_CAPACITY'):
                 v18_history.decode(zlib.compress(b'x'*(9*1024*1024)))
 
+    def test_sparse_replay_and_rotation_preserve_all_history(self):
+        from research_v4 import v18_history,v18_replay
+        from radar.ledger import digest
+        with tempfile.TemporaryDirectory() as tmp,patch.dict(os.environ,{},clear=False):
+            root=Path(tmp)/"ledger";cache=Path(tmp)/"cache";store=Store(Path(tmp)/"release")
+            store.repo="owner/repo"
+            adaptive.append_batch(root,[],{"observed_ms":1,"payload":"old"})
+            archive.prepare(root,cache,store,seal_all=True,reuse_verified=True)
+            prior=adaptive.read_state(root)
+            adaptive.append_batch(root,prior,{"observed_ms":2,"payload":"new"})
+            archive.prepare(root,cache,store,seal_all=True,reuse_verified=True)
+            expected=adaptive.read_state(root);rows=archive.manifest(root)
+            fresh=Path(tmp)/"fresh"
+            with patch.dict(os.environ,{"V18_SPARSE_ARCHIVE":"1","V18_ARCHIVE_CACHE":str(fresh)}),patch(
+                    "research_v4.v18_archive_cache.remote_receipts",return_value={r["name"] for r in rows}):
+                with patch.object(store,"download",wraps=store.download) as download:
+                    archive.prepare(root,fresh,store,reuse_verified=True)
+                    self.assertEqual(download.call_count,1) # raw tail only
+                with patch.object(archive,"ReleaseStore",return_value=store):
+                    actual=list(adaptive.iter_state(root))
+                    self.assertEqual(actual,expected)
+                    self.assertFalse(list(fresh.glob("ledger-*.jsonl")))
+                    with adaptive.verified_prior_history(root) as old:
+                        adaptive.append_batch(root,old,{"observed_ms":3,"payload":"third"})
+                    archive.prepare(root,fresh,store,seal_all=True,reuse_verified=True)
+                    self.assertEqual(list(adaptive.iter_state(root))[:2],expected)
+                    self.assertEqual(list(adaptive.iter_state(root))[-1]["payload"],"third")
+            self.assertEqual(archive.manifest(root)[:len(rows)],rows)
+
     def test_prepare_compresses_each_new_shard_once(self):
         with tempfile.TemporaryDirectory() as tmp, patch.dict(os.environ,{},clear=False):
             root=Path(tmp)/'ledger';cache=Path(tmp)/'cache';store=Store(Path(tmp)/'release')

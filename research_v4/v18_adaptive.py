@@ -360,7 +360,8 @@ def iter_state(path, *, streaming=True, _sealed_receipt=None):
     active=sorted(root.glob("ledger-*.jsonl"))
     if sum(f.stat().st_size for f in active)>MAX_COMPRESSED_STATE:raise ValueError("V18_STATE_CAPACITY_ARCHIVE_REQUIRED")
     rows=v18_archive.manifest(root) if _sealed_receipt is not None and not active else None
-    files=v18_archive.combined_files(root,streaming=streaming)
+    files=(v18_archive.sparse_files(root) if streaming and v18_archive.sparse_enabled()
+           else v18_archive.combined_files(root,streaming=streaming))
     tail=None;count=0
     for tail in v18_replay.iter_verified_files(files,digest=digest,decode=v18_history.decode):
         count+=1
@@ -433,8 +434,10 @@ def append_batch(path, prior, batch):
             # already verified logical prefix. Decode only the new suffix.
             rows=v18_archive.manifest(root)
             v18_replay.check_prefix(prefix,root,rows,prior[-1],len(prior))
-            verified_files=v18_archive.combined_files(root,streaming=True)
-            suffix=verified_files[prefix.shard_count:]
+            if v18_archive.sparse_enabled():
+                suffix=v18_archive.verified_suffix(root,rows,prefix.shard_count)
+            else:
+                suffix=v18_archive.combined_files(root,streaming=True)[prefix.shard_count:]
             n=0
             for tail in v18_replay.iter_verified_files(suffix,digest=digest,decode=v18_history.decode,
                     start=prefix.shard_count,prev=prefix.tail_sha256,last=prefix.tail_scan_ms):
@@ -500,9 +503,10 @@ def verified_projected_prior(path):
     if warm is not None:
         prior,initial,rows,files,saved=warm
         try:
-            suffix=files[saved['shards']:]
+            suffix=files
+            suffix_count=len(rows)-saved['shards']
             batches=v18_replay.iter_verified_files(suffix,digest=digest,decode=v18_history.decode,
-                start=saved['shards'],prev=saved['tail_sha256'],last=saved['tail_scan_ms']) if suffix else ()
+                start=saved['shards'],prev=saved['tail_sha256'],last=saved['tail_scan_ms']) if suffix_count else ()
             materialized=RestoredPrior(prior,lambda _:materialize_research(prior.capture(batches),initial=initial))
         except ProjectionBudgetExceeded:
             # Drop partially applied cache state before the original full replay.
@@ -510,7 +514,7 @@ def verified_projected_prior(path):
         else:
             prior._sealed_prefix=v18_replay.capture(path,rows,prior[-1],len(prior))
             # Refresh before reaching the suffix ceiling; never rewrite source evidence.
-            if len(suffix)>=persistent.REFRESH_SUFFIX_SHARDS:
+            if suffix_count>=persistent.REFRESH_SUFFIX_SHARDS:
                 try:
                     persistent.save(path,directory,prior,*materialized.state)
                 except (OSError,ValueError,TypeError) as exc:
