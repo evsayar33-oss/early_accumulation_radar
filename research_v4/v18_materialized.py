@@ -399,8 +399,11 @@ def durable_publish(root,directory,repo):
         if len(match)!=1:return cache_skip('DURABLE_REMOTE_IDENTITY')
         digest_value=match[0].get('digest')
         if digest_value and digest_value!='sha256:'+r['sha256']:return cache_skip('DURABLE_REMOTE_DIGEST')
-        with tempfile.TemporaryDirectory(dir=directory) as tmp:
-            if not durable_readback(repo,r,Path(tmp)):return cache_skip('DURABLE_REMOTE_READBACK')
+        # A fresh upload must be read back. An already published exact asset
+        # with matching server digest needs no repeated network transfer.
+        if not existing or not digest_value:
+            with tempfile.TemporaryDirectory(dir=directory) as tmp:
+                if not durable_readback(repo,r,Path(tmp)):return cache_skip('DURABLE_REMOTE_READBACK')
         # Retain this exact projection and the two newest other derived copies.
         # The authoritative ledger is not in this dedicated release.
         others=sorted((x for x in items if x['name']!=name and DURABLE_NAME.fullmatch(x['name'])
