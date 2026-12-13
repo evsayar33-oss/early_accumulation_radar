@@ -684,7 +684,7 @@ def evaluate(rows,r):
     s["transfer"]=strategy_forward.transfer(rows,r,predicate,COST[r["market"]])
     return s
 
-def proposals(market,specs,attempts,rows,seed,budget=MAX_EXPERIMENTS,extra_features=()):
+def proposals(market,specs,attempts,rows,seed,budget=MAX_EXPERIMENTS,extra_features=(),lineage=None):
     """Bounded exploitation, singles, direct synthesis, misses and inversion.
     No duplicate dataset replay or change to the immutable rule identity.
     Negative results choose a different hypothesis, not a lower success gate.
@@ -744,15 +744,33 @@ def proposals(market,specs,attempts,rows,seed,budget=MAX_EXPERIMENTS,extra_featu
     positives=sorted([a for a in prior if a["stats"]["reason"]=="DISCOVERY_PROMISING" and not a.get("forward_failed")],
                      key=lambda a:-(a["stats"]["matched_stress_excess"] or 0))
     failing=[a for a in prior if a.get("forward_failed") or a["stats"]["reason"] in ("MISSED_EVENTS","FALSE_ALARMS","COST_OR_CONTROL_FAILURE")]
-    # Later successful and failed rules must also receive mutation opportunities.
-    # Keep an elite slice, then rotate the remaining parents with the run seed.
-    others=[a for a in prior if a not in positives[:20]]
-    rng.shuffle(others)
-    for a in positives[:20]+others[:60]:
-        r=a["rule"]
+    # Reserve exploitation for promising development parents. Interleave
+    # local edits across parents so one elite does not monopolize the budget.
+    # No forward result is used as a positive optimization score.
+    elite=positives[:20];later=positives[20:]
+    rng.shuffle(later);parents=elite+later[:60];rng.shuffle(parents)
+    groups=[];ancestry={}
+    for a in parents:
+        r=a["rule"];terms=r["terms"];used={k for k,_ in terms};variants=[]
+        if not used.issubset(features):continue
+        if len(terms)>1:
+            variants.append(("operator",rule(market,r["direction"],terms,"any" if r["operator"]=="all" else "all")))
+            for i in range(len(terms)):
+                variants.append(("drop",rule(market,r["direction"],terms[:i]+terms[i+1:],r["operator"])))
+        for i,(k,v) in enumerate(terms):
+            variants.append(("invert_term",rule(market,r["direction"],terms[:i]+[[k,not v]]+terms[i+1:],r["operator"])))
         for k in rng.sample(features,min(6,len(features))):
-            if k not in {x[0] for x in r["terms"]} and len(r["terms"])<MAX_TERMS:
-                candidates["exploit"].append(rule(market,r["direction"],r["terms"]+[[k,True]],r["operator"]))
+            if k not in used and len(terms)<MAX_TERMS:
+                for v in (True,False):
+                    variants.append(("add_term",rule(market,r["direction"],terms+[[k,v]],r["operator"])))
+        rng.shuffle(variants);groups.append((rule_id(r),variants))
+    for i in range(max((len(v) for _,v in groups),default=0)):
+        for parent,variants in groups:
+            if i>=len(variants):continue
+            kind,r=variants[i];rid=rule_id(r)
+            if rid==parent:continue
+            candidates["exploit"].append(r)
+            ancestry.setdefault(rid,{"parent_id":parent,"mutation":kind,"selection":"discovery_promising"})
     rng.shuffle(failing)
     for a in failing[:80]:
         r=a["rule"]
@@ -785,6 +803,7 @@ def proposals(market,specs,attempts,rows,seed,budget=MAX_EXPERIMENTS,extra_featu
             if old and (old["dataset"]==dataset or (count_rows-old["stats"]["rows"]<max(30,math.ceil(.15*old["stats"]["rows"])) and last_anchor-old.get("latest_anchor",0)<30*DAY)):
                 continue
             selected.add(rid);allocated.append((lane,rid,r,dataset));count-=1
+            if lineage is not None and lane=="exploit" and rid in ancestry:lineage[rid]=ancestry[rid]
     for lane,weight in (("exploit",.30),("explore",.20),("synthesis",.25),("missed",.15),("reverse",.10)):
         pick(lane,int(budget*weight))
     for lane in ("synthesis","explore","missed","exploit","reverse"):
@@ -925,9 +944,11 @@ def run(state,panels,settle,asof,metadata,macro,specs_by_market,cursor=None,allo
                     "stats":attempts.get(rec["id"],{}).get("stats",{}),"cohort":source.COHORT if market=="CRYPTO" else None})
         new_attempts.extend(fresh)
         if not rows:continue
-        batches=proposals(market,specs_by_market[market],attempts,rows,digest([market,len(rows),len(attempts)]),extra_features=tuple(k for x in rows for k in x["features"] if k.startswith("crypto_supply_")))
+        lineage={}
+        batches=proposals(market,specs_by_market[market],attempts,rows,digest([market,len(rows),len(attempts)]),extra_features=tuple(k for x in rows for k in x["features"] if k.startswith("crypto_supply_")),lineage=lineage)
         for lane,rid,r,data in batches:
             a=record_attempt(lane,r,rows_for_rule(rows,r),data)
+            if rid in lineage:a["research_lineage"]=lineage[rid]
             attempts[rid]=a;new_attempts.append(a)
         # Report actual missed, false-positive and late cases with identifiers;
         # they remain research labels, never Telegram advice.
