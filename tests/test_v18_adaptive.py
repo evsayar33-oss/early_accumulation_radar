@@ -194,6 +194,24 @@ class Research(unittest.TestCase):
         self.assertEqual(len(p),4)
         memory={rid:{"rule":r,"dataset":data,"stats":{"rows":1,"reason":"INSUFFICIENT_EVIDENCE","matched_stress_excess":None}} for _,rid,r,data in p}
         self.assertEqual(a.proposals("CRYPTO",{},memory,[row],"seed"),[])
+    def test_positive_parent_variants_keep_lineage_and_independent_lanes(self):
+        keys=["volume_high","quiet","compression","breakout"]
+        row={"id":"one","market":"CRYPTO","features":{k:True for k in keys},
+             "outcome":{"bars_sha":"x","label":"UP"}}
+        parent=a.rule("CRYPTO","UP",[("volume_high",True),("quiet",True)])
+        pid=a.rule_id(parent)
+        memory={pid:{"rule":parent,"dataset":"old","stats":{"rows":1,"reason":"DISCOVERY_PROMISING","matched_stress_excess":.2}}}
+        links={};result=a.proposals("CRYPTO",{},memory,[row],"fixed",budget=36,lineage=links)
+        self.assertTrue(links)
+        self.assertTrue(all(v["parent_id"]==pid and v["selection"]=="discovery_promising" for v in links.values()))
+        self.assertTrue(any(lane=="explore" for lane,_,_,_ in result))
+        self.assertTrue(any(lane=="synthesis" for lane,_,_,_ in result))
+        self.assertTrue(any(v["mutation"] in ("drop","operator","invert_term") for v in links.values()))
+        self.assertEqual(len(result),len({rid for _,rid,_,_ in result}))
+        memory[pid]["stats"]["reason"]="INSUFFICIENT_EVIDENCE"
+        links={};a.proposals("CRYPTO",{},memory,[row],"fixed",budget=36,lineage=links)
+        self.assertFalse(links)
+
     def test_direct_synthesis_without_prior_winners(self):
         keys=["volume_high","quiet","compression","breakout","n_1","e_2"]
         row={"id":"first","market":"CRYPTO","features":{k:True for k in keys},
