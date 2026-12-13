@@ -63,6 +63,31 @@ class CryptoMotorSynthesisTests(unittest.TestCase):
         self.assertTrue(plans)
         self.assertEqual(report["condition_catalog"],len(synthesis.all_conditions()))
 
+    def test_supply_age_distinguishes_stale_and_missing_without_admitting_future(self):
+        asof = 1_800_000_000_000
+        stale_ms = synthesis.MAX_AGE_MS + 1
+        commit = "a" * 40
+        row = {"source":"COINGECKO", "symbol":"AAA", "asset":"one",
+               "features":{"noncirculating_fraction":.7}}
+        state = {"verified_source_commit":commit, "snapshots":{
+            "old":dict(row, seen=asof-stale_ms), "future":dict(row, seen=asof+1)}}
+        ctx, report = synthesis.contexts(state, asof)
+        self.assertEqual(ctx,{})
+        self.assertEqual(report["status"],"STALE_SUPPLY_CONTEXT")
+        self.assertEqual(report["source_commit"],commit)
+        self.assertEqual(report["latest_snapshot_age_ms"],stale_ms)
+        self.assertEqual((report["fresh_snapshots"],report["stale_snapshots"],
+                          report["future_snapshots"]),(0,1,1))
+        state["snapshots"]["old"]["seen"] += 1
+        ctx, report = synthesis.contexts(state, asof)
+        self.assertIn("AAA",ctx)
+        self.assertEqual(report["status"],"FRESH_SUPPLY_CONTEXT")
+        self.assertEqual(synthesis.contexts({},asof)[1]["status"],"MISSING_SUPPLY_CONTEXT")
+        state["projection_asof"] = asof+1
+        ctx, report = synthesis.contexts(state, asof)
+        self.assertEqual(ctx,{})
+        self.assertEqual(report["status"],"INVALID_OR_FUTURE_SUPPLY_PROJECTION")
+
     def test_supply_composites_use_first_seen_records_only(self):
         feature = synthesis.feature_key("COINGECKO", (("noncirculating_fraction", .5),))
         rule = adaptive.rule("CRYPTO", "UP", [(feature, True)])
