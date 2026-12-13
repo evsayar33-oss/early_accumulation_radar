@@ -1,6 +1,6 @@
 """Optional cross-run materialization, pinned by the authoritative evidence branch.
 
-The full archive is always retained and physically checked. The cache is never
+The full archive is always retained. A sealed prefix may use exact remote transport digests with raw readback fallback; suffix and tail bytes are verified. The cache is never
 an evidence source: a missing, invalid, old-code or over-budget snapshot causes
 a full replay. Only a fully replayed sealed prefix may publish a cache receipt.
 """
@@ -263,9 +263,16 @@ def load(root,directory,cohort):
         p,initial=decode(obj,r,cohort)
     except (OSError,EOFError,ValueError,TypeError,KeyError,AttributeError):return None
     # Do NOT catch archive errors: a cached projection cannot mask damage.
-    files=archive.combined_files(root,streaming=True)
-    if physical_tail(files[r['shards']-1])!=(r['tail_sha256'],r['tail_scan_ms'],r['observed_ms']):
-        raise ValueError('V18_MATERIALIZED_PHYSICAL_TAIL_MISMATCH')
+    if archive.sparse_enabled():
+        tail=archive.sparse_tail(root,r["shards"])
+        actual=(tail["sha256"],tail["scan_utc_ms"],tail["observed_ms"])
+        files=archive.verified_suffix(root,rows,r["shards"])
+    else:
+        all_files=archive.combined_files(root,streaming=True)
+        actual=physical_tail(all_files[r["shards"]-1])
+        files=all_files[r["shards"]:]
+    if actual!=(r["tail_sha256"],r["tail_scan_ms"],r["observed_ms"]):
+        raise ValueError("V18_MATERIALIZED_PHYSICAL_TAIL_MISMATCH")
     return p,initial,rows,files,r
 
 

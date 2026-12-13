@@ -113,6 +113,87 @@ def combined_files(root, *, streaming=False):
     return files
 
 
+def sparse_enabled():
+    return os.getenv("V18_SPARSE_ARCHIVE")=="1"
+
+
+def sparse_files(root, *, cache=None, store=None, start=0, stop=None, include_active=True):
+    """Read immutable shards in order without hydrating the entire history.
+    A cache miss uses one disposable shard; the original is always verified.
+    """
+    root=Path(root);rows=manifest(root)
+    cache=Path(cache or os.environ["V18_ARCHIVE_CACHE"])
+    cache.mkdir(parents=True,exist_ok=True)
+    store=store or ReleaseStore(os.environ["GITHUB_REPOSITORY"])
+    end=len(rows) if stop is None else stop
+    if not 0<=start<=end<=len(rows):raise ValueError("V18_SPARSE_RANGE")
+    for row in rows[start:end]:
+        p=cache/row["name"]
+        if p.exists() or p.is_symlink():
+            if p.is_symlink():raise ValueError("V18_SPARSE_SYMLINK")
+            verify(p,row)
+            yield p
+        else:
+            disk=shutil.disk_usage(cache)
+            if disk.free-max(GIB,disk.total//10)<3*MAX_SHARD:
+                raise ValueError("V18_SPARSE_DISK_CAPACITY")
+            with tempfile.TemporaryDirectory(prefix="v18-sparse-",dir=cache) as tmp:
+                p=Path(tmp)/row["name"];store.download(row,p);verify(p,row)
+                yield p
+    if include_active and end==len(rows):
+        for i,p in enumerate(sorted(root.glob("ledger-*.jsonl")),len(rows)):
+            if p.name!=f"ledger-{i:06d}.jsonl" or p.is_symlink() or p.stat().st_size>MAX_SHARD:
+                raise ValueError("V18_SPARSE_ACTIVE_IDENTITY")
+            yield p
+
+
+def sparse_tail(root,n,*,cache=None,store=None):
+    if n<1:raise ValueError("V18_SPARSE_TAIL")
+    iterator=sparse_files(root,cache=cache,store=store,start=n-1,stop=n,include_active=False)
+    try:
+        p=next(iterator);last=None
+        with p.open(encoding="utf8") as src:
+            for last in src:pass
+        if last is None:raise ValueError("V18_SPARSE_EMPTY_TAIL")
+        from radar.ledger import digest
+        row=json.loads(last);h=row.pop("sha256")
+        if digest(row)!=h:raise ValueError("V18_SPARSE_TAIL_HASH")
+        return {"sha256":h,"scan_utc_ms":row["scan_utc_ms"],"observed_ms":row["observed_ms"]}
+    finally:iterator.close()
+
+
+def verify_sparse_prefix(root,rows,n,*,cache=None,store=None):
+    """A trusted sealed receipt plus exact remote transport identities.
+    If metadata is absent, re-read that raw shard; never substitute zero
+    or trust a disposable cache without its raw receipt.
+    """
+    if manifest(Path(root))!=rows or not 0<n<=len(rows):raise ValueError("V18_SPARSE_PREFIX_CHANGED")
+    store=store or ReleaseStore(os.environ["GITHUB_REPOSITORY"])
+    from research_v4.v18_archive_cache import remote_receipts
+    prefix=rows[:n]
+    verified=remote_receipts([{"rows":prefix}],store.repo)
+    misses=0
+    for i,row in enumerate(prefix):
+        if row["name"] in verified:continue
+        # Missing or mismatched remote metadata requires a fresh remote
+        # download, even if a disposable local cache has valid raw bytes.
+        directory=Path(cache or os.environ["V18_ARCHIVE_CACHE"])
+        directory.mkdir(parents=True,exist_ok=True)
+        disk=shutil.disk_usage(directory)
+        if disk.free-max(GIB,disk.total//10)<3*MAX_SHARD:
+            raise ValueError("V18_SPARSE_DISK_CAPACITY")
+        with tempfile.TemporaryDirectory(prefix="v18-prefix-",dir=directory) as tmp:
+            p=Path(tmp)/row["name"];store.download(row,p);verify(p,row)
+        misses+=1
+    print("V18_SPARSE_PREFIX "+json.dumps({"shards":n,"remote_digest_verified":n-misses,
+          "raw_verified_fallback":misses,"logical_bytes":sum(r["bytes"] for r in prefix)},sort_keys=True),flush=True)
+
+
+def verified_suffix(root,rows,n,*,cache=None,store=None):
+    verify_sparse_prefix(root,rows,n,cache=cache,store=store)
+    return sparse_files(root,cache=cache,store=store,start=n)
+
+
 class ReleaseStore:
     def __init__(self, repo):
         self.repo = repo
@@ -175,14 +256,19 @@ class ReleaseStore:
                 raise
 
 
-def replay_for_archive(root, rows, *, reuse_verified=False):
+def replay_for_archive(root, rows, *, reuse_verified=False, cache=None, store=None):
     """Optimization only for native archive maintenance, not research or audit."""
     from research_v4 import v18_history, v18_replay, v18_replay_receipt as rr
     from research_v4.v18_adaptive import digest, iter_state, MAX_COMPRESSED_STATE
     version=rr.digest([sha(Path(__file__).with_name(name)) for name in
         ('v18_archive.py','v18_replay.py','v18_history.py','v18_adaptive.py','v18_replay_receipt.py')])
     prior=None
-    if reuse_verified and rows:
+    sparse=sparse_enabled()
+    if reuse_verified and rows and sparse:
+        prior=rr.load(root,rows,version,lambda n:sparse_tail(root,n,cache=cache,store=store))
+        if prior is not None:
+            files=verified_suffix(root,rows,prior["shards"],cache=cache,store=store)
+    elif reuse_verified and rows:
         files=combined_files(root,streaming=True)
         if sum(f.stat().st_size for f in files[len(rows):])>MAX_COMPRESSED_STATE:
             raise ValueError('V18_STATE_CAPACITY_ARCHIVE_REQUIRED')
@@ -199,10 +285,16 @@ def replay_for_archive(root, rows, *, reuse_verified=False):
     if prior is not None:
         count=prior['batches'];tail={'sha256':prior['tail_sha256'],'scan_utc_ms':prior['tail_scan_ms']}
         n=prior['shards']
-        if files[n:]:
-            for tail in v18_replay.iter_verified_files(files[n:],digest=digest,decode=v18_history.decode,
+        active=list(root.glob("ledger-*.jsonl"))
+        suffix=files if sparse else files[n:]
+        if n<len(rows) or active:
+            for tail in v18_replay.iter_verified_files(suffix,digest=digest,decode=v18_history.decode,
                          start=n,prev=tail['sha256'],last=tail['scan_utc_ms']):
                 count+=1
+    elif sparse:
+        if rows or list(root.glob("ledger-*.jsonl")):
+            for tail in v18_replay.iter_verified_files(sparse_files(root,cache=cache,store=store),
+                            digest=digest,decode=v18_history.decode):count+=1
     else:
         for tail in iter_state(root):count+=1
     if reuse_verified:
@@ -220,11 +312,12 @@ def prepare(root, cache, store, *, threshold=ROTATE_AT, seal_all=False, reuse_ve
     # Hydrate missing or damaged local scratch copies only. The immutable
     # remote asset remains the authority; a corrupt copy never becomes evidence.
     pending = []
-    for row in rows:
-        try:
-            verify(cache / row["name"], row)
-        except ValueError:
-            pending.append(row)
+    if not sparse_enabled():
+        for row in rows:
+            try:
+                verify(cache / row["name"], row)
+            except ValueError:
+                pending.append(row)
     active_bytes=sum(p.stat().st_size for p in root.glob('ledger-*.jsonl'))
     workers=min(DOWNLOAD_WORKERS,max(1,len(pending)))
     missing=sum(r['bytes'] for r in pending)
@@ -243,7 +336,8 @@ def prepare(root, cache, store, *, threshold=ROTATE_AT, seal_all=False, reuse_ve
             for _ in pool.map(hydrate,pending):
                 pass
     print("V18_ARCHIVE_HYDRATION",json.dumps({
-        "shards":len(rows),"downloaded_shards":len(pending),"reused_shards":len(rows)-len(pending),
+        "shards":len(rows),"downloaded_shards":len(pending),"reused_shards":None if sparse_enabled() else len(rows)-len(pending),
+        "mode":"SPARSE_VERIFIED" if sparse_enabled() else "FULL_HYDRATION",
         "logical_bytes":sum(r["bytes"] for r in rows),
         "downloaded_transport_bytes":sum(r.get("transport_bytes",r["bytes"]) for r in pending),
         "workers":workers},sort_keys=True),flush=True)
@@ -252,7 +346,7 @@ def prepare(root, cache, store, *, threshold=ROTATE_AT, seal_all=False, reuse_ve
     # Validate every logical batch and fragment once. Rotating files cannot
     # change that verified result if their ordered physical bytes are identical.
     from research_v4 import v18_replay_receipt as rr
-    logical_batches,tail,version=replay_for_archive(root,rows,reuse_verified=reuse_verified)
+    logical_batches,tail,version=replay_for_archive(root,rows,reuse_verified=reuse_verified,cache=cache,store=store)
     active = sorted(root.glob("ledger-*.jsonl"))
     if not active or (not seal_all and (
         sum(f.stat().st_size for f in active) <= threshold or len(active) < 2
@@ -301,8 +395,16 @@ def prepare(root, cache, store, *, threshold=ROTATE_AT, seal_all=False, reuse_ve
             for path in moved:path.replace(backup/path.name)
             tmp.replace(manifest_path)
             after=[]
-            for path in combined_files(root,streaming=True):
-                after.append((path.name,path.stat().st_size,sha(path)))
+            if sparse_enabled():
+                # Prior logical replay verified the old manifest. Every new
+                # moved shard was independently downloaded and checked above.
+                if manifest(root)!=new:raise ValueError("V18_SPARSE_MANIFEST_CHANGED")
+                after.extend((r["name"],r["bytes"],r["sha256"]) for r in new)
+                for path in sorted(root.glob("ledger-*.jsonl")):
+                    after.append((path.name,path.stat().st_size,sha(path)))
+            else:
+                for path in combined_files(root,streaming=True):
+                    after.append((path.name,path.stat().st_size,sha(path)))
             if before!=after:
                 raise ValueError("V18_ARCHIVE_REPLAY_MISMATCH")
             if reuse_verified and len(moved)==len(active):
