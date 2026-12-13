@@ -1,14 +1,14 @@
 {
   "repository": "evsayar33-oss/early_accumulation_radar",
-  "observed_at": "2026-12-13T18:47:08.869399+00:00",
+  "observed_at": "2026-12-13T19:56:44.474779+00:00",
   "metrics": {
-    "repository_bytes": 186153984,
-    "cache_bytes": 1482113219,
-    "artifact_bytes": 206914864,
-    "artifact_count": 1523,
-    "release_count": 237,
-    "v18_logical_replay_bytes": 1344531705,
-    "release_asset_bytes": 1186441359,
+    "repository_bytes": 186860544,
+    "cache_bytes": 1603473536,
+    "artifact_bytes": 207141641,
+    "artifact_count": 1532,
+    "release_count": 240,
+    "v18_logical_replay_bytes": 1361269933,
+    "release_asset_bytes": 1320473440,
     "crypto_supply_transport_bytes": 1872514,
     "crypto_supply_state_bytes": 1872514,
     "crypto_supply_receipt_bytes": 135082,
@@ -19,15 +19,11 @@
     "recovery_store_max_file_bytes": 285015
   },
   "alerts": [
-    "v18_logical_replay_bytes: 1344531705 >= operational warning budget 734003200"
+    "v18_logical_replay_bytes: 1361269933 >= operational warning budget 734003200"
   ],
   "errors": [],
   "repaired": [],
   "archives": [
-    {
-      "id": 16003368618,
-      "tag": "evidence-archive-32006737"
-    },
     {
       "id": 16008790698,
       "tag": "evidence-archive-32017581"
@@ -831,19 +827,31 @@
     {
       "id": 16690346693,
       "tag": "evidence-archive-33380693"
+    },
+    {
+      "id": 16690434079,
+      "tag": "evidence-archive-33380868"
+    },
+    {
+      "id": 16691216597,
+      "tag": "evidence-archive-33382433"
+    },
+    {
+      "id": 16693776889,
+      "tag": "evidence-archive-33387553"
     }
   ],
   "billing_quota": "unknown: account billing permission required",
   "cache_inventory": {
-    "listed_bytes": 1482113219,
-    "listed_count": 17,
-    "usage_bytes": 1482113219,
+    "listed_bytes": 1603473536,
+    "listed_count": 18,
+    "usage_bytes": 1603473536,
     "difference_bytes": 0,
     "status": "MATCHED",
     "families": {
       "other": {
-        "bytes": 1482113219,
-        "count": 17
+        "bytes": 1603473536,
+        "count": 18
       }
     }
   },
@@ -864,6 +872,7 @@
   },
   "archive_candidates": 3,
   "archive_pending": 0,
+  "workflow_repair_receipts": [],
   "workflow_states": {
     ".github/workflows/audit_evidence.yml": "active",
     ".github/workflows/ci.yml": "active",
@@ -912,9 +921,9 @@
     "verified_at": "2026-12-13T18:19:48.080027+00:00",
     "bytes": 2961,
     "sha256": "29237b052fad7e2863006ed3f6c7e169de9063e6adc1a9d35a64d938d3d6d432",
-    "eligible_count": 235,
+    "eligible_count": 238,
     "sample_interval_days": 1,
-    "nominal_sweep_days": 235
+    "nominal_sweep_days": 238
   },
   "operational_warning_budgets": {
     "repository_bytes": 734003200,
@@ -1254,6 +1263,16 @@
         },
         "sha256": "3f31eb4edf724768af0b09638276644541793f415d27313de45a19ae487bf31a"
       },
+      "f6d2231cb999b60ae279ff31b218fe07778c3e2a": {
+        "rows": [],
+        "recovery": {
+          "bytes": 0,
+          "files": 0,
+          "max_file_bytes": 0,
+          "compressed_bytes": 0
+        },
+        "sha256": "5b27073880b86aa06190e7ac10295f0e02b51ef9b405cdb74f5e5e6fcd879e61"
+      },
       "75ead0fb40cbafd4b4fc9f083752767b96a1ed88": {
         "rows": [],
         "recovery": {
@@ -1393,6 +1412,16 @@
           "compressed_bytes": 0
         },
         "sha256": "6967bb5d57805b48b6234273d4364ed8e1a6fc56fdc68e3686d63bc80fcb19ae"
+      },
+      "2df865fd34db85553c6444a537148733c13aafb1": {
+        "rows": [],
+        "recovery": {
+          "bytes": 0,
+          "files": 0,
+          "max_file_bytes": 0,
+          "compressed_bytes": 0
+        },
+        "sha256": "1fc9297199f56f5bcfe6ecc86b2f6dadf980cae19becc349424025e5dce43767"
       },
       "c5afe605efef5160db0f0b05333ea59121bf66c8": {
         "rows": [],
@@ -1934,6 +1963,16 @@
         },
         "sha256": "2452e1d1b8d19935568ba8b2dd528e024931b4ab29458c97dd0fa7da18d25b18"
       },
+      "1bfc21270c78112deb42066f352986265fb482f5": {
+        "rows": [],
+        "recovery": {
+          "bytes": 0,
+          "files": 0,
+          "max_file_bytes": 0,
+          "compressed_bytes": 0
+        },
+        "sha256": "fb735465a0a45c75bd3fbebad509d1b998ab9aa9b9508d83857306a14bb7833b"
+      },
       "0ead3824870169e499523e9e33f8cea4594313d7": {
         "rows": [],
         "recovery": {
@@ -1994,7 +2033,7 @@
         },
         "sha256": "7fce19e4dd848d8374e58930a01c3b7db435514fb53cd443d914116b6f4d150f"
       },
-      "6af1fa4bc72e4bd88395b22079eadd6a17449aed": {
+      "f9d5691d7cdc5ffddbb00cbda9ff1efdc26b4dfe": {
         "rows": [],
         "recovery": {
           "bytes": 0,
@@ -2002,7 +2041,7 @@
           "max_file_bytes": 0,
           "compressed_bytes": 0
         },
-        "sha256": "c5738e85a020ba8f798b1ae765f59be22ef877689a1c26bc03fee60c6040b6a5"
+        "sha256": "d003f88f8505088c46a491b63c933bde807c6cafeff830566087ae89e7fa9776"
       },
       "adf295c743527638c153c2fd98f0df10124a3d37": {
         "rows": [],
@@ -2034,7 +2073,7 @@
         },
         "sha256": "0303bb2f105e65c04def5c372b3cb44e5460cb8bf8059721e5e81a6d2d0aa25d"
       },
-      "883db5ff18b99c8778aaff89531fc2013e3b1edf": {
+      "14f442f8e33487d40bb0baefa7958add58a9860f": {
         "rows": [],
         "recovery": {
           "bytes": 0,
@@ -2042,9 +2081,9 @@
           "max_file_bytes": 0,
           "compressed_bytes": 0
         },
-        "sha256": "397b24ac3cddc255d626eb042de6c5eb921cb2324f6e97e6e605fc41751e1525"
+        "sha256": "0aa7f142d386b09a3206a17d97c1aeba1e6e2de473bffd5057568ed699efb646"
       },
-      "a14d88b5572077782082f613d514fd43c42fb47b": {
+      "1d136d94be83e7b163503d08eb7a3a4c6426c860": {
         "rows": [],
         "recovery": {
           "bytes": 0,
@@ -2052,9 +2091,9 @@
           "max_file_bytes": 0,
           "compressed_bytes": 0
         },
-        "sha256": "1adeae2788e13619a35dc7b2ea26317c504b401d959c579a7974f9f903832f08"
+        "sha256": "97d1bc9617d290703f91d58fdf2dc143cd727b89046491bb217dd07397998b66"
       },
-      "3530541cf42d5656db6a18254d5556e750d2d824": {
+      "c8fcbed6fc8e4513093f09a93bddf7a09764a29a": {
         "rows": [],
         "recovery": {
           "bytes": 0,
@@ -2062,7 +2101,7 @@
           "max_file_bytes": 0,
           "compressed_bytes": 0
         },
-        "sha256": "c3256690426e5496e869d8334ebc6669149d5d95d6897559ea5445546d3c115c"
+        "sha256": "9aa5cd9cb9b422ec18b2a0c2b6f760a2fec6e96aafc772e31134c4b9da434cc4"
       },
       "8495f7e74fcb501eb75426c88fd22484629026ab": {
         "rows": [],
@@ -2504,7 +2543,7 @@
         },
         "sha256": "c59edca54bde1cffc19a772843b9d94245206bb46a093aa65c62985364d58514"
       },
-      "78c6995d0228d3737532bf41e41c1767c1190c7e": {
+      "aa54fb731224484037f0cb8408f74b5df04baa22": {
         "rows": [],
         "recovery": {
           "bytes": 0,
@@ -2512,7 +2551,7 @@
           "max_file_bytes": 0,
           "compressed_bytes": 0
         },
-        "sha256": "68876efdfc676f73b0fcfbc8da9adc66e9d6b9994e16d400a37f92c902caa6e5"
+        "sha256": "d5c1ed9ee7260f57fde0411bcd49387f776ae81813f87a4c4c94a7704d139f85"
       },
       "fc7c468a7169efb81381afcb157327dd1eb77247": {
         "rows": [],
@@ -2568,9 +2607,9 @@
   },
   "branch_tree_scan": {
     "fetched": 8,
-    "reused": 155,
+    "reused": 158,
     "incomplete": 0,
-    "cached_heads": 163
+    "cached_heads": 166
   },
   "recovery_tree_capacity": {
     "status": "MEASURED",
@@ -2617,13 +2656,13 @@
         }
       },
       {
-        "observed_at": "2026-12-13T18:47:08.869399+00:00",
+        "observed_at": "2026-12-13T19:56:44.474779+00:00",
         "metrics": {
-          "repository_bytes": 186153984,
-          "cache_bytes": 1482113219,
-          "artifact_bytes": 206914864,
-          "v18_logical_replay_bytes": 1344531705,
-          "release_asset_bytes": 1186441359,
+          "repository_bytes": 186860544,
+          "cache_bytes": 1603473536,
+          "artifact_bytes": 207141641,
+          "v18_logical_replay_bytes": 1361269933,
+          "release_asset_bytes": 1320473440,
           "crypto_supply_state_bytes": 1872514,
           "crypto_supply_receipt_bytes": 135082,
           "crypto_supply_context_bytes": 912441,
@@ -2638,14 +2677,14 @@
       "artifact_bytes": {
         "samples": 3,
         "intervals": 2,
-        "current_bytes": 206914864,
+        "current_bytes": 207141641,
         "warning_budget_bytes": 419430400,
         "basis": "INSUFFICIENT_HISTORY"
       },
       "cache_bytes": {
         "samples": 3,
         "intervals": 2,
-        "current_bytes": 1482113219,
+        "current_bytes": 1603473536,
         "warning_budget_bytes": 8589934592,
         "basis": "INSUFFICIENT_HISTORY"
       },
@@ -2701,21 +2740,21 @@
       "release_asset_bytes": {
         "samples": 1,
         "intervals": 0,
-        "current_bytes": 1186441359,
+        "current_bytes": 1320473440,
         "warning_budget_bytes": null,
         "basis": "INSUFFICIENT_HISTORY"
       },
       "repository_bytes": {
         "samples": 3,
         "intervals": 2,
-        "current_bytes": 186153984,
+        "current_bytes": 186860544,
         "warning_budget_bytes": 734003200,
         "basis": "INSUFFICIENT_HISTORY"
       },
       "v18_logical_replay_bytes": {
         "samples": 3,
         "intervals": 2,
-        "current_bytes": 1344531705,
+        "current_bytes": 1361269933,
         "warning_budget_bytes": 734003200,
         "basis": "INSUFFICIENT_HISTORY"
       }
