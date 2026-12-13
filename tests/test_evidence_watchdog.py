@@ -127,6 +127,62 @@ class Dispatch(unittest.TestCase):
                             for row in result.values()))
 
 
+class CryptoSupplyRecovery(unittest.TestCase):
+    ref = "a" * 40
+
+    def context(self, age):
+        stamp = (NOW_MS - age * watchdog.MINUTE_MS) / 1000
+        return {"projection_asof": stamp, "snapshots": {"a": {"seen": stamp}}}
+
+    def check(self, context, *, producer=False, prior=None):
+        with patch.object(watchdog, "read_supply_context", return_value=(self.ref, context)), \
+                patch.object(watchdog, "read_ledger", return_value=json.dumps(prior).encode()), \
+                patch.object(watchdog, "recover", return_value="DISPATCHED") as dispatch:
+            receipt = watchdog.check_supply("test/repo", "test", "main", NOW_MS, completed_supply=producer)
+        return receipt, dispatch
+
+    def test_supply_falls_back_only_after_scheduler_grace(self):
+        for age in (5, 120, 121, 150):
+            with self.subTest(age=age):
+                self.check(self.context(age))[1].assert_not_called()
+        receipt, wake = self.check(self.context(151))
+        self.assertEqual(receipt["status"], "EVIDENCE_STALE")
+        wake.assert_called_once_with(watchdog.SUPPLY_WORKFLOW, "test/repo", "test", "main", NOW_MS,
+                                     verify_active=True)
+        self.check(self.context(151), producer=True)[1].assert_not_called()
+
+    def test_consumer_handoff_requires_fresh_new_source_and_material_gap(self):
+        def previous(age, ref):
+            return {"schema": "EAR.adaptive.v18.1", "asof": (NOW - timedelta(minutes=age)).isoformat(),
+                    "crypto_motor_synthesis":{"supply_context":{"source_commit":ref}}}
+        for context, prior in ((self.context(121), previous(100, "b" * 40)),
+                              (self.context(5), previous(89, "b" * 40)),
+                              (self.context(5), previous(100, self.ref)),
+                              (self.context(5), None)):
+            self.check(context, producer=True, prior=prior)[1].assert_not_called()
+        receipt, wake = self.check(self.context(5), producer=True, prior=previous(95, "b" * 40))
+        self.assertEqual(receipt["fresh_snapshots"], 1)
+        wake.assert_called_once_with(watchdog.V18_WORKFLOW, "test/repo", "test", "main", NOW_MS,
+                                     verify_active=True, inputs={"supply_handoff_commit":self.ref})
+
+    def test_future_or_unverified_data_never_dispatches(self):
+        receipt, wake = self.check(self.context(-1))
+        self.assertEqual(receipt["status"], "EVIDENCE_UNREADABLE")
+        wake.assert_not_called()
+        with patch.object(watchdog, "read_supply_context", side_effect=ValueError("invalid digest")), \
+                patch.object(watchdog, "recover") as wake:
+            receipt = watchdog.check_supply("test/repo", "test", "main", NOW_MS)
+        self.assertEqual(receipt["status"], "EVIDENCE_UNREADABLE")
+        wake.assert_not_called()
+
+    def test_manual_disable_prevents_supply_and_handoff_dispatch(self):
+        with patch.object(watchdog, "urlopen", return_value=io.BytesIO(b'{"state":"disabled_manually"}')) as call:
+            self.assertEqual(watchdog.recover(watchdog.SUPPLY_WORKFLOW, "test/repo", "test", "main",
+                                             NOW_MS, verify_active=True), "WORKFLOW_NOT_ACTIVE")
+        self.assertEqual(call.call_count, 1)
+        self.assertEqual(call.call_args.args[0].get_method(), "GET")
+
+
 class IndependentAuditRecovery(unittest.TestCase):
     def test_only_new_healthy_sample_after_failed_audit(self):
         stamp = int(datetime(2026, 12, 10, tzinfo=timezone.utc).timestamp()*1000)

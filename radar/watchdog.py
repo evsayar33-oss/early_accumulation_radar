@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 import os
 import subprocess
 import tempfile
@@ -13,10 +14,16 @@ from urllib.request import Request, urlopen
 
 from .audit import audit
 from .ledger import read_verify
+from research_v4.crypto_supply_checkpoint import context_git
 
 MINUTE_MS = 60_000
 MAX_AGE = 120 * MINUTE_MS
 RECOVERY_COOLDOWN = 90 * MINUTE_MS
+SUPPLY_RECOVERY_AGE = 150 * MINUTE_MS  # normal two-hour cadence + scheduler grace
+V18_HANDOFF_GAP = 90 * MINUTE_MS
+SUPPLY_WORKFLOW = "crypto_supply_research.yml"
+V18_WORKFLOW = "v18_adaptive.yml"
+SUPPLY_REF = "refs/heads/research/crypto-supply-evidence"
 TARGETS = (
     ("V2", "paper/early-radar-v2", "observations/scan.jsonl", "research_v2.yml"),
     ("V3 PAPER", "paper/early-radar-nav", "paper_state/events.jsonl", "v3_paper.yml"),
@@ -80,10 +87,14 @@ def assess(label, raw, now_ms):
     return result
 
 
-def recover(workflow, repo, token, branch, now_ms):
+def recover(workflow, repo, token, branch, now_ms, *, verify_active=False, inputs=None):
     endpoint = f"https://api.github.com/repos/{repo}/actions/workflows/{workflow}"
     headers = {"Authorization": f"Bearer {token}", "Accept": "application/vnd.github+json",
                "Content-Type": "application/json", "X-GitHub-Api-Version": "2022-11-28"}
+    if verify_active:
+        with urlopen(Request(endpoint, headers=headers), timeout=15) as response:
+            if json.load(response).get("state") != "active":
+                return "WORKFLOW_NOT_ACTIVE"
     query = urlencode({"branch": branch, "per_page": 50})
     with urlopen(Request(f"{endpoint}/runs?{query}", headers=headers), timeout=15) as response:
         runs = json.load(response)["workflow_runs"]
@@ -96,7 +107,7 @@ def recover(workflow, repo, token, branch, now_ms):
             if elapsed < RECOVERY_COOLDOWN:
                 return "COOLDOWN"
 
-    body = json.dumps({"ref": branch}).encode()
+    body = json.dumps({"ref": branch, **({"inputs": inputs} if inputs else {})}).encode()
     # Do not retry an ambiguous POST. The next watchdog run rechecks the run list.
     request = Request(f"{endpoint}/dispatches", headers=headers, data=body, method="POST")
     with urlopen(request, timeout=15) as response:
@@ -185,13 +196,98 @@ def check_targets(repo, token, branch, now_ms):
     return results
 
 
+def read_supply_context():
+    # Match the production V18 authority: same evidence ref, fixed Git SHA,
+    # receipt hash and manifest projection, never producer artifacts or code.
+    subprocess.run(["git", "fetch", "--depth=1", "--no-tags", "origin", SUPPLY_REF],
+                   check=True, capture_output=True, timeout=35)
+    ref = subprocess.check_output(["git", "rev-parse", "FETCH_HEAD"], text=True, timeout=10).strip()
+    if len(ref) != 40 or any(c not in "0123456789abcdef" for c in ref):
+        raise ValueError("invalid supply source commit")
+    with tempfile.TemporaryDirectory() as directory:
+        path = Path(directory) / "supply.json"
+        context_git(ref, path)
+        return ref, json.loads(path.read_bytes())
+
+
+def assess_supply(context, now_ms):
+    projection = context["projection_asof"]
+    if type(projection) not in (int, float) or not math.isfinite(projection):
+        raise ValueError("invalid supply observation time")
+    observed = math.ceil(projection * 1000)
+    if observed <= 0 or observed > now_ms:
+        raise ValueError("future or invalid supply observation time")
+    age = now_ms - observed
+    # Fresh publication alone is not evidence that an input is still usable.
+    fresh = 0
+    for row in context["snapshots"].values():
+        seen = row.get("seen")
+        if type(seen) in (int, float) and math.isfinite(seen):
+            seen_ms = math.ceil(seen * 1000)
+            fresh += 0 <= now_ms - seen_ms <= MAX_AGE
+    status = ("EVIDENCE_STALE" if age > MAX_AGE else
+              "HEALTHY" if fresh else "NO_FRESH_SUPPLY_SNAPSHOTS")
+    return {"status": status, "age_minutes": round(age / MINUTE_MS, 1),
+            "latest_scan_utc_ms": observed, "fresh_snapshots": fresh,
+            "recovery_due": age > SUPPLY_RECOVERY_AGE}
+
+
+def supply_handoff_due(previous, ref, now_ms):
+    if not isinstance(previous, dict):
+        return False
+    if not str(previous.get("schema", "")).startswith("EAR.adaptive.v18."):
+        return False
+    prior_ref = previous.get("crypto_motor_synthesis", {}).get("supply_context", {}).get("source_commit")
+    if prior_ref == ref:
+        return False
+    stamp = datetime.fromisoformat(previous["asof"])
+    if stamp.utcoffset() is None:
+        raise ValueError("invalid previous V18 clock")
+    age = now_ms - math.ceil(stamp.timestamp() * 1000)
+    return age >= V18_HANDOFF_GAP
+
+
+def check_supply(repo, token, branch, now_ms, *, completed_supply=False):
+    try:
+        ref, context = read_supply_context()
+        result = assess_supply(context, now_ms)
+        result["source_commit"] = ref
+    except (OSError, ValueError, KeyError, TypeError, AttributeError, OverflowError,
+            subprocess.SubprocessError) as exc:
+        # A missing ref, corrupt evidence, or outage is not confirmed stale.
+        return {"status": "EVIDENCE_UNREADABLE", "error_type": type(exc).__name__}
+    try:
+        if result["recovery_due"] and not completed_supply:
+            result["recovery"] = recover(SUPPLY_WORKFLOW, repo, token, branch, now_ms,
+                                         verify_active=True)
+        elif completed_supply and result["status"] == "HEALTHY":
+            raw = read_ledger("research/v18-adaptive-evidence", "research_archive/v18/latest.json")
+            prior = json.loads(raw) if raw is not None else None
+            if supply_handoff_due(prior, ref, now_ms):
+                result["recovery"] = recover(V18_WORKFLOW, repo, token, branch, now_ms,
+                                             verify_active=True,
+                                             inputs={"supply_handoff_commit": ref})
+            else:
+                result["recovery"] = "HANDOFF_NOT_DUE"
+    except (OSError, ValueError, KeyError, TypeError, AttributeError, OverflowError,
+            subprocess.SubprocessError) as exc:
+        result.update(recovery="RECOVERY_FAILED", error_type=type(exc).__name__)
+    return result
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--out", type=Path, required=True)
     args = parser.parse_args()
     now = datetime.now(timezone.utc)
-    results = check_targets(os.environ["GITHUB_REPOSITORY"], os.environ["GH_TOKEN"],
-                            os.environ["WATCHDOG_DEFAULT_BRANCH"], int(now.timestamp() * 1000))
+    repo, token = os.environ["GITHUB_REPOSITORY"], os.environ["GH_TOKEN"]
+    branch, now_ms = os.environ["WATCHDOG_DEFAULT_BRANCH"], int(now.timestamp() * 1000)
+    results = check_targets(repo, token, branch, now_ms)
+    if os.environ.get("WATCHDOG_SUPPLY_MODE") in {"periodic", "producer"}:
+        results["CRYPTO SUPPLY"] = check_supply(
+            repo, token, branch, now_ms,
+            completed_supply=os.environ["WATCHDOG_SUPPLY_MODE"] == "producer",
+        )
     payload = {"observed_at": now.isoformat(), "targets": results, "trade_allowed": False}
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
