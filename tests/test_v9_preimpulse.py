@@ -64,6 +64,14 @@ class V9Controls(unittest.TestCase):
         self.assertEqual(len(matched),1)
         self.assertGreaterEqual(matched[0]["matched_nonmover_controls"],1)
         self.assertFalse(report["proven_profitable_strategy"])
+    def test_shock_path_recovery_and_censoring(self):
+        from research_v4.preimpulse_study import shock_path
+        path=[(0,100.),(60000,120.),(120000,110.),(180000,100.)]
+        self.assertEqual(shock_path(path,100.,1)["return_to_baseline_minutes"],2)
+        self.assertTrue(shock_path(path[:-1],100.,1)["right_censored"])
+        self.assertIsNone(shock_path(path,100.,-1))
+        self.assertEqual(shock_path([(0,100.),(60000,80.),(120000,101.)],100.,-1)["return_to_baseline_minutes"],1)
+
     def test_future_gaps_must_remain_pending(self):
         s=[snap(0),snap(8),snap(9)]
         scans=[(x["scan_utc_ms"],x["assets"]) for x in s]

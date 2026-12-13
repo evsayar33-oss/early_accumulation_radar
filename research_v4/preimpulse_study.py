@@ -110,6 +110,21 @@ def features(history,t,venue):
         "funding_observed":False,"open_interest_observed":oi_change is not None,
         "stratum":zone(q,d24)}
 
+def shock_path(samples, start_price, direction):
+    """First extreme and subsequent return to baseline, sampled not executable."""
+    first = next((i for i,(_,p) in enumerate(samples)
+                  if direction*100*(p/start_price-1)>=EXTREME_MOVE_PCT), None)
+    if first is None:
+        return None
+    t, _ = samples[first]
+    recovery = next((ts for ts,p in samples[first+1:]
+                     if direction*(p/start_price-1)<=0), None)
+    return {"first_extreme_after_minutes":(t-samples[0][0])/60000,
+            "return_to_baseline_minutes":(recovery-t)/60000 if recovery is not None else None,
+            "right_censored":recovery is None,
+            "followup_minutes":(samples[-1][0]-t)/60000}
+
+
 def forward(samples,index,symbol,venue,start_price):
     start=samples[index][0]
     later=[(ts,assets[symbol][venue]["p"])
@@ -138,7 +153,9 @@ def forward(samples,index,symbol,venue,start_price):
            else "DOWNSIDE_EXTREME" if down<=-EXTREME_MOVE_PCT
            else "NO_EXTREME_MOVE")
     return {"status":"OBSERVED_FUTURE_ONLY_NOT_EXECUTION",
-            "label":label,"forward_4h_max_snapshot_return_pct":round(up,5),
+            "label":label,"shock_path_up":shock_path([(start,start_price)]+within,start_price,1),
+            "shock_path_down":shock_path([(start,start_price)]+within,start_price,-1),
+            "forward_4h_max_snapshot_return_pct":round(up,5),
             "forward_4h_min_snapshot_return_pct":round(down,5),
             "future_end_utc":datetime.fromtimestamp(end[0]/1000,timezone.utc).isoformat()}
 
@@ -222,7 +239,16 @@ def study(records,include_rows=False):
                   if case_frac is not None and control_frac else None,
                 "status":"NO_PRECURSOR_EVIDENCE" if n<MIN_CASES_PER_DIRECTION or m<MIN_CONTROLS
                    else "EXPLORATORY_ONLY_MUST_PREREGISTER_AND_FORWARD_VALIDATE"})
+    # Conditional on a future extreme: descriptive only, never an entry feature.
+    paths={}
+    for direction,key in (("up","shock_path_up"),("down","shock_path_down")):
+        marks=[r["future"][key] for r in eligible if r["future"].get(key) is not None]
+        recovered=[x["return_to_baseline_minutes"] for x in marks if not x["right_censored"]]
+        paths[direction]={"observed_extremes":len(marks),"recovered":len(recovered),
+                          "right_censored":sum(x["right_censored"] for x in marks),
+                          "mean_recovered_only_minutes":sum(recovered)/len(recovered) if recovered else None}
     result={"schema":"EAR.v9_preimpulse_case_control.v1",
+       "post_shock_path_diagnostic":paths,
        "scans_in_window":len(scans),"eligible_asof_cohort_count":len(rows),
        "matured_full_control_population":len(eligible),
        "future_label_counts":dict(Counter(r["future"].get("label",r["future"]["status"]) for r in rows)),
