@@ -153,12 +153,28 @@ jobs:
         with:
           path: ${{ runner.temp }}/v18-materialized/state.json.gz
           key: ${{ steps.materialized_plan.outputs.key }}
-      - name: Enable sparse archive for exact warm materialization
-        if: steps.materialized_restore.outputs.cache-hit == 'true'
-        run: echo "V18_SPARSE_ARCHIVE=1" >> "$GITHUB_ENV"
+      - name: Select sparse archive for warm materialization or measured cold disk pressure
+        env:
+          MATERIALIZED_HIT: ${{ steps.materialized_restore.outputs.cache-hit }}
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import os
+          from pathlib import Path
+          from research_v4.v18_archive import sparse_required
+          root = Path(os.environ["V18_ROOT"]) / "research_archive/v18/ledger"
+          warm = os.environ.get("MATERIALIZED_HIT") == "true"
+          pressure = sparse_required(root, Path(os.environ["RUNNER_TEMP"]))
+          if warm or pressure:
+              with open(os.environ["GITHUB_ENV"], "a") as out:
+                  out.write("V18_SPARSE_ARCHIVE=1\n")
+              print("V18_ARCHIVE_MODE=SPARSE", "warm" if warm else "measured_disk_pressure")
+          else:
+              print("V18_ARCHIVE_MODE=FULL_HYDRATION")
+          PY
       - name: Plan immutable SHA-256 cache groups
         id: archive_plan
-        if: steps.materialized_restore.outputs.cache-hit != 'true'
+        if: steps.materialized_restore.outputs.cache-hit != 'true' && env.V18_SPARSE_ARCHIVE != '1'
         continue-on-error: true
         run: |
           python -m research_v4.v18_archive_cache plan --ledger "$V18_ROOT/research_archive/v18/ledger" --plan "$RUNNER_TEMP/v18-cache-plan.json"
@@ -363,6 +379,7 @@ jobs:
         if: github.event_name != 'pull_request'
         continue-on-error: true
         env:
+          GH_TOKEN: ${{ github.token }}
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
         run: |
