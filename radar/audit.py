@@ -3,21 +3,26 @@ from __future__ import annotations
 import argparse,json,time
 from datetime import datetime, timezone
 from pathlib import Path
-from .ledger import read_verify
+from collections import deque
+from .ledger import iter_verify
 
 def audit(path, now_ms=None, max_age_ms=7_200_000):
     now_ms=int(time.time()*1000) if now_ms is None else int(now_ms)
-    rows=read_verify(path)
-    if not rows:
+    last=None;entries=gap_count=0;gaps=deque(maxlen=10)
+    for row in iter_verify(path):
+        entries+=1
+        if last is not None:
+            delta=int(row["scan_utc_ms"])-int(last["scan_utc_ms"])
+            if delta>45*60000:
+                gap_count+=1
+                gaps.append({"from_ms":last["scan_utc_ms"],"to_ms":row["scan_utc_ms"],"elapsed_minutes":round(delta/60000,1),
+                    "estimated_unobserved_30m_slots":max(0,round(delta/(30*60000))-1)})
+        last=row
+    if last is None:
         return {"status":"NO_PERSISTED_EVIDENCE","entries":0,"ok":False}
-    last=rows[-1];last_ms=int(last["scan_utc_ms"])
+    last_ms=int(last["scan_utc_ms"])
     age=now_ms-last_ms
     if age < -30000: raise ValueError("FUTURE_LAST_OBSERVATION")
-    gaps=[]
-    for a,b in zip(rows,rows[1:]):
-        delta=int(b["scan_utc_ms"])-int(a["scan_utc_ms"])
-        if delta>45*60000: gaps.append({"from_ms":a["scan_utc_ms"],"to_ms":b["scan_utc_ms"],"elapsed_minutes":round(delta/60000,1),
-             "estimated_unobserved_30m_slots":max(0,round(delta/(30*60000))-1)})
     candles={x.get("asset"):(x.get("status"),x.get("last_closed_bar_ms")) for x in last.get("candle_diagnostics",[])}
     tapes={asset:sorted(x.get("venue") for x in last.get("tape",[]) if x.get("asset")==asset and x.get("status")=="SAMPLED")
            for asset in ("BTC","ETH","SOL")}
@@ -31,9 +36,9 @@ def audit(path, now_ms=None, max_age_ms=7_200_000):
     candle_ok=age<=max_age_ms and not missing_candles and not last.get("zero_valid_candle_sources",True)
     healthy=candle_ok and not weak_quotes
     return {"status":"HEALTHY" if healthy else "DATA_HEALTH_DEGRADED",
-            "ok":healthy,"candle_observation_ok":candle_ok,"quote_quality_ok":not weak_quotes,"entries":len(rows),"latest_scan_utc_ms":last_ms,
+            "ok":healthy,"candle_observation_ok":candle_ok,"quote_quality_ok":not weak_quotes,"entries":entries,"latest_scan_utc_ms":last_ms,
             "latest_age_minutes":round(age/60000,2),"chain_valid":True,
-            "prior_gaps":gaps[-10:],"prior_gap_count":len(gaps),
+            "prior_gaps":list(gaps),"prior_gap_count":gap_count,
             "latest_venue_tape":tapes,"missing_candle_assets":missing_candles,"unhealthy_quote_assets":weak_quotes,
             "quote_status_by_asset":{a:quote_health.get(a,"NO_DATA") for a in ("BTC","ETH","SOL")},
             "latest_failed_source_count":last.get("failed_source_count"),

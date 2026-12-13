@@ -8,21 +8,26 @@ def canonical(row):
 
 def digest(row):return hashlib.sha256(canonical(row).encode("utf8")).hexdigest()
 
-def read_verify(path):
+def iter_verify(path):
+    """Stream the complete chain; exhaust before trusting the tail."""
     p=Path(path)
-    if not p.exists():return []
-    entries=[];prev="GENESIS";last_ms=0
-    for line in p.read_text(encoding="utf8").splitlines():
-        row=json.loads(line)
-        if not isinstance(row, dict):
-            raise ValueError("LEDGER_RECORD_NOT_OBJECT")
-        record={k:v for k,v in row.items() if k!="sha256"}
-        if record.get("prev_sha256")!=prev or row.get("sha256")!=digest(record):
-            raise ValueError("LEDGER_HASH_CHAIN_CORRUPT")
-        if int(row["scan_utc_ms"])<=last_ms:raise ValueError("LEDGER_TIME_NOT_MONOTONIC")
-        last_ms=int(row["scan_utc_ms"])
-        prev=row["sha256"];entries.append(row)
-    return entries
+    if not p.exists():return
+    prev="GENESIS";last_ms=0
+    with p.open(encoding="utf8") as source:
+        for line in source:
+            row=json.loads(line)
+            if not isinstance(row, dict):
+                raise ValueError("LEDGER_RECORD_NOT_OBJECT")
+            record={k:v for k,v in row.items() if k!="sha256"}
+            if record.get("prev_sha256")!=prev or row.get("sha256")!=digest(record):
+                raise ValueError("LEDGER_HASH_CHAIN_CORRUPT")
+            if int(row["scan_utc_ms"])<=last_ms:raise ValueError("LEDGER_TIME_NOT_MONOTONIC")
+            last_ms=int(row["scan_utc_ms"])
+            prev=row["sha256"]
+            yield row
+
+def read_verify(path):
+    return list(iter_verify(path))
 
 def compact(report):
     if report.get("schema")!="EAR.research.v2":raise ValueError("INCORRECT_REPORT_SCHEMA")
@@ -40,12 +45,13 @@ def compact(report):
         "trade_allowed":False}
 
 def append(report,path):
-    p=Path(path);old=read_verify(p)
+    p=Path(path);last=None
+    for last in iter_verify(p):pass
     item=compact(report)
-    if old and item["scan_utc_ms"]<=old[-1]["scan_utc_ms"]:
+    if last and item["scan_utc_ms"]<=last["scan_utc_ms"]:
         raise ValueError("STALE_OR_DUPLICATE_SCAN")
-    item["observation_gap_minutes"]=round((item["scan_utc_ms"]-int(old[-1]["scan_utc_ms"]))/60000,2) if old else None
-    item["prev_sha256"]=old[-1]["sha256"] if old else "GENESIS"
+    item["observation_gap_minutes"]=round((item["scan_utc_ms"]-int(last["scan_utc_ms"]))/60000,2) if last else None
+    item["prev_sha256"]=last["sha256"] if last else "GENESIS"
     item["sha256"]=digest(item)
     p.parent.mkdir(parents=True,exist_ok=True)
     with p.open("a",encoding="utf8") as f:f.write(canonical(item)+"\n")
