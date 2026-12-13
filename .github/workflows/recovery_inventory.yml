@@ -1,0 +1,65 @@
+name: Bounded cold V18 recovery inventory
+on:
+  push:
+    branches: ['fix/recovery-streaming-archive-*', main]
+    paths: ['research_v4/recovery_inventory.py','tests/test_recovery_inventory.py','.github/workflows/recovery_inventory.yml']
+  pull_request:
+    paths: ['research_v4/recovery_inventory.py','tests/test_recovery_inventory.py','.github/workflows/recovery_inventory.yml']
+  schedule:
+    - cron: '17 4 * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: ear-cold-recovery-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  inventory:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m unittest discover -s tests -p test_recovery_inventory.py -v
+      - name: Read exact sealed manifest without checking out all history
+        if: github.event_name != 'pull_request'
+        run: |
+          set -euo pipefail
+          git fetch --depth=1 origin refs/heads/research/v18-adaptive-evidence
+          pin=$(git rev-parse FETCH_HEAD)
+          mkdir -p "$RUNNER_TEMP/ear-ledger"
+          git show "$pin:research_archive/v18/ledger/archive_manifest.json" > "$RUNNER_TEMP/ear-ledger/archive_manifest.json"
+          echo "EAR_SOURCE_PIN=$pin" >> "$GITHUB_ENV"
+          if git ls-tree -r --name-only "$pin" research_archive/v18/ledger | grep -Eq '/ledger-[0-9]+\.jsonl$'; then
+            echo "::error::Unsealed source; cannot certify archive prefix"; exit 1
+          fi
+          if git ls-remote --exit-code origin refs/heads/strategy-recovery-state > /tmp/ear-recovery-ref; then
+            git fetch --depth=1 origin refs/heads/strategy-recovery-state
+            git worktree add --detach "$RUNNER_TEMP/ear-recovery" FETCH_HEAD
+          else
+            rc=$?
+            test "$rc" = 2
+            git worktree add --detach "$RUNNER_TEMP/ear-recovery" HEAD
+          fi
+      - name: Verify next bounded cold archive segment
+        if: github.event_name != 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python -m research_v4.recovery_inventory --ledger "$RUNNER_TEMP/ear-ledger" --state "$RUNNER_TEMP/ear-recovery/recovery-evidence/ear-v18" --source-commit "$EAR_SOURCE_PIN"
+      - name: Persist verified receipts and cursor only on isolated evidence branch
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/ear-recovery"
+          if ! test -d recovery-evidence; then exit 0; fi
+          git add recovery-evidence
+          if ! git diff --cached --quiet; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git commit -m "Preserve verified cold inventory segment [skip ci]"
+            git push origin HEAD:refs/heads/strategy-recovery-state
+          fi
