@@ -72,6 +72,16 @@ class V9Controls(unittest.TestCase):
         self.assertIsNone(shock_path(path,100.,-1))
         self.assertEqual(shock_path([(0,100.),(60000,80.),(120000,101.)],100.,-1)["return_to_baseline_minutes"],1)
 
+    def test_exit_replay_never_uses_snapshots_after_original_terminal(self):
+        rows=[snap(i) for i in range(10)]
+        scans=[(r["scan_utc_ms"],r["assets"]) for r in rows]
+        a={};b={}
+        forward(scans[:9],0,"QUIETUSDT","okx",.01,exit_book=a,motifs={"quiet":True})
+        forward(scans,0,"QUIETUSDT","okx",.01,exit_book=b,motifs={"quiet":True})
+        self.assertTrue(a)
+        self.assertEqual(a,b)
+        self.assertIn("okx/quiet/1/original_nonpositive_diagnostic",a)
+
     def test_future_gaps_must_remain_pending(self):
         s=[snap(0),snap(8),snap(9)]
         scans=[(x["scan_utc_ms"],x["assets"]) for x in s]

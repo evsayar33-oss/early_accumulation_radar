@@ -147,7 +147,8 @@ def forward(samples,index,symbol,venue,start_price,*,exit_book=None,motifs=None)
     if exit_book is not None:
         # First strictly later snapshot, not a contemporaneous fill.
         from exit_policy_research import compare as compare_exits, add as add_exits
-        marks=sorted(dict(later).items())
+        # Stop exactly at the original first terminal observation.
+        marks=sorted(dict((ts,p) for ts,p in later if ts<=end[0]).items())
         if len(marks)>=3:
             prices=[p for _,p in marks]
             for side in (-1,1):
@@ -155,7 +156,10 @@ def forward(samples,index,symbol,venue,start_price,*,exit_book=None,motifs=None)
                 outcome=compare_exits(vals[:-1],vals,.002)
                 for motif,active in (motifs or {}).items():
                     if active is True:
-                        add_exits(exit_book,venue+"/"+motif+"/"+str(side),outcome)
+                        key=venue+"/"+motif+"/"+str(side)
+                        add_exits(exit_book,key,outcome)
+                        if outcome and outcome["fixed"]["net"]<=0:
+                            add_exits(exit_book,key+"/original_nonpositive_diagnostic",outcome)
     high=max(p for _,p in within)
     low=min(p for _,p in within)
     up=100*(high/start_price-1)
@@ -261,7 +265,7 @@ def study(records,include_rows=False):
                           "mean_recovered_only_minutes":sum(recovered)/len(recovered) if recovered else None}
     from exit_policy_research import report as exit_report
     result={"schema":"EAR.v9_preimpulse_case_control.v1",
-       "exit_reference_study":{"cost_bps":20,"next_snapshot_only":True,"not_execution_or_oos":True,"groups":exit_report(exit_book)},
+       "exit_reference_study":{"cost_bps":20,"next_snapshot_only":True,"not_execution_or_oos":True,"negative_subset_is_outcome_conditioned":True,"groups":exit_report(exit_book)},
        "post_shock_path_diagnostic":paths,
        "scans_in_window":len(scans),"eligible_asof_cohort_count":len(rows),
        "matured_full_control_population":len(eligible),
