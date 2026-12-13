@@ -125,7 +125,7 @@ def shock_path(samples, start_price, direction):
             "followup_minutes":(samples[-1][0]-t)/60000}
 
 
-def forward(samples,index,symbol,venue,start_price):
+def forward(samples,index,symbol,venue,start_price,*,exit_book=None,motifs=None):
     start=samples[index][0]
     later=[(ts,assets[symbol][venue]["p"])
            for ts,assets in samples[index+1:]
@@ -144,6 +144,18 @@ def forward(samples,index,symbol,venue,start_price):
         return {"status":"CENSORED_INVALID_FUTURE_PRICE"}
     if any(abs(b[1]/a[1]-1)>.75 for a,b in zip(sampled,sampled[1:])):
         return {"status":"CENSORED_POSSIBLE_SCALE_CHANGE"}
+    if exit_book is not None:
+        # First strictly later snapshot, not a contemporaneous fill.
+        from exit_policy_research import compare as compare_exits, add as add_exits
+        marks=sorted(dict(later).items())
+        if len(marks)>=3:
+            prices=[p for _,p in marks]
+            for side in (-1,1):
+                vals=[side*(p/prices[0]-1) for p in prices]
+                outcome=compare_exits(vals[:-1],vals,.002)
+                for motif,active in (motifs or {}).items():
+                    if active is True:
+                        add_exits(exit_book,venue+"/"+motif+"/"+str(side),outcome)
     high=max(p for _,p in within)
     low=min(p for _,p in within)
     up=100*(high/start_price-1)
@@ -168,7 +180,7 @@ def study(records,include_rows=False):
     for ts,assets in scans:
         for sym,venues in assets.items():
             by_asset[sym].append((ts,venues))
-    rows=[];skipped=Counter();last_eligible={}
+    rows=[];skipped=Counter();last_eligible={};exit_book={}
     for idx,(t,assets) in enumerate(scans):
         for sym,current in sorted(assets.items()):
             # UTC 4h buckets make cohort inclusion deterministic even when
@@ -194,7 +206,7 @@ def study(records,include_rows=False):
                     skipped["INSUFFICIENT_ASOF_LIQUIDITY_PROXY"]+=1
                     break
                 last_eligible[sym]=bucket
-                outcome=forward(scans,idx,sym,venue,current[venue]["p"])
+                outcome=forward(scans,idx,sym,venue,current[venue]["p"],exit_book=exit_book,motifs=z["motifs"])
                 rows.append({"observed_utc":datetime.fromtimestamp(t/1000,timezone.utc).isoformat(),
                     "symbol":sym,"venue":venue,"features":z,"future":outcome,
                     "case_ascertainment":"FULL_ASOF_COHORT_NOT_SELECTED_BY_POST_EVENT_WINNER",
@@ -247,7 +259,9 @@ def study(records,include_rows=False):
         paths[direction]={"observed_extremes":len(marks),"recovered":len(recovered),
                           "right_censored":sum(x["right_censored"] for x in marks),
                           "mean_recovered_only_minutes":sum(recovered)/len(recovered) if recovered else None}
+    from exit_policy_research import report as exit_report
     result={"schema":"EAR.v9_preimpulse_case_control.v1",
+       "exit_reference_study":{"cost_bps":20,"next_snapshot_only":True,"not_execution_or_oos":True,"groups":exit_report(exit_book)},
        "post_shock_path_diagnostic":paths,
        "scans_in_window":len(scans),"eligible_asof_cohort_count":len(rows),
        "matured_full_control_population":len(eligible),
