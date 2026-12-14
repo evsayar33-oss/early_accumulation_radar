@@ -161,6 +161,32 @@ class CryptoSupply(unittest.TestCase):
         self.assertEqual(fee_values({"protocols":[{"defillamaId":"10","total24h":17},{"defillamaId":"10","total24h":18}]},index),{})
 
 class SupplyCheckpointTests(unittest.TestCase):
+    def test_delta_reader_preserves_old_parts_when_writer_chunk_size_changes(self):
+        import tempfile,json
+        from pathlib import Path
+        from unittest.mock import patch
+        from research_v4 import crypto_supply_checkpoint as c
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp);store=root/"store";store.mkdir()
+            source=root/"state.json";dest=root/"restored.json"
+            (store/"latest.json").write_text("{}")
+            (store/"synthesis_context.json").write_text("{}")
+            old={"rows":{f"k{i}":{"value":i,"text":"repeat"*50} for i in range(500)}}
+            source.write_bytes(c.canonical(old)+b"\n")
+            with patch.object(c,"require_capacity"),patch.object(c,"SPLIT_AT",8),patch.object(c,"ANCHOR_AT",9):
+                c.pack(source,store)
+                first=json.loads((store/"checkpoint.json").read_text())
+                self.assertEqual(first["layout"],c.DELTA_LAYOUT)
+                self.assertGreater(first["parts"][0]["file"]["bytes"],512)
+                with patch.object(c,"SHARD_BYTES",512):
+                    self.assertEqual(c.restore(store,dest),"SHA256_VERIFIED")
+                    self.assertEqual(source.read_bytes(),dest.read_bytes())
+                    old["rows"]["k0"]["value"]=12345
+                    source.write_bytes(c.canonical(old)+b"\n")
+                    c.pack(source,store)
+                    self.assertEqual(c.restore(store,dest),"SHA256_VERIFIED")
+                    self.assertEqual(source.read_bytes(),dest.read_bytes())
+
     def test_early_compression_keeps_exact_supply_evidence(self):
         import tempfile,json
         from pathlib import Path
