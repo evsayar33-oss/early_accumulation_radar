@@ -315,7 +315,10 @@ def macro_context(path, asof):
             continue
         flags["macro_"+symbol+"_inflow"]=bool(flow>0)
         provenance[symbol]={"flow_asof":a["flow_asof"],"provider":a.get("provider","PRIMARY"),"flow_net_usd_m":flow}
-    return {"status":"DATED_CONTEXT" if flags else "NO_VERIFIED_FLOW","seen":seen,"sha":digest(doc),"flags":flags,"provenance":provenance}
+    from research_v4.v18_flow_synthesis import peer_context
+    peer=peer_context(doc,seen)
+    return {"status":"DATED_CONTEXT" if flags or peer else "NO_VERIFIED_FLOW","seen":seen,
+            "sha":digest(doc),"flags":flags,"provenance":provenance,"peer_flow":peer}
 
 
 def fetch_context_candles(symbol, venue, asof, get=public_json):

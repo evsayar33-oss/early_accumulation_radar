@@ -81,3 +81,45 @@ class TestFlowSynthesis(unittest.TestCase):
             self.assertEqual(report["new_tests"], 0)
         self.assertEqual(first["flow_synthesis"]["new_registration_count"], 54)
         self.assertEqual(second["flow_synthesis"]["new_registration_count"], 0)
+
+
+class TestPeerFlowLearning(unittest.TestCase):
+    def context(self,values=(-10.,-11.),end="2026-12-11"):
+        def candidate(provider,v):
+            return {"symbol":"IBIT","provider":provider,"status":"OBSERVED","stale":False,
+                    "flow_asof":end,"provenance":{"units":"USD"},"horizons":{"1H":{
+                    "pressure_start":"2026-12-04","pressure_end":end,"directional_sessions":5,
+                    "adaptive_version":"adaptive-flow-v2.0","adaptive_source_digest":("a" if provider=="ETFIQ_HISTORY" else "b")*64,
+                    "adaptive_features":{"raw":v,"source_end":end}}}}
+        return {"continuity":{"assets":{"IBIT":{"candidates":[candidate("ETFIQ_HISTORY",values[0]),candidate("ISHARES_HISTORY",values[1])]}}}}
+
+    def test_exact_week_pair_and_missing_or_future(self):
+        from datetime import datetime,timezone
+        seen=int(datetime(2026,12,14,tzinfo=timezone.utc).timestamp()*1000)
+        doc=self.context()
+        p=flow.peer_context(doc,seen)
+        self.assertFalse(p["independent_upstream_proven"])
+        macro={"status":"DATED_CONTEXT","seen":seen,"flags":{},"peer_flow":p}
+        flags=adaptive.firstseen_flags({},macro,"CRYPTO",seen)
+        self.assertTrue(flags["flow_peer_v1_IBIT_negative"])
+        self.assertFalse(flags["flow_peer_v1_IBIT_conflict"])
+        self.assertFalse(any(k.startswith("flow_peer_") for k in adaptive.firstseen_flags({},macro,"BIST",seen)))
+        self.assertEqual(flow.peer_flags(macro,seen-1),{})
+        doc["continuity"]["assets"]["IBIT"]["candidates"][1]["horizons"]["1H"]["pressure_start"]="2026-12-03"
+        self.assertIsNone(flow.peer_context(doc,seen))
+        self.assertIsNone(flow.peer_context(self.context(end="2026-12-15"),seen))
+
+    def test_only_new_first_seen_pairs_enter_native_forward(self):
+        specs=TestFlowSynthesis().specs()["CRYPTO"]
+        plans=list(flow.peer_plans(specs,"exact",make_rule=adaptive.rule,rule_id=adaptive.rule_id))
+        self.assertEqual(len(plans),24)
+        self.assertEqual(len({p["rule_id"] for p in plans}),24)
+        r=next(p["rule"] for p in plans if p["setup"]=="compression_release" and p["arm"]=="negative" and p["rule"]["direction"]=="UP")
+        feature={"compression_release_up":True,"flow_peer_v1_IBIT_negative":True}
+        rows=[{"kind":"FIRST_SEEN","features":feature},{"kind":"HISTORICAL_DISCOVERY","features":feature}]
+        self.assertEqual(len(adaptive.rows_for_rule(rows,r)),1)
+        registrations,_,_=forward.run([],plans,{}, {},{},42*86400000,
+            evaluate=adaptive.evaluate,rows_for_rule=adaptive.rows_for_rule,
+            validate=lambda *a,**kw:self.fail("empty future evidence reached gate"),n_trials=100)
+        self.assertEqual(len(registrations),24)
+        self.assertTrue(all(not x["paper_approved"] and x["start"]>x["registered_ms"] for x in registrations))
