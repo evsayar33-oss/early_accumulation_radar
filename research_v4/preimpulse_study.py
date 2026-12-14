@@ -146,7 +146,7 @@ def forward(samples,index,symbol,venue,start_price,*,exit_book=None,motifs=None)
         return {"status":"CENSORED_POSSIBLE_SCALE_CHANGE"}
     if exit_book is not None:
         # First strictly later snapshot, not a contemporaneous fill.
-        from exit_policy_research import compare as compare_exits, add as add_exits
+        from exit_policy_research import compare_peer as compare_exits, add as add_exits
         # Stop exactly at the original first terminal observation.
         marks=sorted(dict((ts,p) for ts,p in later if ts<=end[0]).items())
         if len(marks)>=3:
