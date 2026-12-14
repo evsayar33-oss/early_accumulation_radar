@@ -160,7 +160,8 @@ class ArchiveTests(unittest.TestCase):
             self.assertEqual(old,{x.name:x.read_bytes() for x in root.iterdir()})
 
     def test_legacy_and_segmented_gzip_hashes_and_tamper(self):
-        with tempfile.TemporaryDirectory() as tmp, patch.dict(os.environ,{},clear=False), patch.object(archive,'SHARDS_PER_RELEASE',1):
+        # Exercise the historical gzip format regardless of production codec flags.
+        with tempfile.TemporaryDirectory() as tmp, patch.dict(os.environ,{"V18_ZSTD_WRITE":"0","V18_ZSTD_DENSE_WRITE":"0"},clear=False), patch.object(archive,'SHARDS_PER_RELEASE',1):
             root=Path(tmp)/'ledger';cache=Path(tmp)/'cache';store=Store(Path(tmp)/'release')
             adaptive.append_batch(root,[],{'observed_ms':1,'payload':'legacy'})
             old=adaptive.read_state(root);p=root/'ledger-000000.jsonl';h=archive.sha(p)
