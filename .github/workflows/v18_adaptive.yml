@@ -429,13 +429,26 @@ jobs:
           KEY=$(python -m research_v4.v18_materialized --ledger "$V18_ROOT/research_archive/v18/ledger" --cache "$RUNNER_TEMP/v18-materialized")
           echo "key=$KEY" >> "$GITHUB_OUTPUT"
       - name: Preserve exact derived projection across Actions cache eviction
+        id: durable_projection
         if: steps.materialized_save.outputs.key != ''
         continue-on-error: true
         env:
           GH_TOKEN: ${{ github.token }}
-        run: python -m research_v4.v18_materialized --ledger "$V18_ROOT/research_archive/v18/ledger" --cache "$V18_MATERIALIZED_CACHE" --durable publish
-      - name: Save bounded optional research materialization
-        if: steps.materialized_save.outputs.key != '' && (steps.materialized_restore.outputs.cache-hit != 'true' || steps.materialized_save.outputs.key != steps.materialized_plan.outputs.key)
+        run: |
+          python - <<'PY'
+          import os
+          from pathlib import Path
+          from research_v4.v18_materialized import durable_publish
+          # Durable publish returns True only after exact remote identity and
+          # fresh-upload readback. A failed/absent receipt must retain fallback.
+          verified = durable_publish(Path(os.environ["V18_ROOT"])/"research_archive/v18/ledger",
+                                     Path(os.environ["V18_MATERIALIZED_CACHE"]),
+                                     os.environ["GITHUB_REPOSITORY"]) is True
+          with open(os.environ["GITHUB_OUTPUT"], "a") as out:
+              out.write("verified="+str(verified).lower()+"\n")
+          PY
+      - name: Save bounded optional research materialization only if durable transport not verified
+        if: steps.durable_projection.outputs.verified != 'true' && steps.materialized_save.outputs.key != '' && (steps.materialized_restore.outputs.cache-hit != 'true' || steps.materialized_save.outputs.key != steps.materialized_plan.outputs.key)
         uses: actions/cache/save@v4
         continue-on-error: true
         with:
