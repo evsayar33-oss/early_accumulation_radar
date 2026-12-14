@@ -94,6 +94,10 @@ def qualifies(stats):
     return ((stats.get("stress_mean") or 0)>0 and (stats.get("lift") or 0)>1
             and t.get("early_correct_symbols",0)>=2 and (t.get("early_equal_weight_stress") or 0)>0)
 
+def contract_digest(lock):
+    return digest({k:v for k,v in lock.items() if k!="contract_sha256"})
+
+
 def restore(batches, *, restored=None):
     registered,decisions=({}, {}) if restored is None else restored
     for batch in batches:
@@ -102,6 +106,8 @@ def restore(batches, *, restored=None):
             expected=digest([VERSION,r["rule_id"],previous]) if previous else digest([VERSION,r["rule_id"]])
             if r["id"] in registered or r["id"]!=expected or "symbol" in r["rule"] or "venue" in r["rule"]:
                 raise ValueError("STRATEGY_FORWARD_ID")
+            if "contract_sha256" in r and r["contract_sha256"]!=contract_digest(r):
+                raise ValueError("STRATEGY_FORWARD_CONTRACT_CHANGED")
             if previous and (previous not in decisions or registered[previous]["rule_id"]!=r["rule_id"]
                              or decisions[previous]["status"]!="INSUFFICIENT_FORWARD_EVIDENCE"
                              or r["registered_ms"]<=registered[previous]["end"]):
@@ -109,6 +115,9 @@ def restore(batches, *, restored=None):
             registered[r["id"]]=r
         for r in batch.get("strategy_forward_decisions",[]):
             if r["id"] not in registered or r["id"] in decisions:raise ValueError("STRATEGY_FORWARD_DECISION")
+            contract=registered[r["id"]].get("contract_sha256")
+            if contract is not None and r.get("registration_contract_sha256")!=contract:
+                raise ValueError("STRATEGY_FORWARD_DECISION_CONTRACT")
             decisions[r["id"]]=r
     return registered,decisions
 
@@ -153,6 +162,7 @@ def run(old,attempts,locks,obs,outcomes,asof,*,evaluate,rows_for_rule,validate,n
         if rule["market"]=="CRYPTO":
             r["market_breadth_policy"]=MARKET_BREADTH_POLICY
         r["historically_qualified"]=qualifies(a["stats"]) and (rule["market"]!="CRYPTO" or breadth_passes(a["stats"]))
+        r["contract_sha256"]=contract_digest(r)
         registered[i]=r;new.append(r)
     population_by=defaultdict(list);by=defaultdict(list)
     for k,r in obs.items():
@@ -196,6 +206,9 @@ def run(old,attempts,locks,obs,outcomes,asof,*,evaluate,rows_for_rule,validate,n
         report={"id":i,"rule_id":r["rule_id"],"rule":rule,"registered_ms":r["registered_ms"],"asof_ms":asof,
                 "status":status,"stats":stats,"eligible_population":population,"evidence_coverage":evidence_coverage,
                 "independent_receipt":receipt,"market_breadth_policy":r.get("market_breadth_policy"),
+                "registration_contract_sha256":r.get("contract_sha256"),
+                "registration_integrity":"CONTENT_BOUND" if r.get("contract_sha256") else "LEGACY_ID_ONLY",
+                "external_registration_time_attested":False,
                 "paper_approved":False,"trade_authorized":False}
         if mature or expired:completed.append(report)
         else:active.append(report)
