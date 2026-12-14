@@ -350,3 +350,36 @@ class ArchiveTests(unittest.TestCase):
                 self.assertEqual(decode.call_count,2)
 
 if __name__=="__main__":unittest.main()
+
+
+class ZstdArchiveTests(unittest.TestCase):
+    @unittest.skipUnless(shutil.which("zstd"), "zstd unavailable")
+    def test_select_smaller_transport_and_restore_with_gzip_default(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp);src=root/"ledger-000000.jsonl";packed=root/"candidate"
+            src.write_bytes((b'{"field":"'+b'abcdefghi'*100+b'"}\n')*1000)
+            with patch.dict(os.environ,{"V18_ZSTD_WRITE":"0"}):
+                legacy=archive.receipt(src,0)
+            with patch.dict(os.environ,{"V18_ZSTD_WRITE":"1"}):
+                row=archive.receipt(src,0,prepared_transport=packed)
+            self.assertEqual(row["sha256"],legacy["sha256"])
+            self.assertEqual(row["bytes"],legacy["bytes"])
+            self.assertEqual(row["encoding"],"zstd")
+            self.assertLess(row["transport_bytes"],legacy["transport_bytes"])
+            (root/archive.MANIFEST).write_text(json.dumps({"schema":"EAR.v18.archive.v1","shards":[row]}))
+            self.assertEqual(archive.manifest(root),[row])
+            store=Store(root/"release");store.ensure()
+            dest=root/"restored"
+            with patch.dict(os.environ,{"V18_ZSTD_WRITE":"0"}):
+                store.save(src,row,dest,prepared_transport=packed)
+            self.assertEqual(dest.read_bytes(),src.read_bytes())
+            with self.assertRaisesRegex(ValueError,"EXPANSION_LIMIT"):
+                archive.decode_transport(packed,root/"bad",{**row,"bytes":10})
+
+    @unittest.skipUnless(shutil.which("zstd"), "zstd unavailable")
+    def test_zstd_failure_keeps_verified_gzip_path(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            src=Path(tmp)/"ledger-000000.jsonl";src.write_bytes(b"repeat"*2000)
+            with patch.dict(os.environ,{"V18_ZSTD_WRITE":"1"}),patch.object(archive,"zstd_file",side_effect=subprocess.TimeoutExpired("zstd",60)):
+                row=archive.receipt(src,0)
+            self.assertEqual(row["encoding"],"gzip")
