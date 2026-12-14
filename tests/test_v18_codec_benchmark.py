@@ -1,7 +1,7 @@
 import hashlib
 import shutil
 import unittest
-from research_v4.v18_codec_benchmark import benchmark, MAX_SAMPLE_BYTES
+from research_v4.v18_codec_benchmark import benchmark, cdc_benchmark, chunks, MAX_SAMPLE_BYTES, MAX_CHUNK
 
 
 class CodecBenchmarkTests(unittest.TestCase):
@@ -15,6 +15,20 @@ class CodecBenchmarkTests(unittest.TestCase):
         oversized = b"x" * (MAX_SAMPLE_BYTES + 1)
         with self.assertRaises(ValueError):
             benchmark(oversized, self.row(oversized))
+
+    @unittest.skipUnless(shutil.which("zstd"), "zstd not available")
+    def test_cdc_exact_and_manifest_accounted_for(self):
+        raw=b'{"immutable":true}\n'*100000
+        shifted=b"prefix"+raw
+        a=self.row(raw);b=self.row(shifted);b["name"]="ledger-000001.jsonl"
+        report=cdc_benchmark([(raw,a),(shifted,b)])
+        self.assertTrue(report["exact"])
+        self.assertGreater(report["manifest_bytes"],0)
+        self.assertEqual(report["net_saved_bytes"],report["existing_transport_bytes"]-report["candidate_physical_bytes"])
+        self.assertEqual(b"".join(chunks(shifted)),shifted)
+        self.assertTrue(all(0<len(p)<=MAX_CHUNK for p in chunks(shifted)))
+        self.assertFalse(report["production_format_changed"])
+        with self.assertRaises(ValueError):cdc_benchmark([(b"bad",a)])
 
     @unittest.skipUnless(shutil.which("zstd"), "zstd not available")
     def test_all_codecs_exact(self):
