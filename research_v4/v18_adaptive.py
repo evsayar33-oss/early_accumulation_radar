@@ -20,7 +20,7 @@ from radar.ledger import canonical, digest, read_verify
 import base64
 import zlib
 from research_v4 import v18_sources as source
-from research_v4 import v18_archive, v18_flow_synthesis, v18_crypto_supply_synthesis, v18_history, v18_replay
+from research_v4 import v18_archive, v18_flow_synthesis, v18_crypto_supply_synthesis, v18_history, v18_replay, v18_publisher_agreement
 from research_v4 import v18_strategy_coverage as strategy_coverage
 from research_v4 import v18_strategy_forward as strategy_forward
 from research_v4 import v18_negative_memory as negative_memory
@@ -293,6 +293,7 @@ def firstseen_flags(micro, macro, market, seen):
     if macro.get("status")=="DATED_CONTEXT" and macro["seen"]<=seen:
         result.update(macro["flags"])
         result.update(v18_flow_synthesis.flags(macro,seen))
+    if market=="CRYPTO":result.update(v18_publisher_agreement.flags(macro,seen))
     return result
 
 def records_from_panel(key,panel,asof,specs,known,allow_forward,macro):
@@ -577,7 +578,7 @@ def rule_id(rule):
 def rule(market,direction,terms,operator="all"):
     return {"market":market,"direction":direction,"terms":sorted([list(t) for t in terms]),"operator":operator}
 
-ASOF_ONLY=set(MACRO)|v18_flow_synthesis.KEYS|{"oi_rise","funding_positive","basis_positive","tight_spread"}
+ASOF_ONLY=set(MACRO)|v18_flow_synthesis.KEYS|v18_publisher_agreement.KEYS|{"oi_rise","funding_positive","basis_positive","tight_spread"}
 
 def rows_for_rule(rows,r):
     keys={k for k,_ in r["terms"]}
@@ -905,8 +906,15 @@ def run(state,panels,settle,asof,metadata,macro,specs_by_market,cursor=None,allo
         make_rule=rule,rule_id=rule_id,cycle=asof//v18_crypto_supply_synthesis.MAX_AGE_MS,
         selected=supply_coverage["selected_conditions"])}
     flow_plans.update(supply_plans)
-    for plan in flow_plans.values():
-        plan["additional_trials"]=len(flow_plans)
+    peer_catalog={p["rule_id"]:p for p in v18_publisher_agreement.plans(source.COHORT,make_rule=rule,rule_id=rule_id)}
+    # Actual new first-seen observations must contain the paired-source feature.
+    # A missing input cannot start a phantom research registration.
+    peer_features={k for row in new if row["market"]=="CRYPTO" and row["kind"]=="FIRST_SEEN"
+                   for k in row["features"] if k in v18_publisher_agreement.KEYS}
+    peer_plans={rid:p for rid,p in peer_catalog.items()
+                if any(k in peer_features for k,_ in p["rule"]["terms"])}
+    for plan in [*flow_plans.values(),*peer_plans.values()]:
+        plan["additional_trials"]=len(flow_plans)+len(peer_plans)
     for market in MARKETS:
         market_locks=[x for x in locks.values() if x["rule"]["market"]==market]
         def holdout_overlap(r):
@@ -1048,7 +1056,7 @@ def run(state,panels,settle,asof,metadata,macro,specs_by_market,cursor=None,allo
                    "scope":"VALIDATED_ASSOCIATION_RESEARCH_ALERT_NOT_ORDER"}
             alerts.append(alert)
     alerts=alerts[:5]
-    strategy_new,strategy_decisions,strategy_active=strategy_forward.run(old,[*strategy_forward_plans,*attempts.values(),*flow_plans.values()],locks,obs,outcomes,asof,
+    strategy_new,strategy_decisions,strategy_active=strategy_forward.run(old,[*strategy_forward_plans,*attempts.values(),*flow_plans.values(),*peer_plans.values()],locks,obs,outcomes,asof,
         evaluate=evaluate,rows_for_rule=rows_for_rule,validate=validate,n_trials=total_attempts+len(new_attempts),_restored=summary.forward)
     batch={"schema":VERSION,"observed_ms":asof,"cursor":prior_cursor if cursor is None else cursor,
            "observations":new,"settlements":new_out,"attempts":new_attempts,"locks":new_locks,
@@ -1100,6 +1108,13 @@ def run(state,panels,settle,asof,metadata,macro,specs_by_market,cursor=None,allo
                 "new_registration_count":sum(a["rule_id"] in flow_plans for a in strategy_new),
                 "measurements":[{**a,**{k:flow_plans[a["rule_id"]][k] for k in ("setup","arm","proxy")}}
                                 for a in [*strategy_active,*strategy_decisions] if a["rule_id"] in flow_plans]},
+            "publisher_agreement_synthesis":{"version":v18_publisher_agreement.VERSION,
+                "scope":"IBIT_ETHA_CONTEXT_ONLY_FIRST_SEEN_NO_UPSTREAM_OUTCOMES",
+                "plan_count":len(peer_catalog),"eligible_new_templates":len(peer_plans),
+                "new_registration_count":sum(a["rule_id"] in peer_catalog for a in strategy_new),
+                "measurements":[{**a,**{k:peer_catalog[a["rule_id"]][k] for k in ("setup","arm","proxy")}}
+                                for a in [*strategy_active,*strategy_decisions] if a["rule_id"] in peer_catalog],
+                "trade_authorized":False},
             "crypto_motor_synthesis":{"version":v18_crypto_supply_synthesis.VERSION,
                 "scope":"V18_CRYPTO_STRATEGY × CRYPTO_SUPPLY_SOURCE_CONDITION; FIRST_SEEN_ONLY",
                 "supply_context":supply_coverage,"catalog_conditions":len(v18_crypto_supply_synthesis.all_conditions()),
