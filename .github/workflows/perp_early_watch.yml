@@ -129,7 +129,7 @@ jobs:
       - name: V9 exploratory pre-impulse case-control audit, future labels ONLY after observations
         continue-on-error: true # Never risk the V8 append-only registry to add advisory research.
         run: |
-          python -m research_v4.preimpulse_study \
+          PEER_EXIT_LEARNING=1 python -m research_v4.preimpulse_study \
             --ledger "$V8_PERP_ROOT/observations/perp/snapshots.jsonl" \
             --out out/v9_preimpulse
           cat out/v9_preimpulse/report.md >> "$GITHUB_STEP_SUMMARY"
