@@ -39,7 +39,7 @@ def benchmark(raw, row):
         result["codecs"].append({"codec": f"gzip-{level}", "bytes": len(encoded),
                                  "encode_seconds": round(encode_seconds, 4),
                                  "decode_seconds": round(decode_seconds, 4), "exact": True})
-    for level in (3, 9):
+    for level in (3, 9, 15):
         start = time.monotonic()
         encoded = subprocess.run(["zstd", "-q", "-T1", f"-{level}", "-c"],
                                  input=raw, capture_output=True, check=True, timeout=20).stdout

@@ -45,9 +45,10 @@ def gzip_file(path, target):
             shutil.copyfileobj(src,out)
 
 
-def zstd_file(path, target):
+def zstd_file(path, target, level=9):
+    if level not in (9,15):raise ValueError("V18_ZSTD_LEVEL")
     with target.open("wb") as out:
-        subprocess.run(["zstd","-q","-T1","-9","-c",str(path)],stdout=out,check=True,timeout=60)
+        subprocess.run(["zstd","-q","-T1",f"-{level}","-c",str(path)],stdout=out,check=True,timeout=20 if level==15 else 60)
 
 
 def decode_transport(found, hydrated, row):
@@ -96,6 +97,16 @@ def receipt(path, i, *, prepared_transport=None, measurement=None):
                     encoding,suffix="zstd",".jsonl.zst"
             except (OSError,subprocess.SubprocessError):
                 pass # immutable gzip fallback is still available
+        former_selected_bytes=min(size,packed.stat().st_size)
+        if os.environ.get("V18_ZSTD_DENSE_WRITE")=="1" and os.environ.get("V18_ZSTD_WRITE")=="1" and shutil.which("zstd"):
+            dense=Path(tmp)/"transport-dense.zst"
+            try:
+                zstd_file(path,dense,15)
+                if 0<dense.stat().st_size<min(size,packed.stat().st_size):
+                    shutil.copyfile(dense,packed)
+                    encoding,suffix="zstd",".jsonl.zst"
+            except (OSError,subprocess.SubprocessError):
+                pass
         if packed.stat().st_size<size:
             transport=sha(packed)
             row.update(encoding=encoding,transport_bytes=packed.stat().st_size,
@@ -104,7 +115,8 @@ def receipt(path, i, *, prepared_transport=None, measurement=None):
         selected=row.get("transport_bytes",size)
         if selected>legacy_bytes:raise ValueError("V18_STORAGE_REGRESSION")
         measurement.update(raw_bytes=size,legacy_bytes=legacy_bytes,selected_bytes=selected,
-                           saved_bytes=legacy_bytes-selected,codec=row.get("encoding","raw"),
+                           saved_bytes=legacy_bytes-selected,previous_codec_bytes=former_selected_bytes,
+                           additional_saved_bytes=former_selected_bytes-selected,codec=row.get("encoding","raw"),
                            sha256=h)
     return row
 
@@ -301,6 +313,8 @@ class ReleaseStore:
                 # Verify the copied transport before any upload; no trust in a local path alone.
                 if prepared_transport is None:
                     (gzip_file if row['encoding']=='gzip' else zstd_file)(path,candidate)
+                    if row["encoding"]=="zstd" and (candidate.stat().st_size!=row["transport_bytes"] or sha(candidate)!=row["transport_sha256"]):
+                        zstd_file(path,candidate,15)
                 else:
                     shutil.copyfile(prepared_transport,candidate)
                 if candidate.stat().st_size!=row['transport_bytes'] or sha(candidate)!=row['transport_sha256']:
@@ -486,7 +500,7 @@ def prepare(root, cache, store, *, threshold=ROTATE_AT, seal_all=False, reuse_ve
           "shards":len(before),"new_sealed_shards":len(moved)},flush=True)
     # Report actual encoded bytes only AFTER exact remote readback and ordered
     # manifest equivalence. Counterfactual is the former codec on identical bytes.
-    totals={k:sum(m[k] for m in measurements) for k in ("raw_bytes","legacy_bytes","selected_bytes","saved_bytes")}
+    totals={k:sum(m[k] for m in measurements) for k in ("raw_bytes","legacy_bytes","selected_bytes","saved_bytes","previous_codec_bytes","additional_saved_bytes")}
     print("V18_ARCHIVE_MEASURED_SAVINGS",json.dumps({**totals,
           "shards":len(measurements),"zstd_shards":sum(m["codec"]=="zstd" for m in measurements),
           "roundtrip_verified":True,"manifest_equivalence_verified":True,
