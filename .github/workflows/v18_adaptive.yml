@@ -141,6 +141,11 @@ jobs:
        github.ref == 'refs/heads/main')) }}
     runs-on: ubuntu-latest
     timeout-minutes: 40
+    env:
+      # Independent Superlab reader deployed in PR #162, merge
+      # 47b85d6fbdf1bfda508c22e898ebe9f8a84e3743.
+      # Only newly sealed shards can select smaller zstd; historical bytes stay.
+      V18_ZSTD_WRITE: '1'
     permissions:
       contents: write
       actions: read
