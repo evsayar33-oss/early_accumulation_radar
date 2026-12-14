@@ -383,3 +383,23 @@ class ZstdArchiveTests(unittest.TestCase):
             with patch.dict(os.environ,{"V18_ZSTD_WRITE":"1"}),patch.object(archive,"zstd_file",side_effect=subprocess.TimeoutExpired("zstd",60)):
                 row=archive.receipt(src,0)
             self.assertEqual(row["encoding"],"gzip")
+
+
+class MeasuredArchiveTests(unittest.TestCase):
+    def test_exact_legacy_comparison_and_unchanged_receipt(self):
+        with tempfile.TemporaryDirectory() as td:
+            p=Path(td)/"ledger-000000.jsonl";p.write_bytes(b"repeat"*20000)
+            m={}
+            with patch.dict(os.environ,{"V18_ZSTD_WRITE":"0"}):
+                plain=archive.receipt(p,0)
+                measured=archive.receipt(p,0,measurement=m)
+            self.assertEqual(plain,measured)
+            self.assertEqual(m["legacy_bytes"],m["selected_bytes"])
+            self.assertEqual(m["saved_bytes"],0)
+            self.assertEqual(m["sha256"],plain["sha256"])
+            if shutil.which("zstd"):
+                with patch.dict(os.environ,{"V18_ZSTD_WRITE":"1"}):
+                    selected=archive.receipt(p,0,measurement=m)
+                self.assertEqual(m["selected_bytes"],selected.get("transport_bytes",selected["bytes"]))
+                self.assertEqual(m["saved_bytes"],m["legacy_bytes"]-m["selected_bytes"])
+                self.assertGreaterEqual(m["saved_bytes"],0)
