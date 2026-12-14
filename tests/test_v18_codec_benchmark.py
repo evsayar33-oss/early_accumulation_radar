@@ -34,7 +34,7 @@ class CodecBenchmarkTests(unittest.TestCase):
     def test_all_codecs_exact(self):
         raw = b'{"immutable":true}\n' * 500
         report = benchmark(raw, self.row(raw))
-        self.assertEqual(len(report["codecs"]), 4)
+        self.assertEqual({x["codec"] for x in report["codecs"]}, {"gzip-7","gzip-9","zstd-3","zstd-9","zstd-15"})
         self.assertEqual(report["raw_bytes"], len(raw))
         self.assertTrue(all(c["exact"] and c["bytes"] > 0 for c in report["codecs"]))
 
