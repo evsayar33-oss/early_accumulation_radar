@@ -76,13 +76,14 @@ def decode_transport(found, hydrated, row):
         raise ValueError("V18_ARCHIVE_UNKNOWN_ENCODING")
 
 
-def receipt(path, i, *, prepared_transport=None):
+def receipt(path, i, *, prepared_transport=None, measurement=None):
     h=sha(path); size=path.stat().st_size
     base=f'v18-shard-{i:06d}-{h}'
     row=dict(name=path.name,sha256=h,bytes=size,asset=base+'.jsonl')
     with tempfile.TemporaryDirectory(dir=path.parent) as tmp:
         packed=Path(prepared_transport) if prepared_transport is not None else Path(tmp)/'transport.gz'
         gzip_file(path,packed)
+        legacy_bytes=min(size,packed.stat().st_size)
         encoding,suffix="gzip",".jsonl.gz"
         # Opt-in until the independent Superlab reader is verified on main.
         # Compare actual encoded sizes; never increase storage to change codec.
@@ -99,6 +100,12 @@ def receipt(path, i, *, prepared_transport=None):
             transport=sha(packed)
             row.update(encoding=encoding,transport_bytes=packed.stat().st_size,
                        transport_sha256=transport,asset=base+'-'+transport+suffix)
+    if measurement is not None:
+        selected=row.get("transport_bytes",size)
+        if selected>legacy_bytes:raise ValueError("V18_STORAGE_REGRESSION")
+        measurement.update(raw_bytes=size,legacy_bytes=legacy_bytes,selected_bytes=selected,
+                           saved_bytes=legacy_bytes-selected,codec=row.get("encoding","raw"),
+                           sha256=h)
     return row
 
 
@@ -413,12 +420,14 @@ def prepare(root, cache, store, *, threshold=ROTATE_AT, seal_all=False, reuse_ve
     reused_transports=0
     reused_zstd_transports=0
     reused_transport_bytes=0
+    measurements=[]
     for path in moved:
         # One bounded scratch encoding per shard; the upload still verifies the
         # exact transport hash, downloads it and verifies the raw shard hash.
         with tempfile.TemporaryDirectory(prefix="v18-transport-",dir=cache) as scratch:
             packed=Path(scratch)/'transport.gz'
-            row=receipt(path,len(new),prepared_transport=packed)
+            measured={}
+            row=receipt(path,len(new),prepared_transport=packed,measurement=measured)
             tag=tag_for(row)
             if tag not in ensured:store.ensure(tag);ensured.add(tag)
             if isinstance(store,ReleaseStore):
@@ -430,6 +439,7 @@ def prepare(root, cache, store, *, threshold=ROTATE_AT, seal_all=False, reuse_ve
             else:
                 store.save(path,row,cache/path.name)
             verify(cache/path.name,row)
+            measurements.append(measured)
             new.append(row)
     print("V18_ARCHIVE_TRANSPORT_REUSE",json.dumps({
         "sealed_shards":len(moved),"reused_gzip_encodings":reused_transports,
@@ -474,6 +484,13 @@ def prepare(root, cache, store, *, threshold=ROTATE_AT, seal_all=False, reuse_ve
         finally:tmp.unlink(missing_ok=True)
     print("V18_ARCHIVE_PHYSICAL_EQUIVALENCE",{"logical_batches":logical_batches,
           "shards":len(before),"new_sealed_shards":len(moved)},flush=True)
+    # Report actual encoded bytes only AFTER exact remote readback and ordered
+    # manifest equivalence. Counterfactual is the former codec on identical bytes.
+    totals={k:sum(m[k] for m in measurements) for k in ("raw_bytes","legacy_bytes","selected_bytes","saved_bytes")}
+    print("V18_ARCHIVE_MEASURED_SAVINGS",json.dumps({**totals,
+          "shards":len(measurements),"zstd_shards":sum(m["codec"]=="zstd" for m in measurements),
+          "roundtrip_verified":True,"manifest_equivalence_verified":True,
+          "publication_verified":False},sort_keys=True),flush=True)
     return len(moved)
 
 

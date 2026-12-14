@@ -28,7 +28,9 @@ permissions:
   contents: read
   actions: read
 concurrency:
-  group: ear-v18-adaptive-discovery
+  # Read-only branch/PR tests cannot write evidence and must not block or
+  # wait behind the serialized production writer.
+  group: ${{ (github.event_name == 'pull_request' || (github.event_name == 'push' && startsWith(github.ref, 'refs/heads/fix/'))) && format('ear-v18-ci-{0}', github.run_id) || 'ear-v18-adaptive-discovery' }}
   cancel-in-progress: false
 jobs:
   test:
@@ -141,6 +143,11 @@ jobs:
        github.ref == 'refs/heads/main')) }}
     runs-on: ubuntu-latest
     timeout-minutes: 40
+    env:
+      # Independent Superlab reader deployed in PR #162, merge
+      # 47b85d6fbdf1bfda508c22e898ebe9f8a84e3743.
+      # Only newly sealed shards can select smaller zstd; historical bytes stay.
+      V18_ZSTD_WRITE: '1'
     permissions:
       contents: write
       actions: read
