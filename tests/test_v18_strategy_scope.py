@@ -158,6 +158,19 @@ class StrategyScope(unittest.TestCase):
         terminal={**done[0],"status":"STRATEGY_FORWARD_NOT_REPLICATED"}
         self.assertEqual(f.run(old+[{"strategy_forward_decisions":[terminal]}],[negative],{}, {},{},expiry+1,**kwargs),([],[],[]))
 
+    def test_forward_contract_binds_multiplicity_and_window(self):
+        r=a.rule("CRYPTO","UP",[("volume_high",True)])
+        offered={"rule_id":a.rule_id(r),"rule":r,"dataset":"planned","stats":{}}
+        new,_,_=f.run([], [offered], {}, {}, {},10*DAY,evaluate=a.evaluate,
+                      rows_for_rule=a.rows_for_rule,validate=lambda *args,**kwargs:None,n_trials=31)
+        lock=new[0]
+        self.assertEqual(lock["contract_sha256"],f.contract_digest(lock))
+        for field,value in (("n_trials",1),("end",lock["end"]+DAY)):
+            revised={**lock,field:value}
+            with self.assertRaisesRegex(ValueError,"STRATEGY_FORWARD_CONTRACT_CHANGED"):
+                f.restore([{"strategy_forward_new":[revised]}])
+        self.assertEqual(f.restore([{"strategy_forward_new":new}])[0][lock["id"]],lock)
+
     def test_window_reuse_preserves_population_and_stats(self):
         start=10*DAY
         rules=[a.rule("CRYPTO","UP",[("volume_high",v)]) for v in (True,False)]
