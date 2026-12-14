@@ -123,3 +123,7 @@ class TestPeerFlowLearning(unittest.TestCase):
             validate=lambda *a,**kw:self.fail("empty future evidence reached gate"),n_trials=100)
         self.assertEqual(len(registrations),24)
         self.assertTrue(all(not x["paper_approved"] and x["start"]>x["registered_ms"] for x in registrations))
+
+    def test_explicit_nulls_in_peer_source_do_not_stop_native_scan(self):
+        for value in (None,{"assets":None},{"assets":{"IBIT":None}},{"assets":{"IBIT":{"candidates":None}}}):
+            self.assertIsNone(flow.peer_context({"continuity":value},1797249600000))
