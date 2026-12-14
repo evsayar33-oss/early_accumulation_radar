@@ -293,6 +293,7 @@ def firstseen_flags(micro, macro, market, seen):
     if macro.get("status")=="DATED_CONTEXT" and macro["seen"]<=seen:
         result.update(macro["flags"])
         result.update(v18_flow_synthesis.flags(macro,seen))
+        if market=="CRYPTO":result.update(v18_flow_synthesis.peer_flags(macro,seen))
     return result
 
 def records_from_panel(key,panel,asof,specs,known,allow_forward,macro):
@@ -577,7 +578,7 @@ def rule_id(rule):
 def rule(market,direction,terms,operator="all"):
     return {"market":market,"direction":direction,"terms":sorted([list(t) for t in terms]),"operator":operator}
 
-ASOF_ONLY=set(MACRO)|v18_flow_synthesis.KEYS|{"oi_rise","funding_positive","basis_positive","tight_spread"}
+ASOF_ONLY=set(MACRO)|v18_flow_synthesis.KEYS|v18_flow_synthesis.PEER_KEYS|{"oi_rise","funding_positive","basis_positive","tight_spread"}
 
 def rows_for_rule(rows,r):
     keys={k for k,_ in r["terms"]}
@@ -907,6 +908,10 @@ def run(state,panels,settle,asof,metadata,macro,specs_by_market,cursor=None,allo
     flow_plans.update(supply_plans)
     for plan in flow_plans.values():
         plan["additional_trials"]=len(flow_plans)
+    peer_plans={plan["rule_id"]:plan for plan in v18_flow_synthesis.peer_plans(
+        specs_by_market["CRYPTO"],source.COHORT,make_rule=rule,rule_id=rule_id)}
+    for plan in peer_plans.values():
+        plan["additional_trials"]=len(flow_plans)+len(peer_plans)
     for market in MARKETS:
         market_locks=[x for x in locks.values() if x["rule"]["market"]==market]
         def holdout_overlap(r):
@@ -1048,7 +1053,7 @@ def run(state,panels,settle,asof,metadata,macro,specs_by_market,cursor=None,allo
                    "scope":"VALIDATED_ASSOCIATION_RESEARCH_ALERT_NOT_ORDER"}
             alerts.append(alert)
     alerts=alerts[:5]
-    strategy_new,strategy_decisions,strategy_active=strategy_forward.run(old,[*strategy_forward_plans,*attempts.values(),*flow_plans.values()],locks,obs,outcomes,asof,
+    strategy_new,strategy_decisions,strategy_active=strategy_forward.run(old,[*strategy_forward_plans,*attempts.values(),*flow_plans.values(),*peer_plans.values()],locks,obs,outcomes,asof,
         evaluate=evaluate,rows_for_rule=rows_for_rule,validate=validate,n_trials=total_attempts+len(new_attempts),_restored=summary.forward)
     batch={"schema":VERSION,"observed_ms":asof,"cursor":prior_cursor if cursor is None else cursor,
            "observations":new,"settlements":new_out,"attempts":new_attempts,"locks":new_locks,
@@ -1100,6 +1105,14 @@ def run(state,panels,settle,asof,metadata,macro,specs_by_market,cursor=None,allo
                 "new_registration_count":sum(a["rule_id"] in flow_plans for a in strategy_new),
                 "measurements":[{**a,**{k:flow_plans[a["rule_id"]][k] for k in ("setup","arm","proxy")}}
                                 for a in [*strategy_active,*strategy_decisions] if a["rule_id"] in flow_plans]},
+            "peer_flow_synthesis":{"version":v18_flow_synthesis.PEER_VERSION,
+                "scope":"IBIT_PUBLISHER_AGREEMENT_CONTEXT_ONLY_NOT_ALTCOIN_FLOW",
+                "peer":"global_capital_radar","peer_observation":macro.get("peer_flow"),
+                "independent_upstream_proven":False,"plan_count":len(peer_plans),
+                "new_registration_count":sum(a["rule_id"] in peer_plans for a in strategy_new),
+                "measurements":[{**a,**{k:peer_plans[a["rule_id"]][k] for k in ("setup","arm","proxy")}}
+                                for a in [*strategy_active,*strategy_decisions] if a["rule_id"] in peer_plans],
+                "trade_authorized":False},
             "crypto_motor_synthesis":{"version":v18_crypto_supply_synthesis.VERSION,
                 "scope":"V18_CRYPTO_STRATEGY × CRYPTO_SUPPLY_SOURCE_CONDITION; FIRST_SEEN_ONLY",
                 "supply_context":supply_coverage,"catalog_conditions":len(v18_crypto_supply_synthesis.all_conditions()),
