@@ -70,7 +70,7 @@ jobs:
           python "$RUNNER_TEMP/quant_superlab/tests/test_ear_adaptive.py" -v
           python -m compileall -q research_v4 radar
       - name: Compare content-defined storage against three actual immutable archive shards
-        if: github.ref_name == 'fix/v18-content-defined-storage-pilot-20261214'
+        if: github.ref_name == 'fix/v18-content-defined-storage-pilot-20261214' || github.ref_name == 'fix/v18-dense-zstd-verified-20261214' || github.head_ref == 'fix/v18-dense-zstd-verified-20261214'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -148,6 +148,8 @@ jobs:
       # 47b85d6fbdf1bfda508c22e898ebe9f8a84e3743.
       # Only newly sealed shards can select smaller zstd; historical bytes stay.
       V18_ZSTD_WRITE: '1'
+      # Same zstd format; bounded optional stronger encoding, smaller bytes only.
+      V18_ZSTD_DENSE_WRITE: '1'
     permissions:
       contents: write
       actions: read

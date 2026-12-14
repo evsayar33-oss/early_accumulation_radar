@@ -403,3 +403,22 @@ class MeasuredArchiveTests(unittest.TestCase):
                 self.assertEqual(m["selected_bytes"],selected.get("transport_bytes",selected["bytes"]))
                 self.assertEqual(m["saved_bytes"],m["legacy_bytes"]-m["selected_bytes"])
                 self.assertGreaterEqual(m["saved_bytes"],0)
+
+
+
+class DenseArchiveTests(unittest.TestCase):
+    @unittest.skipUnless(shutil.which("zstd"), "zstd unavailable")
+    def test_dense_selection_never_larger_and_exact_restore(self):
+        with tempfile.TemporaryDirectory() as td:
+            root=Path(td);p=root/"ledger-000000.jsonl";packed=root/"candidate"
+            p.write_bytes((b'{"field":"'+b'abcdefghi'*100+b'"}\n')*1000)
+            with patch.dict(os.environ,{"V18_ZSTD_WRITE":"1","V18_ZSTD_DENSE_WRITE":"0"}):
+                former=archive.receipt(p,0)
+            measured={}
+            with patch.dict(os.environ,{"V18_ZSTD_WRITE":"1","V18_ZSTD_DENSE_WRITE":"1"}):
+                row=archive.receipt(p,0,prepared_transport=packed,measurement=measured)
+            self.assertLessEqual(row.get("transport_bytes",row["bytes"]),former.get("transport_bytes",former["bytes"]))
+            self.assertEqual(measured["additional_saved_bytes"],measured["previous_codec_bytes"]-measured["selected_bytes"])
+            self.assertEqual(row["sha256"],former["sha256"])
+            archive.decode_transport(packed,root/"restored",row)
+            self.assertEqual((root/"restored").read_bytes(),p.read_bytes())
