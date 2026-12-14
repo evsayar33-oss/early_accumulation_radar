@@ -34,6 +34,12 @@ class PublisherAgreementTests(unittest.TestCase):
         z=p.flags({"seen":SEEN,"source_commit":"a"*40,"publisher_agreement":zero},SEEN)
         self.assertTrue(z["publisher_v1_IBIT_observed"])
         self.assertFalse(z["publisher_v1_IBIT_conflict"])
+    def test_null_or_malformed_optional_context_never_blocks_legacy(self):
+        for d in ({"continuity":None},{"continuity":{"assets":None}},
+                  {"continuity":{"assets":{"IBIT":None}}},
+                  {"continuity":{"assets":{"IBIT":{"candidates":None}}}}):
+            self.assertEqual(p.context(d,SEEN),{})
+        self.assertEqual(p.flags({"seen":SEEN,"source_commit":"a"*40,"publisher_agreement":None},SEEN),{})
     def test_marketwide_catalogue_unique_and_legacy_ids_unchanged(self):
         plans=list(p.plans("cohort",make_rule=a.rule,rule_id=a.rule_id))
         self.assertEqual(len(plans),32)

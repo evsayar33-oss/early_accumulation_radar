@@ -20,13 +20,17 @@ def valid(x):return type(x) in (int,float) and math.isfinite(x)
 
 def context(doc,seen):
     out={}
+    continuity=doc.get("continuity")
+    assets=continuity.get("assets") if isinstance(continuity,dict) else None
+    if not isinstance(assets,dict):return out
     for symbol in SYMBOLS:
-        row=doc.get("continuity",{}).get("assets",{}).get(symbol,{})
+        row=assets.get(symbol)
+        if not isinstance(row,dict) or not isinstance(row.get("candidates"),list):continue
         by={};ambiguous=False
-        for c in row.get("candidates",[]):
+        for c in row["candidates"]:
             if (not isinstance(c,dict) or c.get("provider") not in (AGG,ISSUER)
                     or c.get("symbol")!=symbol or c.get("status")!="OBSERVED"
-                    or c.get("stale") is not False or c.get("provenance",{}).get("units")!="USD"
+                    or c.get("stale") is not False or not isinstance(c.get("provenance"),dict) or c["provenance"].get("units")!="USD"
                     or not valid(c.get("daily_flow_usd"))):continue
             if c["provider"] in by:ambiguous=True;break
             by[c["provider"]]=c
@@ -53,8 +57,10 @@ def flags(macro,seen):
             or type(macro.get("seen")) is not int or not 0<=seen-macro["seen"]<=7*DAY):
         return {}
     out={}
-    for symbol,row in macro.get("publisher_agreement",{}).items():
-        if symbol not in SYMBOLS or row.get("providers")!=[AGG,ISSUER]:continue
+    pairs=macro.get("publisher_agreement")
+    if not isinstance(pairs,dict):return out
+    for symbol,row in pairs.items():
+        if symbol not in SYMBOLS or not isinstance(row,dict) or row.get("providers")!=[AGG,ISSUER]:continue
         try:
             x,y=row["values_usd"]
             day=int(datetime.fromisoformat(row["source_date"]).replace(tzinfo=timezone.utc).timestamp()*1000)
