@@ -28,7 +28,9 @@ permissions:
   contents: read
   actions: read
 concurrency:
-  group: ear-v18-adaptive-discovery
+  # Read-only branch/PR tests cannot write evidence and must not block or
+  # wait behind the serialized production writer.
+  group: ${{ (github.event_name == 'pull_request' || (github.event_name == 'push' && startsWith(github.ref, 'refs/heads/fix/'))) && format('ear-v18-ci-{0}', github.run_id) || 'ear-v18-adaptive-discovery' }}
   cancel-in-progress: false
 jobs:
   test:
