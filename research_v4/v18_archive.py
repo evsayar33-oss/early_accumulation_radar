@@ -45,6 +45,37 @@ def gzip_file(path, target):
             shutil.copyfileobj(src,out)
 
 
+def zstd_file(path, target):
+    with target.open("wb") as out:
+        subprocess.run(["zstd","-q","-T1","-9","-c",str(path)],stdout=out,check=True,timeout=60)
+
+
+def decode_transport(found, hydrated, row):
+    encoding=row["encoding"]
+    def copy_bounded(src):
+        n=0
+        with hydrated.open("wb") as out:
+            while block:=src.read(1024*1024):
+                n+=len(block)
+                if n>row["bytes"]:
+                    raise ValueError("V18_ARCHIVE_EXPANSION_LIMIT")
+                out.write(block)
+    if encoding=="gzip":
+        with gzip.open(found,"rb") as src:
+            copy_bounded(src)
+    elif encoding=="zstd":
+        with subprocess.Popen(["zstd","-q","-d","-c","--long=27",str(found)],stdout=subprocess.PIPE) as proc:
+            try:
+                copy_bounded(proc.stdout)
+                if proc.wait(timeout=60)!=0:
+                    raise ValueError("V18_ARCHIVE_ZSTD_DECODE_FAILED")
+            finally:
+                if proc.poll() is None:
+                    proc.kill();proc.wait()
+    else:
+        raise ValueError("V18_ARCHIVE_UNKNOWN_ENCODING")
+
+
 def receipt(path, i, *, prepared_transport=None):
     h=sha(path); size=path.stat().st_size
     base=f'v18-shard-{i:06d}-{h}'
@@ -52,10 +83,22 @@ def receipt(path, i, *, prepared_transport=None):
     with tempfile.TemporaryDirectory(dir=path.parent) as tmp:
         packed=Path(prepared_transport) if prepared_transport is not None else Path(tmp)/'transport.gz'
         gzip_file(path,packed)
+        encoding,suffix="gzip",".jsonl.gz"
+        # Opt-in until the independent Superlab reader is verified on main.
+        # Compare actual encoded sizes; never increase storage to change codec.
+        if os.environ.get("V18_ZSTD_WRITE")=="1" and shutil.which("zstd"):
+            alternative=Path(tmp)/"transport.zst"
+            try:
+                zstd_file(path,alternative)
+                if 0<alternative.stat().st_size<packed.stat().st_size:
+                    shutil.copyfile(alternative,packed)
+                    encoding,suffix="zstd",".jsonl.zst"
+            except (OSError,subprocess.SubprocessError):
+                pass # immutable gzip fallback is still available
         if packed.stat().st_size<size:
             transport=sha(packed)
-            row.update(encoding='gzip',transport_bytes=packed.stat().st_size,
-                       transport_sha256=transport,asset=base+'-'+transport+'.jsonl.gz')
+            row.update(encoding=encoding,transport_bytes=packed.stat().st_size,
+                       transport_sha256=transport,asset=base+'-'+transport+suffix)
     return row
 
 
@@ -75,11 +118,12 @@ def manifest(root):
                 or type(row.get("bytes")) is not int or not 0 < row["bytes"] <= MAX_SHARD):
             raise ValueError("V18_ARCHIVE_MANIFEST_INVALID")
         base=f"v18-shard-{i:06d}-{row['sha256']}"
-        if row.get('encoding')=='gzip':
+        if row.get('encoding') in ('gzip','zstd'):
+            suffix={'gzip':'.jsonl.gz','zstd':'.jsonl.zst'}[row['encoding']]
             if (not re.fullmatch(r'[a-f0-9]{64}',row.get('transport_sha256',''))
                 or type(row.get('transport_bytes')) is not int
                 or not 0<row['transport_bytes']<row['bytes']
-                or row.get('asset')!=base+'-'+row['transport_sha256']+'.jsonl.gz'):
+                or row.get('asset')!=base+'-'+row['transport_sha256']+suffix):
                 raise ValueError('V18_ARCHIVE_MANIFEST_INVALID')
         elif ('encoding' in row or 'transport_bytes' in row or 'transport_sha256' in row
               or row.get('asset')!=base+'.jsonl'):
@@ -230,15 +274,10 @@ class ReleaseStore:
             self.gh("download", tag_for(row), "--pattern", row["asset"], "--dir", tmp)
             found = Path(tmp) / row["asset"]
             hydrated=Path(tmp)/'decoded.jsonl'
-            if row.get('encoding')=='gzip':
+            if row.get('encoding') in ('gzip','zstd'):
                 if found.stat().st_size!=row['transport_bytes'] or sha(found)!=row['transport_sha256']:
                     raise ValueError('V18_ARCHIVE_TRANSPORT_INTEGRITY')
-                n=0
-                with gzip.open(found,'rb') as src,hydrated.open('wb') as out:
-                    while block:=src.read(1024*1024):
-                        n+=len(block)
-                        if n>row['bytes']:raise ValueError('V18_ARCHIVE_EXPANSION_LIMIT')
-                        out.write(block)
+                decode_transport(found,hydrated,row)
             else:
                 hydrated=found
             verify(hydrated,row)
@@ -250,11 +289,11 @@ class ReleaseStore:
         # verify and reuse that exact asset; never clobber any release asset.
         with tempfile.TemporaryDirectory(dir=destination.parent) as tmp:
             candidate = Path(tmp) / row["asset"]
-            if row.get('encoding')=='gzip':
+            if row.get('encoding') in ('gzip','zstd'):
                 # Reuse the exact scratch encoding already used to build the receipt.
                 # Verify the copied transport before any upload; no trust in a local path alone.
                 if prepared_transport is None:
-                    gzip_file(path,candidate)
+                    (gzip_file if row['encoding']=='gzip' else zstd_file)(path,candidate)
                 else:
                     shutil.copyfile(prepared_transport,candidate)
                 if candidate.stat().st_size!=row['transport_bytes'] or sha(candidate)!=row['transport_sha256']:
@@ -372,6 +411,7 @@ def prepare(root, cache, store, *, threshold=ROTATE_AT, seal_all=False, reuse_ve
     new = list(rows)
     ensured=set()
     reused_transports=0
+    reused_zstd_transports=0
     reused_transport_bytes=0
     for path in moved:
         # One bounded scratch encoding per shard; the upload still verifies the
@@ -383,8 +423,9 @@ def prepare(root, cache, store, *, threshold=ROTATE_AT, seal_all=False, reuse_ve
             if tag not in ensured:store.ensure(tag);ensured.add(tag)
             if isinstance(store,ReleaseStore):
                 store.save(path,row,cache/path.name,prepared_transport=packed)
-                if row.get('encoding')=='gzip':
-                    reused_transports+=1
+                if row.get('encoding') in ('gzip','zstd'):
+                    reused_transports+=int(row['encoding']=='gzip')
+                    reused_zstd_transports+=int(row['encoding']=='zstd')
                     reused_transport_bytes+=row['transport_bytes']
             else:
                 store.save(path,row,cache/path.name)
@@ -392,6 +433,7 @@ def prepare(root, cache, store, *, threshold=ROTATE_AT, seal_all=False, reuse_ve
             new.append(row)
     print("V18_ARCHIVE_TRANSPORT_REUSE",json.dumps({
         "sealed_shards":len(moved),"reused_gzip_encodings":reused_transports,
+        "reused_zstd_encodings":reused_zstd_transports,
         "reused_transport_bytes":reused_transport_bytes},sort_keys=True),flush=True)
     # Compare the complete ordered file identity, not a partial/sample checksum.
     # All old archive bytes were verified, and every new archive was downloaded
