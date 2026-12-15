@@ -1,10 +1,10 @@
 {
-  "cash": 9618.720561897504,
+  "cash": 8656.848505707754,
   "closed_trades": 49,
   "first_seen_ms": 1794855908001,
   "gross_losses": 515.3520308672947,
   "gross_wins": 134.0725927648059,
-  "last_event_sha256": "dbd56bf4ce1d14b474ab69f4f0a231546865fd90b0f1f15d7913b09e26859f11",
+  "last_event_sha256": "c633903d1540760721aa83fa193a9e70b2f97fbd96fc000f9ffbea688c77c574",
   "last_exit_ms": {
     "ADA": 1797148658445,
     "BTC": 1797213768137,
@@ -15,17 +15,26 @@
     "SUI": 1795243229187,
     "XRP": 1797270225219
   },
-  "last_liquidation_nav": 9618.720561897504,
-  "last_observed_ms": 1797277589052,
+  "last_liquidation_nav": 9614.642681312334,
+  "last_observed_ms": 1797305539302,
   "last_status": "MARKED",
-  "last_valid_mark_ms": 1797277589052,
-  "max_drawdown_pct": 4.113442314063029,
+  "last_valid_mark_ms": 1797305539302,
+  "max_drawdown_pct": 4.154093659473264,
   "model_sha256": "239ac5299ce742d49e7fcb5e16c4e3fa5eaffff2c2fb199775bcfaf121d5cbe2",
   "model_version": "EAR-V3-FIXED-20261116",
   "outages": 36,
   "paper_start_ms": 1794855908001,
   "peak_liquidation_nav": 10031.354544400561,
-  "positions": {},
+  "positions": {
+    "ADA": {
+      "cost_usdt": 961.8720561897504,
+      "entry_effective": 0.11798253,
+      "entry_ms": 1797305539302,
+      "entry_reference": 0.1179,
+      "entry_venue": "binance",
+      "qty": 8144.520591690191
+    }
+  },
   "realized_pnl": -381.2794381024888,
   "schema": "EAR.paper.v1",
   "winning_trades": 10
