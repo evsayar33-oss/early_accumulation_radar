@@ -3,15 +3,15 @@
     "schema": "ops-critical.v1",
     "repository": "evsayar33-oss/early_accumulation_radar",
     "incident_id": "b0009329b68d3cd09fb5d383",
-    "state": "OPEN",
+    "state": "RESOLVED",
     "reason": "GUARDIAN_FAILED",
     "component": "repository_guardian",
-    "observed_at_utc": "2026-12-15T01:35:06.868025+00:00",
+    "observed_at_utc": "2026-12-15T08:27:23.731308+00:00",
     "evidence_url": "https://github.com/evsayar33-oss/early_accumulation_radar/actions/runs/49439483447",
     "repair_attempts": 2
   },
   "delivery": "SENT",
   "message_id": 201,
-  "recorded_at_utc": "2026-12-15T01:35:06.868025+00:00",
+  "recorded_at_utc": "2026-12-15T08:27:23.731308+00:00",
   "chatgpt_fallback": false
 }
