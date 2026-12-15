@@ -1,7 +1,7 @@
 {
-  "all_settlements": 61,
-  "all_signals": 84,
-  "asof_utc": "2026-12-12T19:00:46.526690+00:00",
+  "all_settlements": 68,
+  "all_signals": 86,
+  "asof_utc": "2026-12-15T23:53:45.571018+00:00",
   "by_family": [
     {
       "family": "baseline/pullback_rebound",
@@ -60,11 +60,11 @@
     {
       "family": "baseline/pullback_rebound",
       "market": "CRYPTO",
-      "mean_excess_pct": -1.19275,
-      "mean_net_pct": -7.89363,
+      "mean_excess_pct": -0.72488,
+      "mean_net_pct": -7.25712,
       "methodology_sha256": "3445f7e4f81e35df008258ef75d0b2dc1a2a847dd7166d415dbe3e8c3f5e0cbc",
-      "n": 12,
-      "symbols": 9
+      "n": 19,
+      "symbols": 15
     },
     {
       "family": "v2/capitulation_reversal",
@@ -148,11 +148,11 @@
       "symbols": 10
     }
   ],
-  "current_source_csv_sha256": "36294f90efa57cb5ee97bb25ef983403e38dfdc6346fbfdd7d157b4ae00e315a",
+  "current_source_csv_sha256": "04e53034eb02acc02ae98f8da700b7727155cea8b6cfbc9b4ac59ec3d66f5967",
   "historical_pit_verified": false,
-  "methodology_sha256": "3445f7e4f81e35df008258ef75d0b2dc1a2a847dd7166d415dbe3e8c3f5e0cbc",
+  "methodology_sha256": "604c101f76ec390f0eaebb9df198d205fcbb0394d63f38b4d8ba76f050329712",
   "new_settlements": 7,
-  "new_signals": 1,
+  "new_signals": 2,
   "notes": "First-observed signals only; entry strictly AFTER observation UTC date. Survivorship and data-provider revisions unresolved.",
   "paper_approved": false,
   "profitable_strategy_confirmed": false,
@@ -161,6 +161,6 @@
   "schema": "EAR.prospective_research_ledger.v1",
   "trade_authorized": false,
   "unsettled_reasons": {
-    "AWAITING_FUTURE_CLOSED_BARS": 23
+    "AWAITING_FUTURE_CLOSED_BARS": 18
   }
 }
