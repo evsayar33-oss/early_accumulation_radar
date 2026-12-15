@@ -1843,7 +1843,7 @@
     }
   ],
   "asof_observations": 76,
-  "asof_utc": "2026-12-14T21:55:54.917000+00:00",
+  "asof_utc": "2026-12-15T13:30:23.995000+00:00",
   "completed_forward_trials": 0,
   "exploratory_candidates": [],
   "frozen_trials": 0,
@@ -1868,12 +1868,13 @@
   "new_outcomes": 0,
   "pending_future_outcomes": 0,
   "schema": "EAR.v13_crypto_costed_research.v1",
-  "source_age_minutes": 128.96,
+  "source_age_minutes": 0.786,
   "source_rejections": {
-    "STALE_UPSTREAM_V8_NEW_OBSERVATIONS_BLOCKED": 1
+    "INSUFFICIENT_INDEPENDENT_VENUES": 101,
+    "NO_USABLE_PRICE_SPREAD_OR_PRECURSOR": 119
   },
-  "source_status": "STALE_UPSTREAM_V8_WATCH_ONLY",
-  "source_v8_last_sha256": "c8babf727212f0d355601cbe69813c7589401cd806210b93273a4e1f88a49b3a",
+  "source_status": "FRESH_V8_RESEARCH_OBSERVATIONS",
+  "source_v8_last_sha256": "fc86054a8faa0a6afbb5a50f7134faf5e93603f2be2349c6dae7c81f4f55cad2",
   "source_v8_scans_in_window": 180,
   "strategy_variants_tested": 92
 }
