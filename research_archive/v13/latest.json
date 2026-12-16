@@ -1,5 +1,5 @@
 {
-  "asof_utc": "2026-12-15T23:54:33.245713+00:00",
+  "asof_utc": "2026-12-16T14:58:20.781480+00:00",
   "markets": {
     "BIST": {
       "active_trials": [],
@@ -1419,7 +1419,7 @@
       "new_forward_decisions": [],
       "new_frozen": [],
       "rule_horizon_trials": 64,
-      "v12_first_seen_total": 454,
+      "v12_first_seen_total": 481,
       "v12_matured_outcomes": {
         "1": 0,
         "10": 0,
@@ -2845,7 +2845,7 @@
       "new_forward_decisions": [],
       "new_frozen": [],
       "rule_horizon_trials": 64,
-      "v12_first_seen_total": 360,
+      "v12_first_seen_total": 381,
       "v12_matured_outcomes": {
         "1": 0,
         "10": 0,
