@@ -674,11 +674,11 @@
       "sampled_recall": null
     }
   ],
-  "asof_observations_total": 454,
-  "asof_utc": "2026-12-15T23:54:04.107803+00:00",
+  "asof_observations_total": 481,
+  "asof_utc": "2026-12-16T14:57:45.894027+00:00",
   "completed_holdout_decisions": 0,
   "exploratory_candidates": [],
-  "forward_outcomes_total": 1249,
+  "forward_outcomes_total": 1330,
   "limitations": {
     "bearish_signals_not_executable_shorts": true,
     "corporate_actions_unverified": true,
@@ -702,7 +702,7 @@
   "new_frozen_patterns": 0,
   "notices": [],
   "pending_horizons": {
-    "1": 27,
+    "1": 54,
     "3": 108,
     "5": 162,
     "10": 270
@@ -722,8 +722,8 @@
   },
   "rules": 16,
   "schema": "EAR.v12_equity_discovery.v1",
-  "source_csv_sha256": "04e53034eb02acc02ae98f8da700b7727155cea8b6cfbc9b4ac59ec3d66f5967",
-  "source_run_id": "49677698234",
+  "source_csv_sha256": "845e9dfac10a57af0606961a3df25a08604ff3410d58d21dcd1fcf057f39fb71",
+  "source_run_id": "49825256226",
   "tests_per_checkpoint": 32,
   "thresholds": {
     "additional_horizons": [
