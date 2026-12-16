@@ -404,14 +404,9 @@ def durable_publish(root,directory,repo):
         if not existing or not digest_value:
             with tempfile.TemporaryDirectory(dir=directory) as tmp:
                 if not durable_readback(repo,r,Path(tmp)):return cache_skip('DURABLE_REMOTE_READBACK')
-        # Retain this exact projection and the two newest other derived copies.
-        # The authoritative ledger is not in this dedicated release.
-        others=sorted((x for x in items if x['name']!=name and DURABLE_NAME.fullmatch(x['name'])
-                       and x.get('state')=='uploaded' and type(x.get('id')) is int
-                       and isinstance(x.get('created_at'),str)),
-                      key=lambda x:(x['created_at'],x['id']),reverse=True)
-        for old in others[2:]:
-            durable_command('api','--method','DELETE',f'repos/{repo}/releases/assets/{old["id"]}')
+        # Remote deletion is not authorized, including derived projections.
+        # The existing inventory cap bounds new uploads; an existing exact
+        # projection remains reusable at the cap. Never rotate by deleting.
         print('V18_DURABLE_MATERIALIZED '+json.dumps({'bytes':r['bytes'],'sha256':r['sha256']}),flush=True)
         return True
     except (OSError,ValueError,TypeError,KeyError,subprocess.SubprocessError):

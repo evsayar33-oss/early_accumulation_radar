@@ -141,7 +141,7 @@ class MaterializedTests(unittest.TestCase):
                 self.assertFalse(m.durable_readback('owner/repo',{**r,'sha256':'a'*64},root))
             self.assertEqual((root/m.FILE).read_bytes(),payload)
 
-    def test_durable_publish_does_not_rotate_without_remote_proof(self):
+    def test_durable_publish_preserves_all_remote_projections(self):
         with tempfile.TemporaryDirectory() as d:
             root=Path(d);name='projection-'+'a'*64+'.json.gz'
             r={'bytes':10,'sha256':'a'*64}
@@ -152,7 +152,15 @@ class MaterializedTests(unittest.TestCase):
                 command.assert_not_called()
             with patch.object(m,'receipt',return_value=r),patch.object(m,'cache_key',return_value='key'),patch.object(m.archive,'manifest',return_value=[]),patch.object(m,'durable_inventory',return_value=items),patch.object(m,'durable_readback',return_value=True),patch.object(m,'durable_command') as command:
                 self.assertTrue(m.durable_publish(root,root,'owner/repo'))
-                self.assertEqual(command.call_count,2)
+                command.assert_not_called()
+
+    def test_durable_inventory_cap_preserves_remote_assets(self):
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d);r={'bytes':10,'sha256':'a'*64}
+            items=[{'name':'projection-'+str(i)*64+'.json.gz','id':i,'state':'uploaded'} for i in range(8)]
+            with patch.object(m,'receipt',return_value=r),patch.object(m,'cache_key',return_value='key'),patch.object(m.archive,'manifest',return_value=[]),patch.object(m,'durable_inventory',return_value=items),patch.object(m,'durable_command') as command:
+                self.assertFalse(m.durable_publish(root,root,'owner/repo'))
+                command.assert_not_called()
 
     def test_measured_budget_rejects_without_losing_evidence(self):
         with tempfile.TemporaryDirectory() as d:
