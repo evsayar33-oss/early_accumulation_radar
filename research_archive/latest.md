@@ -3,14 +3,14 @@
 | Check | Result |
 |---|---|
 | Research status | RESEARCH_OK_UNVERIFIED |
-| Usable current survivors | 104 / 120 |
-| Quarantined anomaly series | 11 |
+| Usable current survivors | 109 / 120 |
+| Quarantined anomaly series | 15 |
 | Independent historical price comparisons | 9 / 24 US/crypto attempts |
 | Existing research hypothesis cells | 45 |
 | Historically robust-looking SCREENED (unverified) | 0 |
 | Historically robust-looking RAW (unverified) | 0 |
 | Robust-looking in BOTH raw/screened (still unverified) | 0 |
-| New forward signals | 2 |
+| New forward signals | 11 |
 | Forward settlements, total | 77 |
 
 **NO confirmed profitability, PAPER approval, or live trading.**
