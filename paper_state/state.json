@@ -1,57 +1,32 @@
 {
-  "cash": 6737.341529602479,
-  "closed_trades": 53,
+  "cash": 9665.373301056588,
+  "closed_trades": 56,
   "first_seen_ms": 1794855908001,
   "gross_losses": 532.9768384514397,
-  "gross_wins": 158.49874543012413,
-  "last_event_sha256": "c5b11bed303151a6b3ab7209c2779e9811bafdbbf1caf26fb79200553a040457",
+  "gross_wins": 198.35013950803625,
+  "last_event_sha256": "aae6f355f82feb62d286927bd7257d234f122f5a9d21f7554760a1bfaf0ef68c",
   "last_exit_ms": {
     "ADA": 1797487892508,
     "BTC": 1797213768137,
-    "DOGE": 1797455612582,
-    "ETH": 1797045376219,
+    "DOGE": 1797514247440,
+    "ETH": 1797514247440,
     "LINK": 1796981930342,
-    "SOL": 1797270225219,
+    "SOL": 1797514247440,
     "SUI": 1795243229187,
     "XRP": 1797270225219
   },
-  "last_liquidation_nav": 9627.281037399965,
-  "last_observed_ms": 1797503391270,
-  "last_status": "UNMARKED_OUTAGE",
-  "last_valid_mark_ms": 1797496544686,
+  "last_liquidation_nav": 9665.373301056588,
+  "last_observed_ms": 1797514247440,
+  "last_status": "MARKED",
+  "last_valid_mark_ms": 1797514247440,
   "max_drawdown_pct": 4.383450198974685,
   "model_sha256": "239ac5299ce742d49e7fcb5e16c4e3fa5eaffff2c2fb199775bcfaf121d5cbe2",
   "model_version": "EAR-V3-FIXED-20261116",
   "outages": 38,
   "paper_start_ms": 1794855908001,
   "peak_liquidation_nav": 10031.354544400561,
-  "positions": {
-    "DOGE": {
-      "cost_usdt": 963.0759959804615,
-      "entry_effective": 0.04573198999999999,
-      "entry_ms": 1797496544686,
-      "entry_reference": 0.0457,
-      "entry_venue": "binance",
-      "qty": 21038.09351174885
-    },
-    "ETH": {
-      "cost_usdt": 962.5521906978677,
-      "entry_effective": 1406.5839199999998,
-      "entry_ms": 1797487892508,
-      "entry_reference": 1405.6,
-      "entry_venue": "binance",
-      "qty": 0.6836354279506979
-    },
-    "SOL": {
-      "cost_usdt": 962.5521906978677,
-      "entry_effective": 55.819046,
-      "entry_ms": 1797487892508,
-      "entry_reference": 55.78,
-      "entry_venue": "binance",
-      "qty": 17.2269264526264
-    }
-  },
-  "realized_pnl": -374.47809302131554,
+  "positions": {},
+  "realized_pnl": -334.6266989434034,
   "schema": "EAR.paper.v1",
-  "winning_trades": 12
+  "winning_trades": 15
 }
