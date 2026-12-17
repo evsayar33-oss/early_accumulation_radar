@@ -1,12 +1,12 @@
 {
-  "cash": 8644.631580517596,
-  "closed_trades": 52,
+  "cash": 7700.4175255829405,
+  "closed_trades": 53,
   "first_seen_ms": 1794855908001,
   "gross_losses": 532.9768384514397,
-  "gross_wins": 138.12303902655435,
-  "last_event_sha256": "d8bd8fcba11fa14e8d65c24149106d0f6a6c6ecfbbea1d79b753d7ea54d298d6",
+  "gross_wins": 158.49874543012413,
+  "last_event_sha256": "6f8512e2286a46d1bd218a87b12a2bf4152670c7ee2929a8aa995fa95ae80171",
   "last_exit_ms": {
-    "ADA": 1797419069390,
+    "ADA": 1797487892508,
     "BTC": 1797213768137,
     "DOGE": 1797455612582,
     "ETH": 1797045376219,
@@ -15,10 +15,10 @@
     "SUI": 1795243229187,
     "XRP": 1797270225219
   },
-  "last_liquidation_nav": 9602.67385921372,
-  "last_observed_ms": 1797478231697,
+  "last_liquidation_nav": 9618.80886360286,
+  "last_observed_ms": 1797487892508,
   "last_status": "MARKED",
-  "last_valid_mark_ms": 1797478231697,
+  "last_valid_mark_ms": 1797487892508,
   "max_drawdown_pct": 4.383450198974685,
   "model_sha256": "239ac5299ce742d49e7fcb5e16c4e3fa5eaffff2c2fb199775bcfaf121d5cbe2",
   "model_version": "EAR-V3-FIXED-20261116",
@@ -26,16 +26,24 @@
   "paper_start_ms": 1794855908001,
   "peak_liquidation_nav": 10031.354544400561,
   "positions": {
-    "ADA": {
-      "cost_usdt": 960.5146200575108,
-      "entry_effective": 0.12158504999999999,
-      "entry_ms": 1797472182901,
-      "entry_reference": 0.1215,
+    "ETH": {
+      "cost_usdt": 962.5521906978677,
+      "entry_effective": 1406.5839199999998,
+      "entry_ms": 1797487892508,
+      "entry_reference": 1405.6,
       "entry_venue": "binance",
-      "qty": 7892.048117696366
+      "qty": 0.6836354279506979
+    },
+    "SOL": {
+      "cost_usdt": 962.5521906978677,
+      "entry_effective": 55.819046,
+      "entry_ms": 1797487892508,
+      "entry_reference": 55.78,
+      "entry_venue": "binance",
+      "qty": 17.2269264526264
     }
   },
-  "realized_pnl": -394.8537994248853,
+  "realized_pnl": -374.47809302131554,
   "schema": "EAR.paper.v1",
-  "winning_trades": 11
+  "winning_trades": 12
 }
