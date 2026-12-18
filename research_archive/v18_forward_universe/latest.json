@@ -1,5 +1,5 @@
 {
-  "asof_ms": 1797618388875,
+  "asof_ms": 1797632921323,
   "asset_classes": {
     "COMMODITY": 24,
     "CRYPTO": 728,
@@ -10,39 +10,39 @@
     "SPOT_TOKEN_UNCLASSIFIED": 2002,
     "STANDARD_PERP": 516,
     "STOCK": 728,
-    "UNCLASSIFIED": 1289
+    "UNCLASSIFIED": 853
   },
   "coverage_totals": {
     "binance": {
       "observed_runs": 0,
-      "unavailable_runs": 49
+      "unavailable_runs": 50
     },
     "bingx": {
-      "observed_runs": 49,
+      "observed_runs": 50,
       "unavailable_runs": 0
     },
     "bitget": {
-      "observed_runs": 49,
+      "observed_runs": 50,
       "unavailable_runs": 0
     },
     "bitget_spot": {
-      "observed_runs": 38,
+      "observed_runs": 39,
       "unavailable_runs": 0
     },
     "bybit": {
       "observed_runs": 0,
-      "unavailable_runs": 49
+      "unavailable_runs": 50
     },
     "gate": {
-      "observed_runs": 49,
+      "observed_runs": 50,
       "unavailable_runs": 0
     },
     "gate_spot": {
-      "observed_runs": 38,
+      "observed_runs": 39,
       "unavailable_runs": 0
     },
     "okx": {
-      "observed_runs": 49,
+      "observed_runs": 50,
       "unavailable_runs": 0
     }
   },
@@ -50,390 +50,409 @@
     "bingx|UNCLASSIFIED": {
       "features": {
         "quiet_24h": {
-          "false_DOWN": 3,
-          "false_NONE": 1003,
-          "false_UP": 11,
-          "true_NONE": 818,
+          "false_DOWN": 7,
+          "false_NONE": 1246,
+          "false_UP": 13,
+          "true_DOWN": 2,
+          "true_NONE": 1420,
           "true_UP": 2
         },
         "tight_spread": {
-          "false_DOWN": 3,
-          "false_NONE": 602,
-          "false_UP": 5,
-          "true_NONE": 1219,
+          "false_DOWN": 5,
+          "false_NONE": 906,
+          "false_UP": 7,
+          "true_DOWN": 4,
+          "true_NONE": 1760,
           "true_UP": 8
         }
       },
       "outcomes": {
         "CENSORED_NO_TIMELY_SAME_CONTRACT_QUOTE": 43055,
         "CENSORED_POSSIBLE_REBASE": 1,
-        "COMPLETE_ENDPOINT_MARK_ONLY": 1837,
-        "DOWN": 3,
-        "NONE": 1821,
-        "UP": 13
+        "COMPLETE_ENDPOINT_MARK_ONLY": 2690,
+        "DOWN": 9,
+        "NONE": 2666,
+        "UP": 15
       }
     },
     "bitget_spot|CRYPTO_SPOT": {
       "features": {
         "quiet_24h": {
-          "false_DOWN": 3,
-          "false_NONE": 523,
-          "false_UP": 9,
-          "true_NONE": 483,
+          "false_DOWN": 5,
+          "false_NONE": 639,
+          "false_UP": 11,
+          "true_DOWN": 2,
+          "true_NONE": 869,
           "true_UP": 3
         },
         "tight_spread": {
-          "false_DOWN": 3,
-          "false_NONE": 784,
-          "false_UP": 11,
-          "true_NONE": 222,
+          "false_DOWN": 7,
+          "false_NONE": 1166,
+          "false_UP": 13,
+          "true_NONE": 342,
           "true_UP": 1
         }
       },
       "outcomes": {
         "CENSORED_NO_TIMELY_SAME_CONTRACT_QUOTE": 17391,
         "CENSORED_POSSIBLE_REBASE": 1,
-        "COMPLETE_ENDPOINT_MARK_ONLY": 1021,
-        "DOWN": 3,
-        "NONE": 1006,
-        "UP": 12
+        "COMPLETE_ENDPOINT_MARK_ONLY": 1529,
+        "DOWN": 7,
+        "NONE": 1508,
+        "UP": 14
       }
     },
     "bitget|CRYPTO": {
       "features": {
         "negative_funding": {
-          "false_DOWN": 1,
-          "false_NONE": 771,
+          "false_DOWN": 4,
+          "false_NONE": 1177,
           "false_UP": 3,
-          "true_NONE": 114,
+          "true_NONE": 151,
           "true_UP": 2
         },
         "positive_funding": {
-          "false_NONE": 114,
+          "false_NONE": 151,
           "false_UP": 2,
-          "true_DOWN": 1,
-          "true_NONE": 771,
+          "true_DOWN": 4,
+          "true_NONE": 1177,
           "true_UP": 3
         },
         "quiet_24h": {
-          "false_DOWN": 1,
-          "false_NONE": 525,
+          "false_DOWN": 2,
+          "false_NONE": 637,
           "false_UP": 3,
-          "true_NONE": 360,
+          "true_DOWN": 2,
+          "true_NONE": 691,
           "true_UP": 2
         },
         "tight_spread": {
-          "false_DOWN": 1,
-          "false_NONE": 637,
+          "false_DOWN": 2,
+          "false_NONE": 944,
           "false_UP": 2,
-          "true_NONE": 248,
+          "true_DOWN": 2,
+          "true_NONE": 384,
           "true_UP": 3
         }
       },
       "outcomes": {
         "CENSORED_NO_TIMELY_SAME_CONTRACT_QUOTE": 20182,
         "CENSORED_POSSIBLE_REBASE": 1,
-        "COMPLETE_ENDPOINT_MARK_ONLY": 891,
-        "DOWN": 1,
-        "NONE": 885,
+        "COMPLETE_ENDPOINT_MARK_ONLY": 1337,
+        "DOWN": 4,
+        "NONE": 1328,
         "UP": 5
       }
     },
     "bitget|RWA_UNSPECIFIED": {
       "features": {
         "negative_funding": {
-          "false_NONE": 876,
+          "false_DOWN": 1,
+          "false_NONE": 1322,
           "false_UP": 1,
-          "true_NONE": 45
+          "true_DOWN": 1,
+          "true_NONE": 55,
+          "true_UP": 2
         },
         "positive_funding": {
-          "false_NONE": 828,
-          "false_UP": 1,
-          "true_NONE": 93
+          "false_DOWN": 2,
+          "false_NONE": 1252,
+          "false_UP": 3,
+          "true_NONE": 125
         },
         "quiet_24h": {
-          "false_NONE": 456,
-          "false_UP": 1,
-          "true_NONE": 465
+          "false_DOWN": 2,
+          "false_NONE": 582,
+          "false_UP": 3,
+          "true_NONE": 795
         },
         "tight_spread": {
-          "false_NONE": 323,
-          "false_UP": 1,
-          "true_NONE": 598
+          "false_DOWN": 2,
+          "false_NONE": 470,
+          "false_UP": 3,
+          "true_NONE": 907
         }
       },
       "outcomes": {
         "CENSORED_NO_TIMELY_SAME_CONTRACT_QUOTE": 20255,
-        "COMPLETE_ENDPOINT_MARK_ONLY": 922,
-        "NONE": 921,
-        "UP": 1
+        "COMPLETE_ENDPOINT_MARK_ONLY": 1382,
+        "DOWN": 2,
+        "NONE": 1377,
+        "UP": 3
       }
     },
     "gate_spot|SPOT_TOKEN_UNCLASSIFIED": {
       "features": {
         "quiet_24h": {
-          "false_DOWN": 48,
-          "false_NONE": 2213,
-          "false_UP": 60,
-          "true_DOWN": 8,
-          "true_NONE": 1666,
-          "true_UP": 6
+          "false_DOWN": 62,
+          "false_NONE": 2920,
+          "false_UP": 83,
+          "true_DOWN": 21,
+          "true_NONE": 2903,
+          "true_UP": 14
         },
         "tight_spread": {
-          "false_DOWN": 50,
-          "false_NONE": 3083,
-          "false_UP": 61,
-          "true_DOWN": 6,
-          "true_NONE": 796,
+          "false_DOWN": 71,
+          "false_NONE": 4607,
+          "false_UP": 92,
+          "true_DOWN": 12,
+          "true_NONE": 1216,
           "true_UP": 5
         }
       },
       "outcomes": {
         "CENSORED_NO_TIMELY_SAME_CONTRACT_QUOTE": 68498,
         "CENSORED_POSSIBLE_REBASE": 3,
-        "COMPLETE_ENDPOINT_MARK_ONLY": 4001,
-        "DOWN": 56,
-        "NONE": 3879,
-        "UP": 66
+        "COMPLETE_ENDPOINT_MARK_ONLY": 6003,
+        "DOWN": 83,
+        "NONE": 5823,
+        "UP": 97
       }
     },
     "gate|COMMODITY": {
       "features": {
         "negative_funding": {
-          "false_NONE": 26,
-          "true_NONE": 4
+          "false_NONE": 38,
+          "true_NONE": 7
         },
         "positive_funding": {
-          "false_NONE": 30
+          "false_NONE": 42,
+          "true_NONE": 3
         },
         "quiet_24h": {
           "false_NONE": 10,
-          "true_NONE": 20
+          "true_NONE": 35
         },
         "tight_spread": {
-          "false_NONE": 7,
-          "true_NONE": 23
+          "false_NONE": 9,
+          "true_NONE": 36
         }
       },
       "outcomes": {
         "CENSORED_NO_TIMELY_SAME_CONTRACT_QUOTE": 675,
-        "COMPLETE_ENDPOINT_MARK_ONLY": 30,
-        "NONE": 30
+        "COMPLETE_ENDPOINT_MARK_ONLY": 45,
+        "NONE": 45
       }
     },
     "gate|FX": {
       "features": {
         "negative_funding": {
-          "false_NONE": 8
+          "false_NONE": 12
         },
         "positive_funding": {
-          "false_NONE": 4,
-          "true_NONE": 4
+          "false_NONE": 7,
+          "true_NONE": 5
         },
         "quiet_24h": {
-          "true_NONE": 8
+          "true_NONE": 12
         },
         "tight_spread": {
-          "true_NONE": 8
+          "true_NONE": 12
         }
       },
       "outcomes": {
         "CENSORED_NO_TIMELY_SAME_CONTRACT_QUOTE": 180,
-        "COMPLETE_ENDPOINT_MARK_ONLY": 8,
-        "NONE": 8
+        "COMPLETE_ENDPOINT_MARK_ONLY": 12,
+        "NONE": 12
       }
     },
     "gate|INDEX": {
       "features": {
         "negative_funding": {
           "false_DOWN": 2,
-          "false_NONE": 25,
+          "false_NONE": 40,
           "false_UP": 4,
-          "true_NONE": 1
+          "true_NONE": 2
         },
         "positive_funding": {
           "false_DOWN": 1,
-          "false_NONE": 26,
+          "false_NONE": 41,
           "false_UP": 4,
-          "true_DOWN": 1
+          "true_DOWN": 1,
+          "true_NONE": 1
         },
         "quiet_24h": {
-          "false_NONE": 8,
+          "false_NONE": 13,
           "false_UP": 1,
           "true_DOWN": 2,
-          "true_NONE": 18,
+          "true_NONE": 29,
           "true_UP": 3
         },
         "tight_spread": {
           "false_DOWN": 2,
-          "false_NONE": 18,
+          "false_NONE": 29,
           "false_UP": 2,
-          "true_NONE": 8,
+          "true_NONE": 13,
           "true_UP": 2
         }
       },
       "outcomes": {
         "CENSORED_NO_TIMELY_SAME_CONTRACT_QUOTE": 720,
-        "COMPLETE_ENDPOINT_MARK_ONLY": 32,
+        "COMPLETE_ENDPOINT_MARK_ONLY": 48,
         "DOWN": 2,
-        "NONE": 26,
+        "NONE": 42,
         "UP": 4
       }
     },
     "gate|STANDARD_PERP": {
       "features": {
         "negative_funding": {
-          "false_DOWN": 1,
-          "false_NONE": 869,
+          "false_DOWN": 4,
+          "false_NONE": 1322,
           "false_UP": 6,
-          "true_DOWN": 1,
-          "true_NONE": 153,
+          "true_DOWN": 2,
+          "true_NONE": 211,
           "true_UP": 1
         },
         "positive_funding": {
-          "false_DOWN": 1,
-          "false_NONE": 153,
+          "false_DOWN": 2,
+          "false_NONE": 211,
           "false_UP": 1,
-          "true_DOWN": 1,
-          "true_NONE": 869,
+          "true_DOWN": 4,
+          "true_NONE": 1322,
           "true_UP": 6
         },
         "quiet_24h": {
-          "false_DOWN": 2,
-          "false_NONE": 592,
+          "false_DOWN": 4,
+          "false_NONE": 729,
           "false_UP": 5,
-          "true_NONE": 430,
+          "true_DOWN": 2,
+          "true_NONE": 804,
           "true_UP": 2
         },
         "tight_spread": {
-          "false_DOWN": 1,
-          "false_NONE": 500,
+          "false_DOWN": 3,
+          "false_NONE": 770,
           "false_UP": 3,
-          "true_DOWN": 1,
-          "true_NONE": 522,
+          "true_DOWN": 3,
+          "true_NONE": 763,
           "true_UP": 4
         }
       },
       "outcomes": {
         "CENSORED_NO_TIMELY_SAME_CONTRACT_QUOTE": 23652,
         "CENSORED_POSSIBLE_REBASE": 1,
-        "COMPLETE_ENDPOINT_MARK_ONLY": 1031,
-        "DOWN": 2,
-        "NONE": 1022,
+        "COMPLETE_ENDPOINT_MARK_ONLY": 1546,
+        "DOWN": 6,
+        "NONE": 1533,
         "UP": 7
       }
     },
     "gate|STOCK": {
       "features": {
         "negative_funding": {
-          "false_DOWN": 24,
-          "false_NONE": 859,
-          "false_UP": 42,
-          "true_NONE": 6,
-          "true_UP": 1
+          "false_DOWN": 29,
+          "false_NONE": 1303,
+          "false_UP": 59,
+          "true_NONE": 9,
+          "true_UP": 2
         },
         "positive_funding": {
-          "false_DOWN": 24,
-          "false_NONE": 838,
-          "false_UP": 43,
-          "true_NONE": 27
+          "false_DOWN": 29,
+          "false_NONE": 1275,
+          "false_UP": 61,
+          "true_NONE": 37
         },
         "quiet_24h": {
-          "false_DOWN": 22,
-          "false_NONE": 346,
-          "false_UP": 29,
-          "true_DOWN": 2,
-          "true_NONE": 519,
-          "true_UP": 14
+          "false_DOWN": 25,
+          "false_NONE": 467,
+          "false_UP": 38,
+          "true_DOWN": 4,
+          "true_NONE": 845,
+          "true_UP": 23
         },
         "tight_spread": {
-          "false_DOWN": 16,
-          "false_NONE": 541,
-          "false_UP": 32,
+          "false_DOWN": 21,
+          "false_NONE": 823,
+          "false_UP": 44,
           "true_DOWN": 8,
-          "true_NONE": 324,
-          "true_UP": 11
+          "true_NONE": 489,
+          "true_UP": 17
         }
       },
       "outcomes": {
         "CENSORED_NO_TIMELY_SAME_CONTRACT_QUOTE": 20745,
-        "COMPLETE_ENDPOINT_MARK_ONLY": 932,
-        "DOWN": 24,
-        "NONE": 865,
-        "UP": 43
+        "COMPLETE_ENDPOINT_MARK_ONLY": 1402,
+        "DOWN": 29,
+        "NONE": 1312,
+        "UP": 61
       }
     },
     "okx|COMMODITY": {
       "features": {
         "quiet_24h": {
           "false_NONE": 10,
-          "true_NONE": 8
+          "true_NONE": 17
         },
         "tight_spread": {
-          "false_NONE": 2,
-          "true_NONE": 16
+          "false_NONE": 3,
+          "true_NONE": 24
         }
       },
       "outcomes": {
         "CENSORED_NO_TIMELY_SAME_CONTRACT_QUOTE": 405,
-        "COMPLETE_ENDPOINT_MARK_ONLY": 18,
-        "NONE": 18
+        "COMPLETE_ENDPOINT_MARK_ONLY": 27,
+        "NONE": 27
       }
     },
     "okx|CRYPTO": {
       "features": {
         "quiet_24h": {
-          "false_NONE": 330,
+          "false_DOWN": 1,
+          "false_NONE": 389,
           "false_UP": 1,
-          "true_NONE": 231,
+          "true_DOWN": 1,
+          "true_NONE": 452,
           "true_UP": 1
         },
         "tight_spread": {
-          "false_NONE": 117,
+          "false_NONE": 174,
           "false_UP": 1,
-          "true_NONE": 444,
+          "true_DOWN": 2,
+          "true_NONE": 667,
           "true_UP": 1
         }
       },
       "outcomes": {
         "CENSORED_NO_TIMELY_SAME_CONTRACT_QUOTE": 12712,
         "CENSORED_POSSIBLE_REBASE": 1,
-        "COMPLETE_ENDPOINT_MARK_ONLY": 563,
-        "NONE": 561,
+        "COMPLETE_ENDPOINT_MARK_ONLY": 845,
+        "DOWN": 2,
+        "NONE": 841,
         "UP": 2
       }
     },
     "okx|STOCK": {
       "features": {
         "quiet_24h": {
-          "false_DOWN": 15,
-          "false_NONE": 278,
-          "false_UP": 13,
-          "true_DOWN": 1,
-          "true_NONE": 205,
-          "true_UP": 4
+          "false_DOWN": 17,
+          "false_NONE": 350,
+          "false_UP": 26,
+          "true_DOWN": 2,
+          "true_NONE": 369,
+          "true_UP": 10
         },
         "tight_spread": {
-          "false_DOWN": 9,
-          "false_NONE": 269,
-          "false_UP": 14,
+          "false_DOWN": 12,
+          "false_NONE": 398,
+          "false_UP": 26,
           "true_DOWN": 7,
-          "true_NONE": 214,
-          "true_UP": 3
+          "true_NONE": 321,
+          "true_UP": 10
         }
       },
       "outcomes": {
         "CENSORED_NO_TIMELY_SAME_CONTRACT_QUOTE": 11126,
-        "COMPLETE_ENDPOINT_MARK_ONLY": 516,
-        "DOWN": 16,
-        "NONE": 483,
-        "UP": 17
+        "COMPLETE_ENDPOINT_MARK_ONLY": 774,
+        "DOWN": 19,
+        "NONE": 719,
+        "UP": 36
       }
     }
   },
   "deep_research_priority": [],
-  "distinct_native_venue_symbols": 6275,
-  "distinct_normalized_symbol_strings_not_unique_assets": 3159,
+  "distinct_native_venue_symbols": 5839,
+  "distinct_normalized_symbol_strings_not_unique_assets": 2817,
   "event_thresholds_pct": {
     "BOND": 1.0,
     "COMMODITY": 2.0,
@@ -447,19 +466,19 @@
     "STOCK": 3.0
   },
   "history_required": false,
-  "low_liquidity_contracts": 3815,
-  "new_forward_anchors": 6275,
-  "observed_contracts": 6275,
+  "low_liquidity_contracts": 3457,
+  "new_forward_anchors": 5839,
+  "observed_contracts": 5839,
   "observed_spot_tokens": 2510,
   "official_gate": "NOT_RUN",
   "paper_approved": false,
-  "pending": 6275,
-  "previous_state_sha256": "a66441c912a2e92c15a935d6c2cd3e5efbc30a22e8a9bbeb0f9834b597aa9f04",
+  "pending": 6276,
+  "previous_state_sha256": "338034fbdf1e5cea9e68d05020886b6ef012093d72fc33eedfe3e1448f864462",
   "schema": "EAR.v18.forward_universe.v1",
-  "sequence": 49,
-  "settled_this_run": 5900,
+  "sequence": 50,
+  "settled_this_run": 5838,
   "settlement_statuses": {
-    "CENSORED_NO_TIMELY_SAME_CONTRACT_QUOTE": 5900
+    "COMPLETE_ENDPOINT_MARK_ONLY": 5838
   },
   "sources": {
     "binance": {
@@ -467,8 +486,8 @@
       "status": "SOURCE_UNAVAILABLE"
     },
     "bingx": {
-      "active_or_ticker_eligible": 1289,
-      "observed": 1289,
+      "active_or_ticker_eligible": 853,
+      "observed": 853,
       "status": "OBSERVED"
     },
     "bitget": {
@@ -501,10 +520,10 @@
       "status": "OBSERVED"
     }
   },
-  "state_sha256": "338034fbdf1e5cea9e68d05020886b6ef012093d72fc33eedfe3e1448f864462",
+  "state_sha256": "11a1def5e5df5b1858b1b0b0dd1e01e1d2fb669235dacb633c0364c3305476c1",
   "study": "SAME_CONTRACT_4H_ENDPOINT_MARK_NOT_OHLC_OR_FILL",
   "timestamp_bases": {
-    "EXCHANGE_AND_RECEIPT": 3252,
+    "EXCHANGE_AND_RECEIPT": 2816,
     "RECEIPT_ONLY": 3023
   },
   "trade_authorized": false
