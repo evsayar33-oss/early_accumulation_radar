@@ -4,7 +4,7 @@
   "first_seen_ms": 1794855908001,
   "gross_losses": 532.9768384514397,
   "gross_wins": 198.35013950803625,
-  "last_event_sha256": "719517ae3f7dd16dce22f6f452afe6ced35be653abad9b76936129e76f0d33c8",
+  "last_event_sha256": "5b5cfadde4e6d61076216c86eb51da5208019c3516c2272d2fa8dade7a575c3a",
   "last_exit_ms": {
     "ADA": 1797487892508,
     "BTC": 1797213768137,
@@ -15,10 +15,10 @@
     "SUI": 1795243229187,
     "XRP": 1797270225219
   },
-  "last_liquidation_nav": 9663.342020573109,
-  "last_observed_ms": 1797553847592,
+  "last_liquidation_nav": 9643.828036610206,
+  "last_observed_ms": 1797561117480,
   "last_status": "MARKED",
-  "last_valid_mark_ms": 1797553847592,
+  "last_valid_mark_ms": 1797561117480,
   "max_drawdown_pct": 4.383450198974685,
   "model_sha256": "239ac5299ce742d49e7fcb5e16c4e3fa5eaffff2c2fb199775bcfaf121d5cbe2",
   "model_version": "EAR-V3-FIXED-20261116",
