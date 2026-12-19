@@ -1,16 +1,16 @@
 {
-  "all_settlements": 81,
-  "all_signals": 102,
-  "asof_utc": "2026-12-18T10:08:08.845157+00:00",
+  "all_settlements": 84,
+  "all_signals": 106,
+  "asof_utc": "2026-12-19T09:42:59.852394+00:00",
   "by_family": [
     {
       "family": "baseline/pullback_rebound",
       "market": "BIST",
-      "mean_excess_pct": -3.50265,
-      "mean_net_pct": -5.99767,
+      "mean_excess_pct": 0.52687,
+      "mean_net_pct": -1.30611,
       "methodology_sha256": "3445f7e4f81e35df008258ef75d0b2dc1a2a847dd7166d415dbe3e8c3f5e0cbc",
-      "n": 5,
-      "symbols": 5
+      "n": 6,
+      "symbols": 6
     },
     {
       "family": "v2/high_volume_trend",
@@ -33,11 +33,11 @@
     {
       "family": "v3/relative_strength_rotation",
       "market": "BIST",
-      "mean_excess_pct": -9.72007,
-      "mean_net_pct": -14.38561,
+      "mean_excess_pct": -11.5458,
+      "mean_net_pct": -13.75142,
       "methodology_sha256": "3445f7e4f81e35df008258ef75d0b2dc1a2a847dd7166d415dbe3e8c3f5e0cbc",
-      "n": 2,
-      "symbols": 2
+      "n": 3,
+      "symbols": 3
     },
     {
       "family": "v3/volume_dryup_reclaim",
@@ -159,11 +159,11 @@
     {
       "family": "v3/relative_strength_rotation",
       "market": "US",
-      "mean_excess_pct": -0.58715,
-      "mean_net_pct": -7.17312,
+      "mean_excess_pct": 0.91874,
+      "mean_net_pct": -4.9649,
       "methodology_sha256": "3445f7e4f81e35df008258ef75d0b2dc1a2a847dd7166d415dbe3e8c3f5e0cbc",
-      "n": 9,
-      "symbols": 6
+      "n": 10,
+      "symbols": 7
     },
     {
       "family": "v3/volume_dryup_reclaim",
@@ -184,11 +184,11 @@
       "symbols": 10
     }
   ],
-  "current_source_csv_sha256": "ef6ed2c2f3f19425c18a5f7366d5dc1c8ca052a92e32ccf1f1821d719a337c02",
+  "current_source_csv_sha256": "8f3e41f801409e890ba46bdc27002ab79b08cf2f1a73e7641752e1fa9749b7f9",
   "historical_pit_verified": false,
   "methodology_sha256": "604c101f76ec390f0eaebb9df198d205fcbb0394d63f38b4d8ba76f050329712",
-  "new_settlements": 4,
-  "new_signals": 3,
+  "new_settlements": 3,
+  "new_signals": 4,
   "notes": "First-observed signals only; entry strictly AFTER observation UTC date. Survivorship and data-provider revisions unresolved.",
   "paper_approved": false,
   "profitable_strategy_confirmed": false,
@@ -197,6 +197,6 @@
   "schema": "EAR.prospective_research_ledger.v1",
   "trade_authorized": false,
   "unsettled_reasons": {
-    "AWAITING_FUTURE_CLOSED_BARS": 21
+    "AWAITING_FUTURE_CLOSED_BARS": 22
   }
 }
